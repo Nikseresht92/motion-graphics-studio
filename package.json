@@ -25,6 +25,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev-proxy.mjs",
+    "prebuild": "node scripts/ensure-audio-assets.mjs",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"

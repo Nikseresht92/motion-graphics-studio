@@ -1,0 +1,37 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+# پکیج‌ها و خروجی‌های بیلد و رندر
+node_modules/
+out/
+dist/
+build/
+.remotion/
+.cache/
+
+# فایل‌های سنگین صوتی و ویدئویی (مدل فقط به کد src نیاز دارد)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.aac
+
+# فایل‌های سیستمی و محیطی
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
+# فایل‌های ابزارهای محلی و لاک‌فایل سنگین
+.agents/
+.claude/
+skills-lock.json
+package-lock.json

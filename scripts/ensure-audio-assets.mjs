@@ -86,6 +86,10 @@ const REQUIRED_ASSETS = [
     relPath: 'src/reels/reel-battery/voiceover.wav',
     type: 'wav',
   },
+  {
+    relPath: 'src/reels/reel-wireless-charging/voiceover.wav',
+    type: 'wav',
+  },
 ];
 
 function createMissingMp3(fullPath, asset) {

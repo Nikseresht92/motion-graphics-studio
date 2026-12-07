@@ -8,6 +8,8 @@ import { ReelGPS } from './reels/reel-gps/ReelGPS';
 import { VIDEO_CONFIG as GPS_VIDEO_CONFIG } from './reels/reel-gps/constants';
 import { ReelWirelessCharging } from './reels/reel-wireless-charging';
 import { VIDEO_CONFIG as WIRELESS_VIDEO_CONFIG } from './reels/reel-wireless-charging/constants';
+import { ReelUnderseaCables } from './reels/reel-undersea-cables';
+import { VIDEO_CONFIG as UNDERSEA_VIDEO_CONFIG } from './reels/reel-undersea-cables/timings';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -43,6 +45,14 @@ export const RemotionRoot: React.FC = () => {
         fps={GPS_VIDEO_CONFIG.fps}
         width={GPS_VIDEO_CONFIG.width}
         height={GPS_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={UNDERSEA_VIDEO_CONFIG.id}
+        component={ReelUnderseaCables}
+        durationInFrames={UNDERSEA_VIDEO_CONFIG.durationInFrames}
+        fps={UNDERSEA_VIDEO_CONFIG.fps}
+        width={UNDERSEA_VIDEO_CONFIG.width}
+        height={UNDERSEA_VIDEO_CONFIG.height}
       />
     </>
   );

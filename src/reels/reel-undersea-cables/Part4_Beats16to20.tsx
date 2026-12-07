@@ -134,7 +134,8 @@ const Beat16GrapnelHoist: React.FC<{ localFrame: number; fps: number }> = ({
           <stop offset="100%" stopColor="#EA580C" />
         </linearGradient>
         <linearGradient id="b16AbyssGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#082F49" stopOpacity="0.45" />
+          <stop offset="0%" stopColor="#082F49" stopOpacity="0" />
+          <stop offset="16%" stopColor="#082F49" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#020617" stopOpacity="0.96" />
         </linearGradient>
       </defs>
@@ -946,6 +947,9 @@ const Beat18CalendarToRetro80s: React.FC<{ localFrame: number; fps: number }> = 
             <text
               x={-144}
               y={-56}
+              direction="ltr"
+              unicodeBidi="isolate"
+              textAnchor="start"
               fill="#4ADE80"
               fontSize={32}
               fontWeight={800}
@@ -956,6 +960,9 @@ const Beat18CalendarToRetro80s: React.FC<{ localFrame: number; fps: number }> = 
             <text
               x={-144}
               y={2}
+              direction="ltr"
+              unicodeBidi="isolate"
+              textAnchor="start"
               fill="#4ADE80"
               fontSize={32}
               fontWeight={800}
@@ -964,7 +971,7 @@ const Beat18CalendarToRetro80s: React.FC<{ localFrame: number; fps: number }> = 
               C:\OFFLINE&gt;
             </text>
             {cursorOn ? (
-              <rect x={82} y={-24} width={22} height={32} rx={3} fill="#4ADE80" />
+              <rect x={78} y={-24} width={20} height={32} rx={3} fill="#4ADE80" />
             ) : null}
             {/* Power LED & Dial Knobs */}
             <circle cx={142} cy={122} r={9} fill="#22C55E" />
@@ -1541,6 +1548,8 @@ const Beats19to20CozyTable: React.FC<{ localFrame: number; fps: number }> = ({
           <text
             x={0}
             y={10}
+            direction="ltr"
+            unicodeBidi="isolate"
             textAnchor="middle"
             fill="#CCFBF1"
             fontSize={28}

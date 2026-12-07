@@ -1156,8 +1156,9 @@ const Beat4SatelliteX: React.FC<{ localFrame: number; fps: number }> = ({
     >
       <defs>
         <linearGradient id="b4SpaceSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#090D24" />
-          <stop offset="68%" stopColor="#132043" />
+          <stop offset="0%" stopColor="#090D24" stopOpacity="0" />
+          <stop offset="16%" stopColor="#090D24" stopOpacity="0.96" />
+          <stop offset="70%" stopColor="#132043" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#0284C7" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="b4SolarWing" x1="0" y1="0" x2="1" y2="1">
@@ -1394,7 +1395,13 @@ const Beat4SatelliteX: React.FC<{ localFrame: number; fps: number }> = ({
       </g>
 
       {/* Passing Stratosphere Clouds rushing downward during vertical pan up */}
-      <g transform={`translate(0, ${cloudsY})`} opacity={0.92}>
+      <g
+        transform={`translate(0, ${cloudsY})`}
+        opacity={interpolate(panUp, [0, 0.72, 1], [0.92, 0.55, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })}
+      >
         <ellipse cx={210} cy={0} rx={170} ry={66} fill="#E0F2FE" />
         <ellipse cx={330} cy={22} rx={125} ry={52} fill="#FFFFFF" />
         <ellipse cx={860} cy={-40} rx={190} ry={72} fill="#E0F2FE" />
@@ -1499,12 +1506,14 @@ const Beat5OceanNetwork: React.FC<{ localFrame: number; fps: number }> = ({
     <g opacity={clamp(exit, 0, 1)}>
       <defs>
         <linearGradient id="b5DeepWater" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0284C7" stopOpacity="0.1" />
-          <stop offset="55%" stopColor="#0369A1" stopOpacity="0.65" />
+          <stop offset="0%" stopColor="#0284C7" stopOpacity="0" />
+          <stop offset="18%" stopColor="#0284C7" stopOpacity="0.22" />
+          <stop offset="60%" stopColor="#0369A1" stopOpacity="0.65" />
           <stop offset="100%" stopColor="#082F49" stopOpacity="0.96" />
         </linearGradient>
         <linearGradient id="b5LightShaft" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.34" />
+          <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0" />
+          <stop offset="16%" stopColor="#7DD3FC" stopOpacity="0.32" />
           <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="b5NodeGlow" cx="50%" cy="50%" r="50%">

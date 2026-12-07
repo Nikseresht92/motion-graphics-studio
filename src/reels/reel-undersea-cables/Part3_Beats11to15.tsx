@@ -150,7 +150,8 @@ const Beat11MarketCrash: React.FC<{ localFrame: number; fps: number }> = ({
         <text
           x={414}
           y={-202}
-          textAnchor="end"
+          direction="rtl"
+          textAnchor="start"
           fill="#E2E8F0"
           fontSize={30}
           fontWeight={800}
@@ -160,6 +161,8 @@ const Beat11MarketCrash: React.FC<{ localFrame: number; fps: number }> = ({
         <text
           x={-175}
           y={-202}
+          direction="ltr"
+          unicodeBidi="isolate"
           textAnchor="middle"
           fill={localFrame >= 14 ? '#FF4D6D' : '#34D399'}
           fontSize={28}
@@ -1261,8 +1264,9 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
     <g opacity={clamp(exit, 0, 1)}>
       <defs>
         <linearGradient id="b15PitchAbyss" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#082F49" stopOpacity="0.65" />
-          <stop offset="35%" stopColor="#040B17" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#082F49" stopOpacity="0" />
+          <stop offset="14%" stopColor="#082F49" stopOpacity="0.6" />
+          <stop offset="40%" stopColor="#040B17" stopOpacity="0.95" />
           <stop offset="100%" stopColor="#02040A" stopOpacity="1" />
         </linearGradient>
         <linearGradient id="b15EverestBody" x1="0" y1="0" x2="1" y2="1">
@@ -1455,24 +1459,33 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
         ].map((tick) => {
           const ty = interpolate(tick.m, [0, 8848], [rulerTop, rulerBottom]);
           const reached = depthMeters >= tick.m - 50;
+          const distToPill = Math.abs(ty - markerY);
+          const tickTextOpacity = interpolate(distToPill, [24, 54], [0, 1], {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          });
           return (
             <g key={tick.label}>
               <line
                 x1={78}
                 y1={ty}
-                x2={106}
+                x2={104}
                 y2={ty}
                 stroke={reached ? '#67E8F9' : '#475569'}
                 strokeWidth={4}
                 strokeLinecap="round"
               />
               <text
-                x={116}
+                x={114}
                 y={ty + 7}
+                direction="ltr"
+                unicodeBidi="isolate"
+                textAnchor="start"
                 fill={reached ? '#E0F2FE' : '#64748B'}
                 fontSize={21}
                 fontWeight={800}
                 fontFamily={DEFAULT_MONO_FAMILY}
+                opacity={tickTextOpacity}
               >
                 {tick.label}
               </text>
@@ -1497,6 +1510,8 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
             <text
               x={71}
               y={32}
+              direction="ltr"
+              unicodeBidi="isolate"
               textAnchor="middle"
               fill="#FFFFFF"
               fontSize={25}

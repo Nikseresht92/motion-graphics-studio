@@ -683,29 +683,29 @@ const Beat7CrossSectionVsHose: React.FC<{ localFrame: number; fps: number }> = (
         transform={`translate(0, ${interpolate(labelsPop, [0, 1], [28, 0])})`}
       >
         {[
-          { label: 'روکش محافظ', color: '#64748B', x: 165, y: 805 },
-          { label: 'زره فولادی', color: '#CBD5E1', x: 355, y: 805 },
-          { label: 'هسته مسی', color: '#F59E0B', x: 165, y: 878 },
-          { label: 'فیبر شیشه‌ای', color: '#22D3EE', x: 355, y: 878 },
+          { label: 'روکش محافظ', color: '#64748B', x: 162, y: 805 },
+          { label: 'زره فولادی', color: '#CBD5E1', x: 368, y: 805 },
+          { label: 'هسته مسی', color: '#F59E0B', x: 162, y: 878 },
+          { label: 'فیبر شیشه‌ای', color: '#22D3EE', x: 368, y: 878 },
         ].map((item) => (
           <g key={item.label} transform={`translate(${item.x}, ${item.y})`}>
             <rect
-              x={-84}
+              x={-94}
               y={-26}
-              width={168}
+              width={188}
               height={52}
               rx={26}
               fill="rgba(15, 23, 42, 0.86)"
               stroke={item.color}
               strokeWidth={3}
             />
-            <circle cx={56} cy={0} r={9} fill={item.color} />
+            <circle cx={72} cy={0} r={8.5} fill={item.color} />
             <text
-              x={-14}
-              y={9}
+              x={-10}
+              y={8}
               textAnchor="middle"
               fill="#FFFFFF"
-              fontSize={23}
+              fontSize={22}
               fontWeight={800}
             >
               {item.label}
@@ -944,7 +944,8 @@ const Beat8BandwidthChart: React.FC<{ localFrame: number; fps: number }> = ({
         <text
           x={950}
           y={334}
-          textAnchor="end"
+          direction="rtl"
+          textAnchor="start"
           fill="#E2E8F0"
           fontSize={34}
           fontWeight={800}
@@ -1043,7 +1044,8 @@ const Beat8BandwidthChart: React.FC<{ localFrame: number; fps: number }> = ({
         <text
           x={950}
           y={712}
-          textAnchor="end"
+          direction="rtl"
+          textAnchor="start"
           fill="#FFFFFF"
           fontSize={36}
           fontWeight={900}

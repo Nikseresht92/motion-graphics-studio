@@ -20,7 +20,10 @@ import {
   KurzgesagtGlassCrossSection,
   KurzgesagtHand,
 } from '../props/KurzgesagtProps';
-import { KurzgesagtTitleBanner } from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtPointerTag,
+  KurzgesagtTitleBanner,
+} from '../props/KurzgesagtTypography';
 
 export const Scene7WaterSpreading: React.FC = () => {
   const frame = useCurrentFrame();
@@ -42,16 +45,16 @@ export const Scene7WaterSpreading: React.FC = () => {
     fps,
     config: { damping: 14, stiffness: 100, mass: 0.9 },
   });
-  const glassY = 1190;
-  const fingerTipY = lerp(740, glassY - 12, clamp(touchSpring, 0, 1));
+  const glassY = 1170;
+  const fingerTipY = lerp(720, glassY - 12, clamp(touchSpring, 0, 1));
 
   // گسترش پیوسته چاله آب به طرفین روی شیشه
   const waterSpread = progressInRange(frame, dropImpact - 6, spreadWide + 42);
-  const arrowSpan = lerp(85, 365, waterSpread);
+  const arrowSpan = lerp(85, 355, waterSpread);
 
   // موقعیت ۴ کاراکتر H2O که با موج آب به چپ و راست می‌دوند و میدان را می‌کشند
-  const surfOuter = lerp(38, 305, waterSpread);
-  const surfInner = lerp(22, 160, waterSpread);
+  const surfOuter = lerp(38, 295, waterSpread);
+  const surfInner = lerp(22, 155, waterSpread);
 
   const cameraKeyframes = useMemo(
     () => [
@@ -199,6 +202,20 @@ export const Scene7WaterSpreading: React.FC = () => {
                 />
               </g>
             ) : null}
+
+            {/* برچسب اشاره‌گر مستقیم متصل به لبه پخش آب روی شیشه */}
+            <KurzgesagtPointerTag
+              anchorX={768}
+              anchorY={glassY - 36}
+              labelX={928}
+              labelY={915}
+              align="right"
+              width={296}
+              title="گسترش میدان در آب"
+              subtitle="درگیر شدن سلول‌های کناری"
+              accentColor={KURZGESAGT_COLORS.textCoral}
+              startFrame={spreadWide - 4}
+            />
           </svg>
         </DepthLayer>
 
@@ -224,9 +241,11 @@ export const Scene7WaterSpreading: React.FC = () => {
         text={'آب روی شیشه *پخش* می‌شه'}
         eyebrow="تداخل رسانا"
         subtitle="تغییر میدان به سلول‌های کناری کشیده می‌شه"
+        compactText="تداخل رسانا · پخش آب روی شیشه"
         startFrame={4}
+        dockFrame={82}
         staggerFrames={3}
-        fontSize={60}
+        fontSize={62}
         accentColor={KURZGESAGT_COLORS.textCoral}
       />
     </AbsoluteFill>

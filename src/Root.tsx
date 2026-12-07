@@ -11,20 +11,20 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id={CAPACITIVE_VIDEO_CONFIG.id}
-        component={ReelCapacitiveTouch}
-        durationInFrames={CAPACITIVE_VIDEO_CONFIG.durationInFrames}
-        fps={CAPACITIVE_VIDEO_CONFIG.fps}
-        width={CAPACITIVE_VIDEO_CONFIG.width}
-        height={CAPACITIVE_VIDEO_CONFIG.height}
-      />
-      <Composition
         id={WIRELESS_VIDEO_CONFIG.id}
         component={ReelWirelessCharging}
         durationInFrames={WIRELESS_VIDEO_CONFIG.durationInFrames}
         fps={WIRELESS_VIDEO_CONFIG.fps}
         width={WIRELESS_VIDEO_CONFIG.width}
         height={WIRELESS_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={CAPACITIVE_VIDEO_CONFIG.id}
+        component={ReelCapacitiveTouch}
+        durationInFrames={CAPACITIVE_VIDEO_CONFIG.durationInFrames}
+        fps={CAPACITIVE_VIDEO_CONFIG.fps}
+        width={CAPACITIVE_VIDEO_CONFIG.width}
+        height={CAPACITIVE_VIDEO_CONFIG.height}
       />
       <Composition
         id={GPS_VIDEO_CONFIG.id}

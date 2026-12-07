@@ -21,7 +21,7 @@ import {
   KurzgesagtKnitGlove,
 } from '../props/KurzgesagtProps';
 import {
-  KurzgesagtCalloutPlate,
+  KurzgesagtPointerTag,
   KurzgesagtTitleBanner,
 } from '../props/KurzgesagtTypography';
 
@@ -50,8 +50,8 @@ export const Scene9InsulatingGlove: React.FC = () => {
   const squishP = progressInRange(frame, gloveDescend - 12, gloveDescend + 8);
   const xrayP = progressInRange(frame, barrierScan - 20, barrierScan + 18);
 
-  const glassY = 1045;
-  const gloveBottomY = lerp(630, glassY - 2, descendP);
+  const glassY = 1110;
+  const gloveBottomY = lerp(665, glassY - 2, descendP);
 
   const cameraKeyframes = useMemo(
     () => [
@@ -97,14 +97,14 @@ export const Scene9InsulatingGlove: React.FC = () => {
             <KurzgesagtKnitGlove
               bottomX={540}
               bottomY={gloveBottomY}
-              scale={0.92}
+              scale={0.98}
               squish={squishP * 0.85}
               showTrappedIons={xrayP}
             />
 
             {/* خط سد عایق طلایی در مرز تماس دستکش و شیشه */}
             {xrayP > 0.08 ? (
-              <g opacity={xrayP} fontFamily="Vazirmatn, sans-serif">
+              <g opacity={xrayP}>
                 <line
                   x1={270}
                   y1={glassY - 8}
@@ -116,39 +116,44 @@ export const Scene9InsulatingGlove: React.FC = () => {
                   strokeDashoffset={-(frame * 2.2)}
                   strokeLinecap="round"
                 />
-                {/* برچسب کوتاه سد عایق با کادر فلت تیره و کنتراست طلایی */}
-                <g transform={`translate(822 ${(glassY - 46).toFixed(1)})`}>
-                  <rect
-                    x={-88}
-                    y={-28}
-                    width={176}
-                    height={56}
-                    rx={18}
-                    fill={KURZGESAGT_COLORS.plateBg}
-                    stroke={KURZGESAGT_COLORS.textGold}
-                    strokeWidth={3.5}
-                  />
-                  <text
-                    x={0}
-                    y={10}
-                    textAnchor="middle"
-                    fill={KURZGESAGT_COLORS.textGold}
-                    fontSize={24}
-                    fontWeight={900}
-                  >
-                    فاصله عایق
-                  </text>
-                </g>
               </g>
             ) : null}
 
             {/* تراشه کوچک آرام و بی‌خبر در گوشه پایین-چپ بدنه گوشی */}
             <ChipMascot
               x={205}
-              y={glassY + 172}
-              scale={0.46}
+              y={glassY + 174}
+              scale={0.48}
               mood="idle"
               signalEnergy={0}
+            />
+
+            {/* برچسب اشاره‌گر ۱: مرز عایق بین دستکش و شیشه */}
+            <KurzgesagtPointerTag
+              anchorX={665}
+              anchorY={glassY - 10}
+              labelX={934}
+              labelY={905}
+              align="right"
+              width={272}
+              title="فاصله عایق"
+              subtitle="مانع کشش بار الکتریکی"
+              accentColor={KURZGESAGT_COLORS.textGold}
+              startFrame={barrierScan - 12}
+            />
+
+            {/* برچسب اشاره‌گر ۲: بی‌تغییر ماندن میدان و بی‌خبری تراشه */}
+            <KurzgesagtPointerTag
+              anchorX={262}
+              anchorY={glassY + 188}
+              labelX={640}
+              labelY={1425}
+              align="center"
+              width={365}
+              title="بدون لمس"
+              subtitle="میدان کاملاً دست‌نخورده می‌ماند"
+              accentColor={KURZGESAGT_COLORS.textCoral}
+              startFrame={Math.max(12, zeroTouch - 12)}
             />
           </svg>
         </DepthLayer>
@@ -166,18 +171,12 @@ export const Scene9InsulatingGlove: React.FC = () => {
       <KurzgesagtTitleBanner
         text={'دستکش *نارسانا*:\nسدِ فاصله، بدون کششِ بار'}
         eyebrow="عایق الکتریکی"
+        compactText="عایق الکتریکی · دستکش نارسانا"
         startFrame={4}
+        dockFrame={88}
         staggerFrames={3}
-        fontSize={56}
+        fontSize={58}
         accentColor={KURZGESAGT_COLORS.textGold}
-      />
-
-      <KurzgesagtCalloutPlate
-        value="بدون لمس"
-        unit="میدان الکتریکی کاملاً دست‌نخورده می‌ماند"
-        startFrame={Math.max(12, zeroTouch - 12)}
-        accentColor={KURZGESAGT_COLORS.textCoral}
-        valueSize={50}
       />
     </AbsoluteFill>
   );

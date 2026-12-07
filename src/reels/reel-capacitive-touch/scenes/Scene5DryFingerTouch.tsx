@@ -23,7 +23,7 @@ import {
   KurzgesagtHand,
 } from '../props/KurzgesagtProps';
 import {
-  KurzgesagtCalloutPlate,
+  KurzgesagtPointerTag,
   KurzgesagtTitleBanner,
 } from '../props/KurzgesagtTypography';
 
@@ -56,8 +56,8 @@ export const Scene5DryFingerTouch: React.FC = () => {
     config: MOTION_SPRINGS.pop,
   });
 
-  const glassY = 1035;
-  const fingerTipY = lerp(600, 948, approachP) + Math.sin(frame * 0.1) * 4;
+  const glassY = 1125;
+  const fingerTipY = lerp(640, 1030, approachP) + Math.sin(frame * 0.1) * 4;
 
   const cameraKeyframes = useMemo(
     () => [
@@ -112,36 +112,12 @@ export const Scene5DryFingerTouch: React.FC = () => {
                 <circle
                   cx={0}
                   cy={0}
-                  r={52}
+                  r={54}
                   fill={withAlpha(KURZGESAGT_COLORS.gold, 0.2)}
                   stroke={KURZGESAGT_COLORS.gold}
                   strokeWidth={5}
                   strokeDasharray="10 10"
                 />
-                {/* علامت ΔC با کادر فلت تیره و کنتراست طلایی */}
-                <g transform="translate(120 -14)">
-                  <rect
-                    x={-52}
-                    y={-28}
-                    width={104}
-                    height={56}
-                    rx={18}
-                    fill={KURZGESAGT_COLORS.plateBg}
-                    stroke={KURZGESAGT_COLORS.textGold}
-                    strokeWidth={4}
-                  />
-                  <text
-                    x={0}
-                    y={10}
-                    textAnchor="middle"
-                    fill={KURZGESAGT_COLORS.textGold}
-                    fontSize={28}
-                    fontWeight={900}
-                    fontFamily="Vazirmatn, sans-serif"
-                  >
-                    ΔC
-                  </text>
-                </g>
               </g>
             ) : null}
 
@@ -150,7 +126,7 @@ export const Scene5DryFingerTouch: React.FC = () => {
               tipX={540}
               tipY={fingerTipY}
               angle={90}
-              scale={0.98}
+              scale={1.04}
               wetness={0}
               pressSquish={0}
             />
@@ -158,21 +134,35 @@ export const Scene5DryFingerTouch: React.FC = () => {
             {/* دو یون بامزه طلایی که در نوک انگشت خشک میدان را به سمت خود می‌کشند */}
             <IonBuddy
               x={522}
-              y={fingerTipY - 44}
+              y={fingerTipY - 46}
               kind="plus"
               mood={pullP > 0.3 ? 'excited' : 'happy'}
-              radius={19}
+              radius={20}
               blinkOffset={8}
               showChargeBadge={false}
             />
             <IonBuddy
-              x={558}
-              y={fingerTipY - 64}
+              x={560}
+              y={fingerTipY - 68}
               kind="h2o"
               mood={pullP > 0.3 ? 'excited' : 'happy'}
-              radius={16}
+              radius={17}
               blinkOffset={34}
               showChargeBadge={false}
+            />
+
+            {/* برچسب اشاره‌گر مستقیم به قوس تغییر میدان زیر نوک انگشت */}
+            <KurzgesagtPointerTag
+              anchorX={540}
+              anchorY={fingerTipY + 46}
+              labelX={928}
+              labelY={925}
+              align="right"
+              width={278}
+              title="ΔC · تغییر نقطه‌ای"
+              subtitle="کشش دقیق در یک نقطه"
+              accentColor={KURZGESAGT_COLORS.textGold}
+              startFrame={Math.max(10, dryFieldPull - 6)}
             />
           </svg>
         </DepthLayer>
@@ -191,18 +181,12 @@ export const Scene5DryFingerTouch: React.FC = () => {
         text={'انگشت خشک: *کشش دقیق* میدان'}
         eyebrow="لمس سالم"
         subtitle="فقط بارِ الکتریکیِ همان یک نقطه تغییر می‌کند"
+        compactText="لمس سالم · کشش دقیق میدان"
         startFrame={4}
+        dockFrame={82}
         staggerFrames={3}
-        fontSize={58}
+        fontSize={60}
         accentColor={KURZGESAGT_COLORS.textGold}
-      />
-
-      <KurzgesagtCalloutPlate
-        value="تغییر نقطه‌ای"
-        unit="تمرکز دقیق میدان در زیر نوک انگشت"
-        startFrame={Math.max(10, dryFieldPull - 6)}
-        accentColor={KURZGESAGT_COLORS.textGold}
-        valueSize={48}
       />
     </AbsoluteFill>
   );

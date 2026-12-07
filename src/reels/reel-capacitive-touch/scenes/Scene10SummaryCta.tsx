@@ -94,15 +94,13 @@ export const Scene10SummaryCta: React.FC = () => {
   };
 
   const ctaQuestionStyle: React.CSSProperties = {
-    fontSize: 34,
+    fontSize: 36,
     fontWeight: 900,
     color: KURZGESAGT_COLORS.textPrimary,
     textAlign: 'center',
-    padding: '10px 26px',
-    borderRadius: 20,
-    backgroundColor: KURZGESAGT_COLORS.plateBg,
-    border: `2.5px solid ${KURZGESAGT_COLORS.plateDivider}`,
-    boxShadow: `0 7px 0 ${KURZGESAGT_COLORS.plateShadow}`,
+    WebkitTextStroke: '8px #05071C',
+    paintOrder: 'stroke fill',
+    textShadow: '0 5px 0 #040618, 0 10px 20px rgba(4, 6, 24, 0.72)',
     opacity: ctaLabelOpacity,
     transform: `translateY(${lerp(18, 0, ctaLabelOpacity).toFixed(1)}px)`,
   };
@@ -123,9 +121,9 @@ export const Scene10SummaryCta: React.FC = () => {
     justifyContent: 'space-between',
     padding: '16px 24px',
     borderRadius: 26,
-    background: KURZGESAGT_COLORS.plateBg,
-    border: `4px solid ${borderColor}`,
-    boxShadow: `0 9px 0 ${KURZGESAGT_COLORS.plateShadow}`,
+    background: withAlpha(KURZGESAGT_COLORS.plateBg, 0.76),
+    border: `3.5px solid ${borderColor}`,
+    boxShadow: `0 8px 0 rgba(4, 6, 24, 0.65)`,
     opacity: clamp(popValue, 0, 1),
     transform: `scale(${lerp(0.84, 1, clamp(popValue, 0, 1)).toFixed(3)})`,
   });
@@ -219,7 +217,7 @@ export const Scene10SummaryCta: React.FC = () => {
                 width={436}
                 height={388}
                 rx={42}
-                fill={KURZGESAGT_COLORS.plateShadow}
+                fill="rgba(4, 6, 24, 0.55)"
               />
               <rect
                 x={-218}
@@ -227,7 +225,7 @@ export const Scene10SummaryCta: React.FC = () => {
                 width={436}
                 height={384}
                 rx={42}
-                fill={KURZGESAGT_COLORS.plateBg}
+                fill={withAlpha(KURZGESAGT_COLORS.plateBg, 0.72)}
                 stroke={KURZGESAGT_COLORS.textMint}
                 strokeWidth={7}
               />
@@ -276,6 +274,9 @@ export const Scene10SummaryCta: React.FC = () => {
                 y={136}
                 textAnchor="middle"
                 fill={KURZGESAGT_COLORS.textMint}
+                stroke="#05071C"
+                strokeWidth={5}
+                paintOrder="stroke"
                 fontSize={34}
                 fontWeight={900}
                 fontFamily="Vazirmatn, sans-serif"
@@ -297,7 +298,7 @@ export const Scene10SummaryCta: React.FC = () => {
                 width={410}
                 height={388}
                 rx={42}
-                fill={KURZGESAGT_COLORS.plateShadow}
+                fill="rgba(4, 6, 24, 0.55)"
               />
               <rect
                 x={-205}
@@ -305,7 +306,7 @@ export const Scene10SummaryCta: React.FC = () => {
                 width={410}
                 height={384}
                 rx={42}
-                fill={KURZGESAGT_COLORS.plateBg}
+                fill={withAlpha(KURZGESAGT_COLORS.plateBg, 0.72)}
                 stroke={KURZGESAGT_COLORS.textCoral}
                 strokeWidth={6}
               />
@@ -335,6 +336,9 @@ export const Scene10SummaryCta: React.FC = () => {
                 y={136}
                 textAnchor="middle"
                 fill={KURZGESAGT_COLORS.textCoral}
+                stroke="#05071C"
+                strokeWidth={5}
+                paintOrder="stroke"
                 fontSize={34}
                 fontWeight={900}
                 fontFamily="Vazirmatn, sans-serif"

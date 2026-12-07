@@ -1,31 +1,12 @@
 import React, { useMemo } from 'react';
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
-  AbsoluteFill,
-  interpolate,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion';
-import {
-  AnamorphicFlare,
-  CameraImpact,
-  CameraKeyframe,
   CameraRig,
-  ChromaticImpact,
-  DepthLayer,
-  KineticTitle,
-  LightShockwave,
   MOTION_SPRINGS,
-  RimGlow,
-  VolumetricRays,
-  breathingWave,
   clamp,
   lerp,
-  progressInRange,
-  resolveEasing,
   sceneEnvelope,
-  useCinemaTheme,
-  withAlpha,
+  smoothstep,
 } from '../../../engine';
 import {
   REEL_COPY,
@@ -33,388 +14,403 @@ import {
   SCENE_OVERLAP_FRAMES,
   SCENE_WINDOWS,
 } from '../constants';
-import { SmartphoneProp } from '../props/SmartphoneProp';
-import { WirelessPadProp } from '../props/WirelessPadProp';
+import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
+import { ElectronBuddy } from '../props/KurzgesagtCharacters';
+import {
+  DeskNightEnvironment,
+  KurzgesagtSharedDefs,
+} from '../props/KurzgesagtEnvironments';
+import {
+  KurzgesagtCalloutPlate,
+  KurzgesagtTitleBanner,
+} from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtSmartphone,
+  KurzgesagtWirelessPad,
+} from '../props/KurzgesagtWirelessProps';
 
-const { padContact, voiceStart, noSpark, question } = SCENE_OFFSETS.scene1;
-const SCENE_DURATION = SCENE_WINDOWS.scene1Hook.duration;
-
-const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  { frame: 0, zoom: 0.96, panY: -26, tiltX: 4, easing: 'cinematic' },
-  { frame: padContact + 10, zoom: 1.04, panY: 8, tiltX: 2, easing: 'cinematic' },
-  { frame: noSpark, zoom: 1.14, panY: 42, tiltX: 0, easing: 'dramatic' },
-  { frame: question + 14, zoom: 1.24, panY: 66, rotate: -0.9, easing: 'cinematic' },
-  { frame: SCENE_DURATION, zoom: 1.28, panY: 74, rotate: -1.2, easing: 'easeOut' },
-];
-
-const CAMERA_IMPACTS: CameraImpact[] = [
-  {
-    frame: padContact,
-    intensity: 11,
-    duration: 16,
-    mode: 'punch',
-  },
-  {
-    frame: noSpark,
-    intensity: 13,
-    duration: 15,
-    mode: 'horizontal',
-  },
-];
-
-const floorLineStyle: React.CSSProperties = {
+const fullSvgStyle: React.CSSProperties = {
   position: 'absolute',
-  left: 0,
-  right: 0,
-  top: 1298,
-  height: 2,
+  inset: 0,
+  width: '100%',
+  height: '100%',
   pointerEvents: 'none',
 };
 
-const padWrapperStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 300,
-  top: 1098,
-  width: 600,
-  height: 320,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-
-const phoneAnchorBaseStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 185,
-  top: 538,
-  width: 370,
-  height: 688,
-  transformOrigin: '50% 85%',
-};
-
+/**
+ * پلان ۱ و ۲ (0:00 تا 0:10):
+ * - پلان ۱ (0:00 – 0:04.1): میز کار شبانه دنج با چراغ مطالعه روشن، پنجره ماه‌دار،
+ *   گلدان کاکتوس و فرود نرم گوشی روی پد شارژر بی‌سیم.
+ * - پلان ۲ (0:04.1 – 0:10.0): کات ماکرو به شکاف هوای بین گوشی و پد!
+ *   ابطال قاطع جرقه برق با مهر قرمز ✕ و سپس زوم با ذره‌بین علامت سوال Kurzgesagt.
+ */
 export const Scene1Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const theme = useCinemaTheme();
+  const duration = SCENE_WINDOWS.scene1Hook.duration;
+  const { padContact, voiceStart, noSpark, question } = SCENE_OFFSETS.scene1;
 
-  const envelope = sceneEnvelope(frame, SCENE_DURATION, 10, SCENE_OVERLAP_FRAMES);
+  const beat2Cut = noSpark - 10;
+  const inBeat2 = frame >= beat2Cut;
 
-  // ۱. فرود سینمایی گوشی روی پد شارژر در ۳ ثانیه اول (قبل از شروع نریشن)
-  const dropSpring = spring({
-    frame: Math.max(0, frame - 6),
+  const env = sceneEnvelope(frame, duration, 6, SCENE_OVERLAP_FRAMES);
+
+  // انیمیشن‌های پلان ۱ (میز کار شبانه)
+  const padEnter = spring({ frame, fps, config: MOTION_SPRINGS.pop });
+  const phoneDrop = spring({
+    frame: Math.max(0, frame - 10),
     fps,
-    config: MOTION_SPRINGS.heavy,
+    config: { damping: 14, stiffness: 115, mass: 1.05 },
   });
-  const phoneDropY = lerp(-270, 0, clamp(dropSpring, 0, 1.02));
-  const hoverFloat =
-    frame > padContact + 10
-      ? Math.sin((frame - padContact) * 0.048) * 6.5
+  const contactP = clamp((frame - padContact) / 34, 0, 1);
+  const contactRingAlpha =
+    frame >= padContact ? Math.sin(contactP * Math.PI) * 0.92 : 0;
+
+  const padYBeat1 = lerp(1240, 1120, clamp(padEnter, 0, 1));
+  const phoneYBeat1 =
+    lerp(610, 995, clamp(phoneDrop, 0, 1)) + Math.sin(frame * 0.1) * 4;
+
+  // انیمیشن‌های پلان ۲ (کلوزآپ ماکروی شکاف هوا)
+  const beat2Enter = inBeat2
+    ? spring({ frame: frame - beat2Cut, fps, config: MOTION_SPRINGS.pop })
+    : 0;
+  const sparkBustSpring =
+    frame >= noSpark
+      ? spring({ frame: frame - noSpark, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+  const sparkFadeOut =
+    1 - smoothstep(0, 1, clamp((frame - (question - 6)) / 14, 0, 1));
+
+  const questionPop =
+    frame >= question + 4
+      ? spring({
+          frame: frame - (question + 4),
+          fps,
+          config: MOTION_SPRINGS.pop,
+        })
+      : 0;
+  const magnifierSweep =
+    frame >= question
+      ? Math.sin((frame - question) * 0.08) * 18
       : 0;
 
-  // بعد از فرود گوشی روی پد، نور و توان شارژر جان می‌گیرد
-  const contactPower = interpolate(
-    frame,
-    [padContact - 4, padContact + 16],
-    [0.14, 0.96],
-    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+  const cameraKeyframes = useMemo(
+    () => [
+      { frame: 0, zoom: 0.96, panY: 16 },
+      { frame: padContact, zoom: 1.0, panY: 0, easing: 'easeOut' as const },
+      { frame: beat2Cut - 4, zoom: 1.14, panY: -22, easing: 'easeIn' as const },
+      { frame: beat2Cut, zoom: 0.98, panY: 0 },
+      { frame: question + 12, zoom: 1.04, panY: -8, easing: 'easeOut' as const },
+      { frame: duration, zoom: 1.06, panY: -12 },
+    ],
+    [padContact, beat2Cut, question, duration]
   );
 
-  // ۲. قوس الکتریکی شبح‌وار در شکاف هوا که لحظه‌ای ظاهر و بلافاصله باطل/خنثی می‌شود
-  const sparkIn = progressInRange(frame, noSpark - 12, noSpark + 2);
-  const sparkCancel = progressInRange(frame, noSpark + 2, noSpark + 22);
-  const sparkOpacity = clamp(sparkIn * (1 - sparkCancel), 0, 1);
-
-  const slashProgress = resolveEasing('easeOut')(
-    progressInRange(frame, noSpark, noSpark + 14)
-  );
-  const slashFade = 1 - progressInRange(frame, noSpark + 34, noSpark + 56);
-  const slashOpacity = clamp(slashProgress * slashFade, 0, 1);
-
-  // ۳. برجسته‌شدن شکاف هوایی خالی در لحظه پرسش نهایی صحنه ۱
-  const gapFocus = progressInRange(frame, question - 8, question + 20);
-  const breath = breathingWave(frame, 0.055, 0.84, 1.05);
-
-  // شارژ زنده باتری گوشی برای حس پویایی
-  const liveCharge = lerp(
-    0.48,
-    0.66,
-    progressInRange(frame, padContact, SCENE_DURATION)
+  const cameraImpacts = useMemo(
+    () => [
+      { frame: padContact, intensity: 0.36, duration: 10 },
+      { frame: noSpark, intensity: 0.62, duration: 14 },
+    ],
+    [padContact, noSpark]
   );
 
-  // استایل‌های محاسبه‌شده خارج از JSX
-  const wrapperStyle = useMemo<React.CSSProperties>(
-    () => ({ opacity: envelope }),
-    [envelope]
-  );
-
-  const horizonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...floorLineStyle,
-      background: `linear-gradient(90deg, transparent 5%, ${withAlpha(
-        theme.primary,
-        0.34 * contactPower
-      )} 50%, transparent 95%)`,
-    }),
-    [theme.primary, contactPower]
-  );
-
-  const phoneStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...phoneAnchorBaseStyle,
-      transform: `translate3d(0, ${(phoneDropY + hoverFloat).toFixed(
-        2
-      )}px, 0) perspective(1100px) rotateX(56deg) rotateZ(-6deg) scale(0.96)`,
-    }),
-    [phoneDropY, hoverFloat]
-  );
-
-  const gapOverlaySvgStyle: React.CSSProperties = {
-    position: 'absolute',
-    inset: 0,
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-  };
+  const rootStyle: React.CSSProperties = { opacity: env };
 
   return (
-    <AbsoluteFill style={wrapperStyle}>
-      <ChromaticImpact triggerFrame={noSpark} durationInFrames={14} maxShiftPx={6}>
-        <CameraRig
-          keyframes={CAMERA_KEYFRAMES}
-          impacts={CAMERA_IMPACTS}
-          handheld={0.22}
-          handheldSeed={11}
-        >
-          {/* لایه عمق پس‌زمینه: پرتوهای نور حجمی و هاله محیطی */}
-          <DepthLayer depth={-0.35} overscanScale={1.08}>
-            <VolumetricRays
-              originX={540}
-              originY={-40}
-              angle={90}
-              spread={54}
-              rayCount={7}
-              length={1520}
-              color={theme.primary}
-              intensity={0.62 + gapFocus * 0.24}
-              seed={101}
-            />
-            <RimGlow
-              x={540}
-              y={1140}
-              radiusX={420}
-              radiusY={240}
-              color={theme.primary}
-              opacity={0.32 + contactPower * 0.34}
-            />
-          </DepthLayer>
+    <AbsoluteFill style={rootStyle}>
+      <CameraRig
+        keyframes={cameraKeyframes}
+        impacts={cameraImpacts}
+        handheld={0.14}
+        handheldSeed={201}
+      >
+        <AbsoluteFill>
+          <svg viewBox="0 0 1080 1920" style={fullSvgStyle}>
+            <KurzgesagtSharedDefs prefix="kz" />
 
-          {/* لایه میانه (سوژه‌های قهرمان: پد شارژر + شکاف هوا + گوشی تیتانیومی) */}
-          <DepthLayer depth={0}>
-            {/* خط افق سطح میز استودیو */}
-            <div style={horizonStyle} />
+            {/* ================= پلان ۱: میز کار شبانه دنج ================= */}
+            {!inBeat2 ? (
+              <g>
+                <DeskNightEnvironment opacity={1} />
 
-            {/* پد شارژر بی‌سیم CNC در پایین */}
-            <div style={padWrapperStyle}>
-              <WirelessPadProp
-                width={600}
-                height={320}
-                powerLevel={contactPower}
-                xrayProgress={0}
-                showCable
-              />
-            </div>
+                <KurzgesagtWirelessPad
+                  cx={525}
+                  cy={padYBeat1}
+                  scale={1.06}
+                  glow={frame >= padContact ? 1 : 0.45}
+                  cablePhase={frame}
+                  showCable
+                  opacity={clamp(padEnter * 1.2, 0, 1)}
+                />
 
-            {/* نور هاله گرم-آبی دقیقاً در شکاف هوایی میان پد و گوشی */}
-            <RimGlow
-              x={540}
-              y={1185}
-              radiusX={220}
-              radiusY={78}
-              color={gapFocus > 0.2 ? theme.secondary : theme.primary}
-              opacity={clamp(contactPower * 0.56 * breath, 0, 0.8)}
-            />
-
-            {/* گوشی پرچم‌دار معلق با پرسپکتیو سه‌بعدی بالای پد */}
-            <div style={phoneStyle}>
-              <SmartphoneProp
-                width={370}
-                height={688}
-                xrayProgress={0}
-                chargeLevel={liveCharge}
-                chargingFlow={contactPower}
-                showBatteryHud={false}
-              />
-            </div>
-
-            {/* افکت گرافیکی قوس الکتریکی باطل‌شده + نشانگر شکاف خالی هوا */}
-            <svg
-              width={1080}
-              height={1920}
-              viewBox="0 0 1080 1920"
-              style={gapOverlaySvgStyle}
-            >
-              {/* ۱. جرقه‌های شبح‌وار که لحظه‌ای سعی در عبور از هوا دارند و خنثی می‌شوند */}
-              {sparkOpacity > 0.01 ? (
-                <g opacity={sparkOpacity}>
-                  <path
-                    d="M 480 1218 L 498 1192 L 484 1170 L 506 1146"
+                {contactRingAlpha > 0.01 ? (
+                  <ellipse
+                    cx={525}
+                    cy={padYBeat1 - 4}
+                    rx={lerp(130, 310, contactP)}
+                    ry={lerp(36, 94, contactP)}
                     fill="none"
-                    stroke={theme.alert}
-                    strokeWidth="7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.45"
+                    stroke={KURZGESAGT_COLORS.turquoiseLight}
+                    strokeWidth={lerp(10, 2.5, contactP)}
+                    opacity={contactRingAlpha}
                   />
-                  <path
-                    d="M 480 1218 L 498 1192 L 484 1170 L 506 1146"
-                    fill="none"
-                    stroke={theme.glowCore}
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 594 1215 L 574 1188 L 590 1164 L 566 1142"
-                    fill="none"
-                    stroke={theme.alert}
-                    strokeWidth="6.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.45"
-                  />
-                  <path
-                    d="M 594 1215 L 574 1188 L 590 1164 L 566 1142"
-                    fill="none"
-                    stroke={theme.glowCore}
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                ) : null}
+
+                <KurzgesagtSmartphone
+                  cx={525}
+                  cy={phoneYBeat1}
+                  scale={1.06}
+                  pose="tilted"
+                  charging={frame >= padContact}
+                  coilPhase={frame * 0.12}
+                  opacity={clamp(phoneDrop * 1.3, 0, 1)}
+                />
+
+                {/* یک الکترون کوچک که روی میز کنجکاوانه به گوشی نگاه می‌کند */}
+                <ElectronBuddy
+                  x={290}
+                  y={1048}
+                  radius={26}
+                  mood={frame >= padContact ? 'excited' : 'happy'}
+                  color={KURZGESAGT_COLORS.gold}
+                  opacity={clamp(padEnter, 0, 1)}
+                />
+              </g>
+            ) : (
+              /* ================= پلان ۲: کلوزآپ ماکروی شکاف هوا ================= */
+              <g opacity={clamp(beat2Enter * 1.2, 0, 1)}>
+                {/* خطوط مقیاس ماکرو در پس‌زمینه */}
+                <g opacity={0.22} stroke={KURZGESAGT_COLORS.purpleLight} strokeWidth={2.5}>
+                  <line x1={120} y1={935} x2={960} y2={935} strokeDasharray="12 14" />
+                  <circle cx={520} cy={935} r={280} fill="none" strokeDasharray="14 14" />
                 </g>
-              ) : null}
 
-              {/* ۲. خط برش نوری ابطال جرقه الکتریکی */}
-              {slashOpacity > 0.01 ? (
-                <g opacity={slashOpacity}>
-                  <circle
-                    cx="540"
-                    cy="1178"
-                    r="58"
-                    fill="none"
-                    stroke={theme.alert}
-                    strokeWidth="3.5"
-                    strokeDasharray="12 8"
-                    opacity="0.72"
+                {/* برش ماکروی ضخیم لبه پایینی گوشی در بالا (y: 625..735) */}
+                <g transform={`translate(520 ${lerp(560, 675, clamp(beat2Enter, 0, 1)).toFixed(1)})`}>
+                  <rect
+                    x={-355}
+                    y={-52}
+                    width={710}
+                    height={108}
+                    rx={36}
+                    fill={KURZGESAGT_COLORS.phoneBodyDark}
+                    transform="translate(0 12)"
                   />
-                  <line
-                    x1={lerp(540, 488, slashProgress)}
-                    y1={lerp(1178, 1226, slashProgress)}
-                    x2={lerp(540, 592, slashProgress)}
-                    y2={lerp(1178, 1130, slashProgress)}
-                    stroke={theme.alert}
-                    strokeWidth="6"
-                    strokeLinecap="round"
+                  <rect
+                    x={-355}
+                    y={-52}
+                    width={710}
+                    height={104}
+                    rx={36}
+                    fill={KURZGESAGT_COLORS.phoneBody}
+                    stroke={KURZGESAGT_COLORS.phoneRim}
+                    strokeWidth={5.5}
                   />
-                  <line
-                    x1={lerp(540, 488, slashProgress)}
-                    y1={lerp(1178, 1226, slashProgress)}
-                    x2={lerp(540, 592, slashProgress)}
-                    y2={lerp(1178, 1130, slashProgress)}
-                    stroke={theme.glowCore}
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
+                  {/* نوار درخشش شیشه پشتی گوشی */}
+                  <rect x={-315} y={-34} width={630} height={24} rx={12} fill="#FFFFFF" opacity={0.11} />
+                  {/* لبه پایین گوشی */}
+                  <rect x={-120} y={24} width={240} height={14} rx={7} fill={KURZGESAGT_COLORS.turquoise} opacity={0.8} />
                 </g>
-              ) : null}
 
-              {/* ۳. براکت‌های ظریف اندازه‌گیری شکاف هوا در زمان طرح پرسش */}
-              {gapFocus > 0.03 ? (
-                <g opacity={gapFocus * 0.85}>
-                  <line
-                    x1="286"
-                    y1="1152"
-                    x2="286"
-                    y2="1220"
-                    stroke={theme.secondary}
-                    strokeWidth="2.4"
-                    strokeDasharray="4 4"
+                {/* برش ماکروی ضخیم لبه بالایی پد شارژر در پایین (y: 1125..1245) */}
+                <g transform={`translate(520 ${lerp(1300, 1185, clamp(beat2Enter, 0, 1)).toFixed(1)})`}>
+                  <rect
+                    x={-375}
+                    y={-50}
+                    width={750}
+                    height={118}
+                    rx={38}
+                    fill={KURZGESAGT_COLORS.plateShadow}
+                    transform="translate(0 14)"
                   />
-                  <line
-                    x1="274"
-                    y1="1152"
-                    x2="306"
-                    y2="1152"
-                    stroke={theme.secondary}
-                    strokeWidth="2.2"
+                  <rect
+                    x={-375}
+                    y={-50}
+                    width={750}
+                    height={110}
+                    rx={38}
+                    fill={KURZGESAGT_COLORS.padTop}
+                    stroke={KURZGESAGT_COLORS.padRim}
+                    strokeWidth={5.5}
                   />
-                  <line
-                    x1="274"
-                    y1="1220"
-                    x2="306"
-                    y2="1220"
-                    stroke={theme.secondary}
-                    strokeWidth="2.2"
-                  />
-                  <circle cx="286" cy="1186" r="4.5" fill={theme.glowCore} />
+                  <rect x={-330} y={-34} width={660} height={22} rx={11} fill={KURZGESAGT_COLORS.turquoise} opacity={0.65} />
+                  <rect x={-330} y={14} width={660} height={26} rx={12} fill={KURZGESAGT_COLORS.padDark} opacity={0.7} />
                 </g>
-              ) : null}
-            </svg>
-          </DepthLayer>
 
-          {/* لایه پیش‌زمینه نوری: موج شوک لحظه اتصال + فلر لنز آنامورفیک */}
-          <DepthLayer depth={0.22}>
-            <LightShockwave
-              x={540}
-              y={1212}
-              triggerFrame={padContact}
-              durationInFrames={46}
-              minRadius={44}
-              maxRadius={420}
-              aspectRatio={0.4}
-              ringCount={3}
-              strokeWidth={5.5}
-              color={theme.primary}
-              intensity={0.95}
-            />
-            <AnamorphicFlare
-              x={540}
-              y={1210}
-              width={860}
-              thickness={5}
-              triggerFrame={padContact}
-              durationInFrames={36}
-              color={theme.primary}
-              intensity={0.92}
-            />
-            <AnamorphicFlare
-              x={540}
-              y={1178}
-              width={740}
-              thickness={4.5}
-              rotation={-12}
-              triggerFrame={noSpark}
-              durationInFrames={24}
-              color={theme.alert}
-              intensity={0.85}
-            />
-          </DepthLayer>
-        </CameraRig>
-      </ChromaticImpact>
+                {/* هاله‌ی مرموز وسط شکاف هوا */}
+                <ellipse
+                  cx={520}
+                  cy={932}
+                  rx={240 + Math.sin(frame * 0.14) * 16}
+                  ry={72}
+                  fill={KURZGESAGT_COLORS.turquoise}
+                  opacity={0.15}
+                />
 
-      {/* لایه تایپوگرافی سینمایی داخل Safe Zone اینستاگرام */}
-      <KineticTitle
+                {/* جرقه‌های برق کارتونی که سعی می‌کنند بپرند و با مهر قرمز ✕ متوقف می‌شوند */}
+                {sparkFadeOut > 0.02 ? (
+                  <g transform="translate(520 932)" opacity={sparkFadeOut}>
+                    <path
+                      d="M -145 148 L -88 32 L -118 32 L -56 -120"
+                      fill="none"
+                      stroke={KURZGESAGT_COLORS.goldLight}
+                      strokeWidth={12}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M 10 156 L -22 18 L 22 18 L -14 -138"
+                      fill="none"
+                      stroke={KURZGESAGT_COLORS.coralLight}
+                      strokeWidth={14}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M 155 148 L 96 30 L 128 30 L 68 -122"
+                      fill="none"
+                      stroke={KURZGESAGT_COLORS.goldLight}
+                      strokeWidth={12}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+
+                    <ElectronBuddy
+                      x={215}
+                      y={-12}
+                      radius={34}
+                      mood="dizzy"
+                      color={KURZGESAGT_COLORS.coral}
+                      opacity={clamp(sparkBustSpring, 0, 1)}
+                    />
+
+                    {sparkBustSpring > 0.02 ? (
+                      <g
+                        transform={`scale(${lerp(1.55, 1, clamp(sparkBustSpring, 0, 1)).toFixed(3)})`}
+                        opacity={clamp(sparkBustSpring, 0, 1)}
+                      >
+                        <circle cx={0} cy={8} r={86} fill={KURZGESAGT_COLORS.plateShadow} opacity={0.8} />
+                        <circle
+                          cx={0}
+                          cy={0}
+                          r={84}
+                          fill={KURZGESAGT_COLORS.plateBg}
+                          stroke={KURZGESAGT_COLORS.coral}
+                          strokeWidth={12}
+                        />
+                        <line x1={-36} y1={-36} x2={36} y2={36} stroke={KURZGESAGT_COLORS.coral} strokeWidth={15} strokeLinecap="round" />
+                        <line x1={36} y1={-36} x2={-36} y2={36} stroke={KURZGESAGT_COLORS.coral} strokeWidth={15} strokeLinecap="round" />
+                      </g>
+                    ) : null}
+                  </g>
+                ) : null}
+
+                {/* ذره‌بین بزرگ علمی Kurzgesagt با علامت سوال وسط شکاف هوا */}
+                {questionPop > 0.02 ? (
+                  <g
+                    transform={`translate(${(520 + magnifierSweep).toFixed(1)} 932) scale(${clamp(questionPop, 0, 1.08).toFixed(3)})`}
+                  >
+                    {/* دسته ذره‌بین */}
+                    <line
+                      x1={66}
+                      y1={66}
+                      x2={145}
+                      y2={145}
+                      stroke={KURZGESAGT_COLORS.inkDark}
+                      strokeWidth={30}
+                      strokeLinecap="round"
+                    />
+                    <line
+                      x1={66}
+                      y1={66}
+                      x2={145}
+                      y2={145}
+                      stroke={KURZGESAGT_COLORS.gold}
+                      strokeWidth={18}
+                      strokeLinecap="round"
+                    />
+                    {/* لنز ذره‌بین */}
+                    <circle cx={0} cy={8} r={92} fill={KURZGESAGT_COLORS.plateShadow} opacity={0.75} />
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={90}
+                      fill={KURZGESAGT_COLORS.plateBg}
+                      stroke={KURZGESAGT_COLORS.gold}
+                      strokeWidth={10}
+                    />
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={74}
+                      fill={KURZGESAGT_COLORS.turquoise}
+                      opacity={0.18}
+                    />
+                    {/* انعکاس شیشه لنز */}
+                    <path
+                      d="M -46 -32 A 54 54 0 0 1 12 -52"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth={7}
+                      strokeLinecap="round"
+                      opacity={0.55}
+                    />
+                    <text
+                      x={0}
+                      y={30}
+                      textAnchor="middle"
+                      fill={KURZGESAGT_COLORS.textGold}
+                      fontSize={92}
+                      fontWeight={900}
+                      fontFamily="Vazirmatn, sans-serif"
+                    >
+                      ؟
+                    </text>
+                  </g>
+                ) : null}
+
+                {/* دو الکترون کنجکاو کنار شکاف */}
+                <ElectronBuddy
+                  x={208}
+                  y={930}
+                  radius={34 * clamp(questionPop, 0, 1)}
+                  mood="happy"
+                  color={KURZGESAGT_COLORS.gold}
+                  phaseOffset={0.6}
+                  opacity={clamp(questionPop, 0, 1)}
+                />
+                <ElectronBuddy
+                  x={830}
+                  y={920}
+                  radius={32 * clamp(questionPop, 0, 1)}
+                  mood="excited"
+                  color={KURZGESAGT_COLORS.turquoise}
+                  phaseOffset={2.2}
+                  opacity={clamp(questionPop, 0, 1)}
+                />
+              </g>
+            )}
+          </svg>
+        </AbsoluteFill>
+      </CameraRig>
+
+      {/* تیتر اصلی پرکنتراست بالای سکانس ۱ */}
+      <KurzgesagtTitleBanner
         eyebrow={REEL_COPY.scene1.eyebrow}
         text={REEL_COPY.scene1.title}
-        subtitle={frame >= question - 8 ? REEL_COPY.scene1.subtitle : undefined}
-        slot="top"
-        offsetY={16}
-        startFrame={voiceStart}
-        staggerFrames={4}
-        reveal="rise"
-        exitFrame={SCENE_DURATION - SCENE_OVERLAP_FRAMES - 6}
-        exitDuration={14}
-        fontSize={66}
-        highlightColor={theme.primary}
-        showAccentLine
+        subtitle={REEL_COPY.scene1.subtitle}
+        accentColor={KURZGESAGT_COLORS.textGold}
+        fontSize={56}
+        startFrame={Math.max(4, voiceStart - 8)}
+      />
+
+      {/* کال‌اوت پایین در پلان ۲ */}
+      <KurzgesagtCalloutPlate
+        value="شکافِ هوا · ۰ سیم"
+        unit="هیچ جرقه‌ای نمی‌پره؛ پس انرژی چطوری رد می‌شه؟"
+        accentColor={KURZGESAGT_COLORS.textCyan}
+        valueSize={46}
+        startFrame={question - 8}
       />
     </AbsoluteFill>
   );

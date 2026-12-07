@@ -20,7 +20,7 @@ import {
 import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
 import { ChipMascot } from '../props/KurzgesagtCharacters';
 import {
-  KurzgesagtCalloutPlate,
+  KurzgesagtPointerTag,
   KurzgesagtTitleBanner,
 } from '../props/KurzgesagtTypography';
 
@@ -220,7 +220,7 @@ export const Scene8MultiTouchError: React.FC = () => {
                   const ringR = lerp(14, 58, cycle);
                   const pulseT = (frame * 0.055 + node.phase) % 1;
                   const px = lerp(node.x, 540, pulseT);
-                  const py = lerp(node.y, 1070, pulseT);
+                  const py = lerp(node.y, 1105, pulseT);
 
                   return (
                     <g key={node.id} opacity={active}>
@@ -229,7 +229,7 @@ export const Scene8MultiTouchError: React.FC = () => {
                         d={`M ${node.x.toFixed(1)} ${node.y.toFixed(1)} Q ${(
                           (node.x + 540) /
                           2
-                        ).toFixed(1)} 910 540 1060`}
+                        ).toFixed(1)} 930 540 1095`}
                         fill="none"
                         stroke={node.color}
                         strokeWidth={5}
@@ -265,8 +265,8 @@ export const Scene8MultiTouchError: React.FC = () => {
                 {/* ۳. کاراکتر تراشه کنترلر در حالت دستپاچگی و سرگیجه کمیک سبک Kurzgesagt */}
                 <ChipMascot
                   x={540}
-                  y={1130}
-                  scale={1.02}
+                  y={1165}
+                  scale={1.1}
                   mood={fireP > 0.25 ? 'panic' : 'scan'}
                   signalEnergy={1}
                 />
@@ -275,8 +275,8 @@ export const Scene8MultiTouchError: React.FC = () => {
                 {chaosP > 0.15 ? (
                   <g opacity={chaosP} fontFamily="Vazirmatn, sans-serif">
                     <g
-                      transform={`translate(305 ${(
-                        1045 + Math.sin(frame * 0.22) * 12
+                      transform={`translate(298 ${(
+                        1075 + Math.sin(frame * 0.22) * 12
                       ).toFixed(1)}) rotate(-12)`}
                     >
                       <circle cx={0} cy={0} r={38} fill={KURZGESAGT_COLORS.coral} />
@@ -292,8 +292,8 @@ export const Scene8MultiTouchError: React.FC = () => {
                       </text>
                     </g>
                     <g
-                      transform={`translate(775 ${(
-                        1055 + Math.cos(frame * 0.24) * 12
+                      transform={`translate(782 ${(
+                        1085 + Math.cos(frame * 0.24) * 12
                       ).toFixed(1)}) rotate(14)`}
                     >
                       <circle cx={0} cy={0} r={36} fill={KURZGESAGT_COLORS.gold} />
@@ -310,13 +310,27 @@ export const Scene8MultiTouchError: React.FC = () => {
                     </g>
                   </g>
                 ) : null}
+
+                {/* برچسب اشاره‌گر مستقیم متصل به تراشه دستپاچه */}
+                <KurzgesagtPointerTag
+                  anchorX={540}
+                  anchorY={1296}
+                  labelX={540}
+                  labelY={1412}
+                  align="center"
+                  width={385}
+                  title="خطای چندلمسی"
+                  subtitle="تراشه چند نقطه را هم‌زمان می‌بیند"
+                  accentColor={KURZGESAGT_COLORS.textCoral}
+                  startFrame={Math.max(10, ghostNodesFire - 4)}
+                />
               </svg>
             </DepthLayer>
 
             <LightShockwave
               triggerFrame={ghostNodesFire}
               x={540}
-              y={1130}
+              y={1165}
               maxRadius={420}
               durationInFrames={22}
               color={KURZGESAGT_COLORS.coral}
@@ -336,18 +350,12 @@ export const Scene8MultiTouchError: React.FC = () => {
       <KurzgesagtTitleBanner
         text={'نتیجه: *چند لمسِ پراکنده*\nو جابه‌جا'}
         eyebrow="خطای چندلمسی"
+        compactText="خطای چندلمسی · سیگنال‌های پراکنده"
         startFrame={4}
+        dockFrame={84}
         staggerFrames={3}
-        fontSize={56}
+        fontSize={58}
         accentColor={KURZGESAGT_COLORS.textCoral}
-      />
-
-      <KurzgesagtCalloutPlate
-        value="خطای چندلمسی"
-        unit="تراشه چندین نقطه را هم‌زمان می‌بیند"
-        startFrame={Math.max(10, ghostNodesFire - 4)}
-        accentColor={KURZGESAGT_COLORS.textCoral}
-        valueSize={48}
       />
     </AbsoluteFill>
   );

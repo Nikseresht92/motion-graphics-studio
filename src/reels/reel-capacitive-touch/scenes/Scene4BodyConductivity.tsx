@@ -19,7 +19,7 @@ import {
 import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
 import { IonBuddy, IonKind } from '../props/KurzgesagtCharacters';
 import {
-  KurzgesagtCalloutPlate,
+  KurzgesagtPointerTag,
   KurzgesagtTitleBanner,
 } from '../props/KurzgesagtTypography';
 
@@ -36,12 +36,12 @@ interface PortalIonSpec {
 }
 
 const PORTAL_IONS: PortalIonSpec[] = [
-  { id: 'w1', kind: 'h2o', baseX: 438, baseY: 880, radius: 40, orbitR: 18, speed: 0.08, phase: 0.2, delay: 4 },
-  { id: 'p1', kind: 'plus', baseX: 638, baseY: 856, radius: 36, orbitR: 20, speed: 0.09, phase: 1.5, delay: 8 },
-  { id: 'm1', kind: 'minus', baseX: 540, baseY: 1005, radius: 34, orbitR: 17, speed: 0.1, phase: 2.8, delay: 12 },
-  { id: 'w2', kind: 'h2o', baseX: 646, baseY: 1062, radius: 36, orbitR: 18, speed: 0.085, phase: 4.1, delay: 16 },
-  { id: 'p2', kind: 'plus', baseX: 434, baseY: 1052, radius: 32, orbitR: 19, speed: 0.11, phase: 5.0, delay: 20 },
-  { id: 'm2', kind: 'minus', baseX: 538, baseY: 810, radius: 28, orbitR: 15, speed: 0.095, phase: 3.6, delay: 24 },
+  { id: 'w1', kind: 'h2o', baseX: 438, baseY: 940, radius: 42, orbitR: 18, speed: 0.08, phase: 0.2, delay: 4 },
+  { id: 'p1', kind: 'plus', baseX: 642, baseY: 916, radius: 38, orbitR: 20, speed: 0.09, phase: 1.5, delay: 8 },
+  { id: 'm1', kind: 'minus', baseX: 540, baseY: 1068, radius: 36, orbitR: 17, speed: 0.1, phase: 2.8, delay: 12 },
+  { id: 'w2', kind: 'h2o', baseX: 650, baseY: 1126, radius: 38, orbitR: 18, speed: 0.085, phase: 4.1, delay: 16 },
+  { id: 'p2', kind: 'plus', baseX: 430, baseY: 1116, radius: 34, orbitR: 19, speed: 0.11, phase: 5.0, delay: 20 },
+  { id: 'm2', kind: 'minus', baseX: 538, baseY: 868, radius: 30, orbitR: 15, speed: 0.095, phase: 3.6, delay: 24 },
 ];
 
 export const Scene4BodyConductivity: React.FC = () => {
@@ -77,7 +77,7 @@ export const Scene4BodyConductivity: React.FC = () => {
     () => [
       { frame: 0, zoom: 0.95, panY: 14 },
       { frame: ionsIlluminate + 16, zoom: 1.04, panY: 0, easing: 'easeOut' as const },
-      { frame: duration, zoom: 1.1, panY: -8, easing: 'easeInOut' as const },
+      { frame: duration, zoom: 1.09, panY: -8, easing: 'easeInOut' as const },
     ],
     [ionsIlluminate, duration]
   );
@@ -104,52 +104,52 @@ export const Scene4BodyConductivity: React.FC = () => {
           <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={stageSvgStyle}>
             <defs>
               <clipPath id="kurz-finger-portal-clip">
-                <circle cx={540} cy={945} r={242} />
+                <circle cx={540} cy={1008} r={254} />
               </clipPath>
             </defs>
 
             {/* نمای نزدیک وکتور فلت از انگشت بزرگ در پس‌زمینه ذره‌بین */}
             <g
-              transform={`translate(540 1050) scale(${clamp(fingerPop, 0.01, 1.05).toFixed(
+              transform={`translate(540 1080) scale(${clamp(fingerPop, 0.01, 1.05).toFixed(
                 3
-              )}) translate(-540 -1050)`}
+              )}) translate(-540 -1080)`}
             >
               {/* بدنه انگشت از پایین صفحه بالا آمده */}
               <path
-                d="M 304 1760 L 318 890 C 326 672 418 578 540 578 C 662 578 754 672 762 890 L 776 1760 Z"
+                d="M 298 1780 L 314 910 C 322 692 416 596 540 596 C 664 596 758 692 766 910 L 782 1780 Z"
                 fill={KURZGESAGT_COLORS.skinMid}
               />
               {/* سایه دوپله سمت راست انگشت */}
               <path
-                d="M 604 586 C 702 620 756 716 762 890 L 776 1760 L 652 1760 L 646 882 C 642 740 628 648 604 586 Z"
+                d="M 604 604 C 704 638 760 734 766 910 L 782 1780 L 654 1780 L 648 902 C 644 758 628 666 604 604 Z"
                 fill={KURZGESAGT_COLORS.skinShadow}
                 opacity={0.7}
               />
               {/* ناخن فلت تمیز در نوک بالایی انگشت */}
               <path
-                d="M 426 668 C 434 604 480 586 540 586 C 600 586 646 604 654 668 C 658 702 636 720 540 720 C 444 720 422 702 426 668 Z"
+                d="M 424 688 C 432 622 480 604 540 604 C 600 604 648 622 656 688 C 660 722 638 740 540 740 C 442 740 420 722 424 688 Z"
                 fill={KURZGESAGT_COLORS.nailFill}
                 stroke={KURZGESAGT_COLORS.skinShadow}
                 strokeWidth={5}
               />
-              <ellipse cx={508} cy={634} rx={44} ry={14} fill="#FFFFFF" opacity={0.85} />
+              <ellipse cx={508} cy={654} rx={44} ry={14} fill="#FFFFFF" opacity={0.85} />
             </g>
 
             {/* پنجره زوم میکروسکوپی دایره‌ای روی بافت انگشت با یون‌های بامزه چشم‌دار */}
             <g
-              transform={`translate(540 945) scale(${clamp(lensOpen, 0.01, 1.04).toFixed(
+              transform={`translate(540 1008) scale(${clamp(lensOpen, 0.01, 1.04).toFixed(
                 3
-              )}) translate(-540 -945)`}
+              )}) translate(-540 -1008)`}
             >
               {/* هاله بیرونی پنجره میکروسکوپی */}
               <circle
                 cx={540}
-                cy={945}
-                r={272}
+                cy={1008}
+                r={286}
                 fill={withAlpha(KURZGESAGT_COLORS.turquoise, 0.14)}
               />
               {/* پس‌زمینه داخلی نیلی-تیره میکروسکوپ */}
-              <circle cx={540} cy={945} r={242} fill="#0A0D2E" />
+              <circle cx={540} cy={1008} r={254} fill="#0A0D2E" />
 
               {/* محتوای داخل لنز میکروسکوپی */}
               <g clipPath="url(#kurz-finger-portal-clip)">
@@ -157,9 +157,9 @@ export const Scene4BodyConductivity: React.FC = () => {
                 <g opacity={lerp(0.25, 0.92, flowP)}>
                   <ellipse
                     cx={540}
-                    cy={945}
-                    rx={162}
-                    ry={108}
+                    cy={1008}
+                    rx={170}
+                    ry={114}
                     fill="none"
                     stroke={KURZGESAGT_COLORS.turquoise}
                     strokeWidth={5}
@@ -168,9 +168,9 @@ export const Scene4BodyConductivity: React.FC = () => {
                   />
                   <ellipse
                     cx={540}
-                    cy={945}
-                    rx={108}
-                    ry={162}
+                    cy={1008}
+                    rx={114}
+                    ry={170}
                     fill="none"
                     stroke={KURZGESAGT_COLORS.gold}
                     strokeWidth={4.5}
@@ -208,30 +208,44 @@ export const Scene4BodyConductivity: React.FC = () => {
               {/* قاب فلت طلایی-فیروزه‌ای دور لنز میکروسکوپی */}
               <circle
                 cx={540}
-                cy={945}
-                r={242}
+                cy={1008}
+                r={254}
                 fill="none"
                 stroke={KURZGESAGT_COLORS.turquoise}
                 strokeWidth={11}
               />
               <circle
                 cx={540}
-                cy={945}
-                r={258}
+                cy={1008}
+                r={270}
                 fill="none"
                 stroke={KURZGESAGT_COLORS.gold}
                 strokeWidth={4}
                 strokeDasharray="20 14"
               />
             </g>
+
+            {/* برچسب اشاره‌گر مستقیم به یون‌های رسانای داخل بافت انگشت */}
+            <KurzgesagtPointerTag
+              anchorX={626}
+              anchorY={1180}
+              labelX={540}
+              labelY={1395}
+              align="center"
+              width={345}
+              title="آب + یون‌های باردار"
+              subtitle="رسانای طبیعی بار الکتریکی"
+              accentColor={KURZGESAGT_COLORS.textCyan}
+              startFrame={Math.max(10, ionsChargeFlow - 12)}
+            />
           </svg>
         </DepthLayer>
 
         <LightShockwave
           triggerFrame={ionsIlluminate}
           x={540}
-          y={945}
-          maxRadius={450}
+          y={1008}
+          maxRadius={460}
           durationInFrames={24}
           color={KURZGESAGT_COLORS.turquoise}
         />
@@ -241,18 +255,12 @@ export const Scene4BodyConductivity: React.FC = () => {
         text={'بدن انسان *رسانا*ست'}
         eyebrow="راز رسانایی پوست"
         subtitle="آب و یون‌های باردار داخل نوک انگشت"
+        compactText="راز رسانایی · آب و یون‌های باردار"
         startFrame={3}
+        dockFrame={68}
         staggerFrames={3}
-        fontSize={60}
+        fontSize={62}
         accentColor={KURZGESAGT_COLORS.textGold}
-      />
-
-      <KurzgesagtCalloutPlate
-        value="آب + یون‌ها"
-        unit="رسانای طبیعی بار الکتریکی"
-        startFrame={Math.max(8, ionsChargeFlow - 10)}
-        accentColor={KURZGESAGT_COLORS.textCyan}
-        valueSize={50}
       />
     </AbsoluteFill>
   );

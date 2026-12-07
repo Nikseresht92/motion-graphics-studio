@@ -21,7 +21,10 @@ import {
   KurzgesagtPhoneAngled,
   PhoneRipple,
 } from '../props/KurzgesagtProps';
-import { KurzgesagtTitleBanner } from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtPointerTag,
+  KurzgesagtTitleBanner,
+} from '../props/KurzgesagtTypography';
 
 export const Scene1Hook: React.FC = () => {
   const frame = useCurrentFrame();
@@ -187,6 +190,20 @@ export const Scene1Hook: React.FC = () => {
               wetness={1}
               pressSquish={touchImpact * (1 - Math.abs(Math.sin(frame * 0.2)) * 0.3)}
             />
+
+            {/* برچسب اشاره‌گر مستقیم روی صفحه قاطی‌کرده در لحظه پرش لمس‌ها */}
+            <KurzgesagtPointerTag
+              anchorX={575}
+              anchorY={1185}
+              labelX={102}
+              labelY={1355}
+              align="left"
+              width={298}
+              title="لمس‌های پرشی!"
+              subtitle="تداخل قطره آب با صفحه"
+              accentColor={KURZGESAGT_COLORS.textCoral}
+              startFrame={glitchBurst + 4}
+            />
           </svg>
         </DepthLayer>
 
@@ -211,9 +228,11 @@ export const Scene1Hook: React.FC = () => {
       <KurzgesagtTitleBanner
         text={'چرا با *انگشت خیس*\nتاچ گوشی قاطی می‌کنه؟'}
         eyebrow="سوال علمی"
+        compactText="سوال علمی · تداخل انگشت خیس با تاچ"
         startFrame={2}
+        dockFrame={76}
         staggerFrames={3}
-        fontSize={60}
+        fontSize={62}
         accentColor={KURZGESAGT_COLORS.textCyan}
       />
     </AbsoluteFill>

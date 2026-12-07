@@ -17,7 +17,10 @@ import {
 } from '../constants';
 import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
 import { KurzgesagtIsometricLayers } from '../props/KurzgesagtProps';
-import { KurzgesagtTitleBanner } from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtPointerTag,
+  KurzgesagtTitleBanner,
+} from '../props/KurzgesagtTypography';
 
 export const Scene3HiddenGrid: React.FC = () => {
   const frame = useCurrentFrame();
@@ -47,15 +50,14 @@ export const Scene3HiddenGrid: React.FC = () => {
   });
   const peelP = clamp(peelSpring, 0, 1);
   const pulseP = progressInRange(frame, fieldPulse - 6, fieldPulse + 22);
-  const labelOpacity = progressInRange(frame, peelOpen + 10, peelOpen + 26);
 
   const floatY = Math.sin(frame * 0.06) * 8;
 
   const cameraKeyframes = useMemo(
     () => [
-      { frame: 0, zoom: 0.96, panY: 22 },
+      { frame: 0, zoom: 0.96, panY: 20 },
       { frame: peelOpen + 24, zoom: 1.04, panY: 0, easing: 'easeOut' as const },
-      { frame: duration, zoom: 1.1, panY: -12, easing: 'easeInOut' as const },
+      { frame: duration, zoom: 1.09, panY: -10, easing: 'easeInOut' as const },
     ],
     [peelOpen, duration]
   );
@@ -80,135 +82,67 @@ export const Scene3HiddenGrid: React.FC = () => {
       >
         <DepthLayer depth={1.0}>
           <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={stageSvgStyle}>
-            {/* گوشی لایه‌باز ایزومتریک متمایل به چپ برای فاصله امن کامل برچسب‌های سمت راست از آیکون‌های اینستاگرام */}
+            {/* گوشی لایه‌باز ایزومتریک متمایل به چپ برای فضای باز برچسب‌های اشاره‌گر سمت راست */}
             <KurzgesagtIsometricLayers
-              x={415}
-              y={1060 + floatY}
-              scale={1.0 * clamp(entryPop, 0.01, 1.04)}
+              x={400}
+              y={1055 + floatY}
+              scale={1.04 * clamp(entryPop, 0.01, 1.04)}
               peelProgress={peelP}
               fieldPulse={pulseP}
             />
 
-            {/* برچسب‌های فلت کادردار و پرکنتراست هر لایه کاملاً داخل حاشیه امن اینستاگرام */}
-            {labelOpacity > 0.04 ? (
-              <g opacity={labelOpacity} fontFamily="Vazirmatn, sans-serif">
-                {/* برچسب لایه شیشه */}
-                <g transform={`translate(812 ${(880 + floatY).toFixed(1)})`}>
-                  <line
-                    x1={-158}
-                    y1={0}
-                    x2={-103}
-                    y2={0}
-                    stroke={KURZGESAGT_COLORS.glassEdge}
-                    strokeWidth={3.5}
-                    strokeDasharray="6 6"
-                  />
-                  <circle cx={-158} cy={0} r={7} fill={KURZGESAGT_COLORS.glassEdge} />
-                  <rect
-                    x={-103}
-                    y={-28}
-                    width={206}
-                    height={56}
-                    rx={18}
-                    fill={KURZGESAGT_COLORS.plateBg}
-                    stroke={KURZGESAGT_COLORS.glassEdge}
-                    strokeWidth={3}
-                  />
-                  <text
-                    x={0}
-                    y={9}
-                    fill={KURZGESAGT_COLORS.textPrimary}
-                    fontSize={25}
-                    fontWeight={800}
-                    textAnchor="middle"
-                  >
-                    شیشه محافظ
-                  </text>
-                </g>
+            {/* موج میدان فعال زیر شبکه */}
+            <ellipse
+              cx={400}
+              cy={1425}
+              rx={240}
+              ry={18}
+              fill={withAlpha(KURZGESAGT_COLORS.turquoise, 0.14 + pulseP * 0.14)}
+            />
 
-                {/* برچسب شبکه خازنی */}
-                <g transform={`translate(812 ${(1055 + floatY).toFixed(1)})`}>
-                  <line
-                    x1={-148}
-                    y1={0}
-                    x2={-103}
-                    y2={0}
-                    stroke={KURZGESAGT_COLORS.textCyan}
-                    strokeWidth={4}
-                  />
-                  <circle cx={-148} cy={0} r={8} fill={KURZGESAGT_COLORS.textCyan} />
-                  <rect
-                    x={-103}
-                    y={-30}
-                    width={206}
-                    height={60}
-                    rx={18}
-                    fill={KURZGESAGT_COLORS.plateBg}
-                    stroke={KURZGESAGT_COLORS.textCyan}
-                    strokeWidth={3.5}
-                  />
-                  <text
-                    x={0}
-                    y={10}
-                    fill={KURZGESAGT_COLORS.textCyan}
-                    fontSize={27}
-                    fontWeight={900}
-                    textAnchor="middle"
-                  >
-                    شبکه خازنی
-                  </text>
-                </g>
-
-                {/* برچسب برد و تراشه */}
-                <g transform={`translate(812 ${(1235 + floatY).toFixed(1)})`}>
-                  <line
-                    x1={-154}
-                    y1={0}
-                    x2={-103}
-                    y2={0}
-                    stroke={KURZGESAGT_COLORS.textGold}
-                    strokeWidth={3.5}
-                    strokeDasharray="6 6"
-                  />
-                  <circle cx={-154} cy={0} r={7} fill={KURZGESAGT_COLORS.textGold} />
-                  <rect
-                    x={-103}
-                    y={-28}
-                    width={206}
-                    height={56}
-                    rx={18}
-                    fill={KURZGESAGT_COLORS.plateBg}
-                    stroke={KURZGESAGT_COLORS.textGold}
-                    strokeWidth={3}
-                  />
-                  <text
-                    x={0}
-                    y={9}
-                    fill={KURZGESAGT_COLORS.textGold}
-                    fontSize={25}
-                    fontWeight={800}
-                    textAnchor="middle"
-                  >
-                    برد کنترلر
-                  </text>
-                </g>
-
-                {/* موج میدان فعال زیر شبکه */}
-                <ellipse
-                  cx={415}
-                  cy={1415}
-                  rx={230}
-                  ry={18}
-                  fill={withAlpha(KURZGESAGT_COLORS.turquoise, 0.14 + pulseP * 0.12)}
-                />
-              </g>
-            ) : null}
+            {/* برچسب‌های اشاره‌گر یکپارچه نیمه‌شفاف متصل به هر ۳ لایه گوشی (داخل حاشیه امن راست < ۹۶۴) */}
+            <KurzgesagtPointerTag
+              anchorX={626}
+              anchorY={872 + floatY}
+              labelX={934}
+              labelY={846 + floatY}
+              align="right"
+              width={210}
+              title="شیشه محافظ"
+              accentColor={KURZGESAGT_COLORS.glassEdge}
+              startFrame={peelOpen + 6}
+              dashed
+            />
+            <KurzgesagtPointerTag
+              anchorX={636}
+              anchorY={1055 + floatY}
+              labelX={934}
+              labelY={1055 + floatY}
+              align="right"
+              width={216}
+              title="شبکه خازنی"
+              subtitle="میدان الکتریکی فعال"
+              accentColor={KURZGESAGT_COLORS.textCyan}
+              startFrame={peelOpen + 16}
+            />
+            <KurzgesagtPointerTag
+              anchorX={630}
+              anchorY={1242 + floatY}
+              labelX={934}
+              labelY={1268 + floatY}
+              align="right"
+              width={210}
+              title="برد کنترلر"
+              accentColor={KURZGESAGT_COLORS.textGold}
+              startFrame={peelOpen + 26}
+              dashed
+            />
           </svg>
         </DepthLayer>
 
         <LightShockwave
           triggerFrame={fieldPulse}
-          x={415}
+          x={400}
           y={1055}
           maxRadius={480}
           durationInFrames={26}
@@ -220,9 +154,11 @@ export const Scene3HiddenGrid: React.FC = () => {
         text={'*شبکه نامرئی* زیر شیشه'}
         eyebrow="ماتریس خازنی"
         subtitle="میدان الکتریکی منتظر کوچک‌ترین تغییر"
+        compactText="ماتریس خازنی · شبکه نامرئی زیر شیشه"
         startFrame={4}
+        dockFrame={86}
         staggerFrames={3}
-        fontSize={60}
+        fontSize={62}
         accentColor={KURZGESAGT_COLORS.textCyan}
       />
     </AbsoluteFill>

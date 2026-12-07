@@ -21,7 +21,7 @@ import {
   KurzgesagtMechanicalGauge,
 } from '../props/KurzgesagtProps';
 import {
-  KurzgesagtCalloutPlate,
+  KurzgesagtPointerTag,
   KurzgesagtTitleBanner,
 } from '../props/KurzgesagtTypography';
 
@@ -58,8 +58,8 @@ export const Scene2Misconception: React.FC = () => {
   });
   const crossP = clamp(crossSpring, 0, 1);
 
-  // دست از بالا پایین می‌آید و دکمه را فشار می‌دهد (در محدوده امن بین تیتر بالا و کال‌اوت پایین)
-  const fingerTipY = lerp(640, 818, effectivePress) - releaseP * 75;
+  // با حذف کادرهای مات، دست و دکمه فضای میانی بازتری در اختیار دارند
+  const fingerTipY = lerp(690, 888, effectivePress) - releaseP * 82;
 
   const cameraKeyframes = useMemo(
     () => [
@@ -105,7 +105,7 @@ export const Scene2Misconception: React.FC = () => {
               tipX={540}
               tipY={fingerTipY}
               angle={90}
-              scale={0.86}
+              scale={0.94}
               wetness={0}
               pressSquish={effectivePress}
             />
@@ -113,10 +113,24 @@ export const Scene2Misconception: React.FC = () => {
             {/* دکمه مکانیکی فنردار + فشارسنج عقربه‌دار + ضربدر کوبنده مرجانی */}
             <KurzgesagtMechanicalGauge
               x={540}
-              y={915}
-              scale={0.94 * clamp(entryPop, 0.01, 1.06)}
+              y={995}
+              scale={1.02 * clamp(entryPop, 0.01, 1.06)}
               pressAmount={effectivePress}
               crossOutProgress={crossP}
+            />
+
+            {/* برچسب اشاره‌گر مستقیم متصل به فشارسنج ردشده */}
+            <KurzgesagtPointerTag
+              anchorX={540}
+              anchorY={1230}
+              labelX={540}
+              labelY={1390}
+              align="center"
+              width={365}
+              title="فشار = بی‌تأثیر"
+              subtitle="صفحه لمسی به فشار دست واکنش نمی‌دهد"
+              accentColor={KURZGESAGT_COLORS.textCoral}
+              startFrame={Math.max(8, crossOut - 2)}
             />
           </svg>
         </DepthLayer>
@@ -124,7 +138,7 @@ export const Scene2Misconception: React.FC = () => {
         <LightShockwave
           triggerFrame={crossOut}
           x={540}
-          y={980}
+          y={1040}
           maxRadius={500}
           durationInFrames={22}
           color={KURZGESAGT_COLORS.coral}
@@ -134,18 +148,12 @@ export const Scene2Misconception: React.FC = () => {
       <KurzgesagtTitleBanner
         text={'نه *دکمه مکانیکی*،\nنه *فشارسنج*!'}
         eyebrow="باور اشتباه"
+        compactText="باور اشتباه · بدون دکمه مکانیکی"
         startFrame={3}
+        dockFrame={68}
         staggerFrames={3}
-        fontSize={60}
+        fontSize={62}
         accentColor={KURZGESAGT_COLORS.textCoral}
-      />
-
-      <KurzgesagtCalloutPlate
-        value="فشار = بی‌تأثیر"
-        unit="صفحه لمسی به فشار دست واکنش نمی‌دهد"
-        startFrame={Math.max(8, crossOut - 2)}
-        accentColor={KURZGESAGT_COLORS.textCoral}
-        valueSize={48}
       />
     </AbsoluteFill>
   );

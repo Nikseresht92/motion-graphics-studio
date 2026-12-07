@@ -19,7 +19,7 @@ import {
 import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
 import { ChipMascot } from '../props/KurzgesagtCharacters';
 import {
-  KurzgesagtCalloutPlate,
+  KurzgesagtPointerTag,
   KurzgesagtTitleBanner,
 } from '../props/KurzgesagtTypography';
 
@@ -59,8 +59,8 @@ export const Scene6CoordinateDetect: React.FC = () => {
   const pulseX = sigP < 0.45 ? lockColX : lerp(lockColX, 540, (sigP - 0.45) / 0.55);
   const pulseY =
     sigP < 0.45
-      ? lerp(lockRowY, 885, sigP / 0.45)
-      : lerp(885, 1025, (sigP - 0.45) / 0.55);
+      ? lerp(lockRowY, 905, sigP / 0.45)
+      : lerp(905, 1055, (sigP - 0.45) / 0.55);
 
   const cameraKeyframes = useMemo(
     () => [
@@ -183,7 +183,7 @@ export const Scene6CoordinateDetect: React.FC = () => {
             {/* ۲. مسیرهای طلایی برد از ماتریس به سمت کاراکتر تراشه */}
             <g>
               <path
-                d={`M ${lockColX} 805 L ${lockColX} 885 L 540 940 L 540 1020`}
+                d={`M ${lockColX} 805 L ${lockColX} 905 L 540 960 L 540 1045`}
                 fill="none"
                 stroke={KURZGESAGT_COLORS.gold}
                 strokeWidth={9}
@@ -192,7 +192,7 @@ export const Scene6CoordinateDetect: React.FC = () => {
                 opacity={0.45}
               />
               <path
-                d={`M ${lockColX} 805 L ${lockColX} 885 L 540 940 L 540 1020`}
+                d={`M ${lockColX} 805 L ${lockColX} 905 L 540 960 L 540 1045`}
                 fill="none"
                 stroke={KURZGESAGT_COLORS.mint}
                 strokeWidth={6}
@@ -223,14 +223,29 @@ export const Scene6CoordinateDetect: React.FC = () => {
               ) : null}
             </g>
 
-            {/* ۳. کاراکتر بامزه تراشه کنترلر در ناحیه میانی-پایین، بالاتر از کادر مختصات */}
+            {/* ۳. کاراکتر بامزه تراشه کنترلر با فضای باز و خوانا */}
             <ChipMascot
               x={540}
-              y={1125}
-              scale={1.04}
+              y={1160}
+              scale={1.12}
               mood={lockP > 0.35 ? 'happy' : 'scan'}
               signalEnergy={sigP}
               badgeLabel={lockP > 0.45 ? '✓ (X,Y)' : undefined}
+            />
+
+            {/* برچسب اشاره‌گر مستقیم متصل به تراشه قفل‌کننده مختصات */}
+            <KurzgesagtPointerTag
+              anchorX={540}
+              anchorY={1292}
+              labelX={540}
+              labelY={1408}
+              align="center"
+              width={345}
+              title="قفل دقیق (X, Y)"
+              subtitle="ثبت میلی‌متری نقطه لمس"
+              accentColor={KURZGESAGT_COLORS.textMint}
+              startFrame={Math.max(4, coordLock - 2)}
+              persianDigits={false}
             />
           </svg>
         </DepthLayer>
@@ -238,7 +253,7 @@ export const Scene6CoordinateDetect: React.FC = () => {
         <LightShockwave
           triggerFrame={coordLock}
           x={540}
-          y={1125}
+          y={1160}
           maxRadius={420}
           durationInFrames={20}
           color={KURZGESAGT_COLORS.mint}
@@ -248,19 +263,12 @@ export const Scene6CoordinateDetect: React.FC = () => {
       <KurzgesagtTitleBanner
         text={'قفل دقیق *مختصات* در تراشه'}
         eyebrow="پردازش فوری"
+        compactText="پردازش فوری · قفل مختصات"
         startFrame={2}
+        dockFrame={56}
         staggerFrames={2}
-        fontSize={58}
+        fontSize={60}
         accentColor={KURZGESAGT_COLORS.textMint}
-      />
-
-      <KurzgesagtCalloutPlate
-        value="(X, Y)"
-        unit="ثبت میلی‌متری نقطه لمس"
-        startFrame={Math.max(4, coordLock - 2)}
-        accentColor={KURZGESAGT_COLORS.textMint}
-        valueSize={60}
-        persianDigits={false}
       />
     </AbsoluteFill>
   );

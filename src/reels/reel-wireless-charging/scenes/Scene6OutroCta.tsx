@@ -1,19 +1,13 @@
 import React, { useMemo } from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
-  AnamorphicFlare,
-  CameraKeyframe,
   CameraRig,
-  CtaChoice,
-  DepthLayer,
-  KineticTitle,
-  LightShockwave,
-  MinimalCtaBar,
-  RimGlow,
-  VolumetricRays,
-  breathingWave,
+  MOTION_SPRINGS,
+  clamp,
+  lerp,
   sceneEnvelope,
-  useCinemaTheme,
+  toPersianDigits,
+  useCinemaEngine,
 } from '../../../engine';
 import {
   PAGE_HANDLE,
@@ -22,231 +16,326 @@ import {
   SCENE_OVERLAP_FRAMES,
   SCENE_WINDOWS,
 } from '../constants';
-import { CopperCoilProp } from '../props/CopperCoilProp';
-import { MagSafeRingProp } from '../props/MagSafeRingProp';
-import { MagneticFieldProp } from '../props/MagneticFieldProp';
+import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
+import {
+  BatteryMascot,
+  ElectronBuddy,
+} from '../props/KurzgesagtCharacters';
+import { KurzgesagtSharedDefs } from '../props/KurzgesagtEnvironments';
+import { KurzgesagtTitleBanner } from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtCopperCoil,
+  KurzgesagtMagSafeRing,
+} from '../props/KurzgesagtWirelessProps';
 
-const { choice1, choice2, follow } = SCENE_OFFSETS.scene6;
-const SCENE_DURATION = SCENE_WINDOWS.scene6OutroCta.duration;
-
-const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  { frame: 0, zoom: 1.06, panY: 22, rotate: -0.6, easing: 'cinematic' },
-  { frame: Math.round(SCENE_DURATION * 0.45), zoom: 1.0, panY: 0, rotate: 0, easing: 'cinematic' },
-  { frame: SCENE_DURATION, zoom: 1.04, panY: -10, rotate: 0.5, easing: 'easeOut' },
-];
-
-const heroUnitBaseStyle: React.CSSProperties = {
+const fullSvgStyle: React.CSSProperties = {
   position: 'absolute',
-  left: 540 - 250,
-  top: 525,
-  width: 500,
-  height: 500,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  pointerEvents: 'none',
 };
 
-const heroFieldStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 330,
-  top: 495,
-  width: 660,
-  height: 540,
-};
-
-const heroCoilStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 500 / 2 - 205,
-  top: 500 / 2 - 150,
-  width: 410,
-  height: 266,
-};
-
-const heroMagSafeStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 500 / 2 - 235,
-  top: 500 / 2 - 216,
-  width: 470,
-  height: 470,
-};
-
+/**
+ * پلان ۱۴ب — فینال کیهانی Kurzgesagt و CTA دوگزینه‌ای (1:00 تا 1:13):
+ * مدارهای کیهانی چرخان با ذرات انرژی درخشان، حلقه قفل‌شده مگ‌سیف، باتری شاد و الکترون‌ها
+ * + دو کارت انتخابی درشت و پرکنتراست و نوار دعوت به کامنت و فالو دقیقاً داخل Safe Zone.
+ */
 export const Scene6OutroCta: React.FC = () => {
   const frame = useCurrentFrame();
-  const theme = useCinemaTheme();
+  const { fps } = useVideoConfig();
+  const { safeZone, fontFamily, direction } = useCinemaEngine();
+  const duration = SCENE_WINDOWS.scene6OutroCta.duration;
+  const { choice1, choice2, follow } = SCENE_OFFSETS.scene6;
 
-  const envelope = sceneEnvelope(frame, SCENE_DURATION, SCENE_OVERLAP_FRAMES, 18);
-  const breath = breathingWave(frame, 0.045, 0.92, 1.04);
-  const floatY = Math.sin(frame * 0.04) * 7;
+  const env = sceneEnvelope(frame, duration, SCENE_OVERLAP_FRAMES, 16);
 
-  const wrapperStyle = useMemo<React.CSSProperties>(
-    () => ({ opacity: envelope }),
-    [envelope]
-  );
+  const heroEnter = spring({
+    frame,
+    fps,
+    config: MOTION_SPRINGS.pop,
+  });
 
-  const heroGroupStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...heroUnitBaseStyle,
-      transform: `translate3d(0, ${floatY.toFixed(2)}px, 0) scale(${(
-        0.92 * breath
-      ).toFixed(4)})`,
-    }),
-    [floatY, breath]
-  );
+  const promptSpring =
+    frame >= choice1 - 24
+      ? spring({
+          frame: frame - (choice1 - 24),
+          fps,
+          config: MOTION_SPRINGS.pop,
+        })
+      : 0;
 
-  const ctaChoices = useMemo<CtaChoice[]>(
+  const choice1Spring =
+    frame >= choice1
+      ? spring({ frame: frame - choice1, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+
+  const choice2Spring =
+    frame >= choice2
+      ? spring({ frame: frame - choice2, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+
+  const followSpring =
+    frame >= follow
+      ? spring({ frame: frame - follow, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+
+  const floatY = Math.sin(frame * 0.08) * 7;
+  const orbitDeg = (frame * 0.55) % 360;
+
+  // پالس ملایم هایلایت نوبتی روی کارت ۱ و کارت ۲ هنگام خوانده شدن توسط گوینده
+  const card1Highlight =
+    frame >= choice1 && frame < choice2
+      ? 1 + Math.sin((frame - choice1) * 0.2) * 0.018
+      : 1;
+  const card2Highlight =
+    frame >= choice2 && frame < follow
+      ? 1 + Math.sin((frame - choice2) * 0.2) * 0.018
+      : 1;
+
+  const cameraKeyframes = useMemo(
     () => [
-      {
-        badge: '1',
-        label: REEL_COPY.scene6.choice1Label,
-        accentColor: theme.primary,
-      },
-      {
-        badge: '2',
-        label: REEL_COPY.scene6.choice2Label,
-        accentColor: theme.secondary,
-      },
+      { frame: 0, zoom: 0.97, panY: 8 },
+      { frame: 36, zoom: 1.0, panY: 0, easing: 'easeOut' as const },
+      { frame: duration, zoom: 1.03, panY: -4 },
     ],
-    [theme.primary, theme.secondary]
+    [duration]
   );
+
+  const rootStyle: React.CSSProperties = { opacity: env };
+
+  const ctaWrapStyle: React.CSSProperties = {
+    position: 'absolute',
+    left: safeZone.left - 4,
+    right: safeZone.right - 4,
+    bottom: safeZone.bottom,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 18,
+    direction,
+    fontFamily,
+    pointerEvents: 'none',
+    zIndex: 62,
+  };
+
+  const promptRowStyle: React.CSSProperties = {
+    alignSelf: 'center',
+    padding: '10px 30px',
+    borderRadius: 999,
+    backgroundColor: KURZGESAGT_COLORS.plateBg,
+    border: `3px solid ${KURZGESAGT_COLORS.textGold}`,
+    boxShadow: `0 7px 0 ${KURZGESAGT_COLORS.plateShadow}`,
+    fontSize: 28,
+    fontWeight: 800,
+    color: KURZGESAGT_COLORS.textGold,
+    opacity: clamp(promptSpring, 0, 1),
+    transform: `translate3d(0, ${lerp(18, 0, promptSpring).toFixed(1)}px, 0) scale(${lerp(0.88, 1, clamp(promptSpring, 0, 1)).toFixed(4)})`,
+  };
+
+  const buildChoiceCardStyle = (
+    p: number,
+    borderColor: string,
+    pulseScale: number
+  ): React.CSSProperties => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: 20,
+    padding: '20px 26px',
+    borderRadius: 26,
+    backgroundColor: KURZGESAGT_COLORS.plateBg,
+    border: `3.5px solid ${borderColor}`,
+    boxShadow: `0 10px 0 ${KURZGESAGT_COLORS.plateShadow}, 0 18px 34px rgba(4, 6, 24, 0.72)`,
+    opacity: clamp(p, 0, 1),
+    transform: `translate3d(0, ${lerp(28, 0, p).toFixed(1)}px, 0) scale(${(lerp(0.9, 1, clamp(p, 0, 1)) * pulseScale).toFixed(4)})`,
+  });
+
+  const buildNumberBadgeStyle = (bgColor: string): React.CSSProperties => ({
+    width: 62,
+    height: 62,
+    borderRadius: 20,
+    backgroundColor: bgColor,
+    color: KURZGESAGT_COLORS.inkDark,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: 36,
+    fontWeight: 900,
+    flexShrink: 0,
+    boxShadow: `0 5px 0 ${KURZGESAGT_COLORS.plateShadow}`,
+  });
+
+  const choiceTextStyle: React.CSSProperties = {
+    fontSize: 33,
+    fontWeight: 800,
+    lineHeight: 1.32,
+    color: KURZGESAGT_COLORS.textPrimary,
+    textAlign: 'right',
+    flex: 1,
+  };
+
+  const followBarStyle: React.CSSProperties = {
+    marginTop: 4,
+    padding: '18px 26px',
+    borderRadius: 24,
+    backgroundColor: KURZGESAGT_COLORS.plateBgAlt,
+    border: `3.5px solid ${KURZGESAGT_COLORS.textMint}`,
+    boxShadow: `0 9px 0 ${KURZGESAGT_COLORS.plateShadow}`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+    opacity: clamp(followSpring, 0, 1),
+    transform: `translate3d(0, ${lerp(22, 0, followSpring).toFixed(1)}px, 0) scale(${lerp(0.92, 1, clamp(followSpring, 0, 1)).toFixed(4)})`,
+  };
+
+  const followTextStyle: React.CSSProperties = {
+    fontSize: 27,
+    fontWeight: 800,
+    color: KURZGESAGT_COLORS.textPrimary,
+  };
+
+  const handlePillStyle: React.CSSProperties = {
+    padding: '8px 20px',
+    borderRadius: 16,
+    backgroundColor: KURZGESAGT_COLORS.mint,
+    color: KURZGESAGT_COLORS.inkDark,
+    fontSize: 27,
+    fontWeight: 900,
+    direction: 'ltr',
+    flexShrink: 0,
+  };
 
   return (
-    <AbsoluteFill style={wrapperStyle}>
+    <AbsoluteFill style={rootStyle}>
       <CameraRig
-        keyframes={CAMERA_KEYFRAMES}
-        handheld={0.18}
-        handheldSeed={66}
+        keyframes={cameraKeyframes}
+        handheld={0.1}
+        handheldSeed={206}
       >
-        {/* لایه عمق پس‌زمینه: پرتوهای استودیویی و هاله پشت ماژول قهرمان */}
-        <DepthLayer depth={-0.3} overscanScale={1.08}>
-          <VolumetricRays
-            originX={540}
-            originY={-40}
-            angle={90}
-            spread={56}
-            rayCount={7}
-            length={1480}
-            color={theme.primary}
-            intensity={0.62}
-            seed={606}
-          />
-          <RimGlow
-            x={540}
-            y={760}
-            radiusX={390}
-            radiusY={340}
-            color={theme.primary}
-            opacity={0.48}
-          />
-          <RimGlow
-            x={540}
-            y={780}
-            radiusX={240}
-            radiusY={210}
-            color={theme.secondary}
-            opacity={0.32}
-          />
-        </DepthLayer>
+        <AbsoluteFill>
+          <svg viewBox="0 0 1080 1920" style={fullSvgStyle}>
+            <KurzgesagtSharedDefs prefix="kz" />
 
-        {/* لایه میانه: مجسمه سینمایی ماژول قفل‌شده مگ‌سیف + سیم‌پیچ مسی در نیمه بالایی */}
-        <DepthLayer depth={0}>
-          <div style={heroFieldStyle}>
-            <MagneticFieldProp
-              width={660}
-              height={540}
-              strength={0.62}
-              oscillatePolarity
-              couplingReach={0.78}
-            />
-          </div>
+            {/* ویجت قهرمان جمع‌بندی کیهانی در باند میانی-بالا (y: 525..845) */}
+            <g
+              transform={`translate(0 ${floatY.toFixed(1)})`}
+              opacity={clamp(heroEnter, 0, 1)}
+            >
+              {/* مدار چرخان کیهانی پشت حلقه مگ‌سیف */}
+              <g transform={`translate(522 710) rotate(${orbitDeg.toFixed(1)})`}>
+                <ellipse
+                  cx={0}
+                  cy={0}
+                  rx={205}
+                  ry={68}
+                  fill="none"
+                  stroke={KURZGESAGT_COLORS.gold}
+                  strokeWidth={3.5}
+                  strokeDasharray="16 14"
+                  opacity={0.55}
+                />
+                <circle cx={205} cy={0} r={8.5} fill={KURZGESAGT_COLORS.goldLight} />
+                <circle cx={-205} cy={0} r={7} fill={KURZGESAGT_COLORS.turquoiseLight} />
+              </g>
 
-          <div style={heroGroupStyle}>
-            <div style={heroMagSafeStyle}>
-              <MagSafeRingProp
-                width={470}
-                height={470}
-                tiltRatio={0.88}
-                reveal={1}
+              <KurzgesagtMagSafeRing
+                cx={522}
+                cy={710}
+                radius={112}
+                reveal={clamp(heroEnter, 0, 1)}
                 lockProgress={1}
-                pullOffsetX={0}
+                phase={frame * 0.14}
               />
-            </div>
-            <div style={heroCoilStyle}>
-              <CopperCoilProp
-                width={410}
-                height={266}
-                tiltRatio={0.88}
-                role="transmitter"
-                currentIntensity={0.88}
-                alternatingAC
-                showFerrite
-                showLeads={false}
-              />
-            </div>
-          </div>
-        </DepthLayer>
 
-        {/* لایه پیش‌زمینه افکت‌های نوری هماهنگ با بیان گزینه‌های ۱، ۲ و دعوت به فالو */}
-        <DepthLayer depth={0.2}>
-          <LightShockwave
-            x={540}
-            y={758}
-            triggerFrame={choice1}
-            durationInFrames={40}
-            minRadius={44}
-            maxRadius={390}
-            aspectRatio={0.88}
-            ringCount={2}
-            color={theme.primary}
-            intensity={0.84}
-          />
-          <LightShockwave
-            x={540}
-            y={758}
-            triggerFrame={choice2}
-            durationInFrames={40}
-            minRadius={44}
-            maxRadius={410}
-            aspectRatio={0.88}
-            ringCount={2}
-            color={theme.secondary}
-            intensity={0.84}
-          />
-          <AnamorphicFlare
-            x={540}
-            y={758}
-            width={820}
-            thickness={4.5}
-            triggerFrame={follow}
-            durationInFrames={44}
-            color={theme.primary}
-            intensity={0.78}
-          />
-        </DepthLayer>
+              <KurzgesagtCopperCoil
+                cx={522}
+                cy={710}
+                rx={84}
+                ry={30}
+                turns={4}
+                acPhase={frame * 0.16}
+                energy={1}
+                showElectrons
+              />
+
+              <BatteryMascot
+                x={236}
+                y={712}
+                scale={0.76 * clamp(heroEnter, 0, 1)}
+                level={0.98}
+                mood="locked"
+                showPercent
+              />
+
+              <ElectronBuddy
+                x={798}
+                y={704}
+                radius={38 * clamp(heroEnter, 0, 1)}
+                mood="excited"
+                color={KURZGESAGT_COLORS.gold}
+              />
+              <ElectronBuddy
+                x={856}
+                y={646}
+                radius={20 * clamp(heroEnter, 0, 1)}
+                mood="happy"
+                color={KURZGESAGT_COLORS.turquoise}
+                phaseOffset={2.1}
+              />
+            </g>
+          </svg>
+        </AbsoluteFill>
       </CameraRig>
 
-      {/* تیتر جمع‌بندی کوتاه در بالای Safe Zone */}
-      <KineticTitle
+      {/* تیتر جمع‌بندی بالا */}
+      <KurzgesagtTitleBanner
         eyebrow={REEL_COPY.scene6.heroEyebrow}
         text={REEL_COPY.scene6.heroTitle}
-        slot="top"
-        offsetY={-4}
-        startFrame={4}
-        staggerFrames={4}
-        reveal="rise"
+        accentColor={KURZGESAGT_COLORS.textCyan}
         fontSize={56}
-        highlightColor={theme.primary}
-        showAccentLine
+        startFrame={4}
       />
 
-      {/* نوار تعامل سریع دوگزینه‌ای + دعوت به فالو داخل Safe Zone پایین */}
-      <MinimalCtaBar
-        prompt={REEL_COPY.scene6.ctaPrompt}
-        choices={ctaChoices}
-        followText={REEL_COPY.scene6.followText}
-        handle={PAGE_HANDLE}
-        startFrame={Math.max(12, choice1 - 24)}
-        bottomOffset={12}
-      />
+      {/* بلوک CTA دوگزینه‌ای + آیدی پیج در پایین Safe Zone */}
+      <div style={ctaWrapStyle}>
+        <div style={promptRowStyle}>{REEL_COPY.scene6.ctaPrompt}</div>
+
+        <div
+          style={buildChoiceCardStyle(
+            choice1Spring,
+            KURZGESAGT_COLORS.textCyan,
+            card1Highlight
+          )}
+        >
+          <div style={buildNumberBadgeStyle(KURZGESAGT_COLORS.turquoise)}>
+            {toPersianDigits('1')}
+          </div>
+          <div style={choiceTextStyle}>
+            {toPersianDigits(REEL_COPY.scene6.choice1Label)}
+          </div>
+        </div>
+
+        <div
+          style={buildChoiceCardStyle(
+            choice2Spring,
+            KURZGESAGT_COLORS.textGold,
+            card2Highlight
+          )}
+        >
+          <div style={buildNumberBadgeStyle(KURZGESAGT_COLORS.gold)}>
+            {toPersianDigits('2')}
+          </div>
+          <div style={choiceTextStyle}>
+            {toPersianDigits(REEL_COPY.scene6.choice2Label)}
+          </div>
+        </div>
+
+        <div style={followBarStyle}>
+          <span style={followTextStyle}>{REEL_COPY.scene6.followText}</span>
+          <span style={handlePillStyle}>{PAGE_HANDLE}</span>
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };

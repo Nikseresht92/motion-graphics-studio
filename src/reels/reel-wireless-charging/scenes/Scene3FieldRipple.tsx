@@ -1,28 +1,11 @@
 import React, { useMemo } from 'react';
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
-  AbsoluteFill,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion';
-import {
-  AnamorphicFlare,
-  CameraImpact,
-  CameraKeyframe,
   CameraRig,
-  DepthLayer,
-  KineticTitle,
-  LightShockwave,
   MOTION_SPRINGS,
-  RimGlow,
-  VolumetricRays,
-  breathingWave,
   clamp,
   lerp,
-  progressInRange,
-  resolveEasing,
   sceneEnvelope,
-  useCinemaTheme,
 } from '../../../engine';
 import {
   REEL_COPY,
@@ -30,54 +13,26 @@ import {
   SCENE_OVERLAP_FRAMES,
   SCENE_WINDOWS,
 } from '../constants';
-import { CopperCoilProp } from '../props/CopperCoilProp';
-import { MagneticFieldProp } from '../props/MagneticFieldProp';
-import { WaterRippleProp } from '../props/WaterRippleProp';
+import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
+import { ElectronBuddy } from '../props/KurzgesagtCharacters';
+import {
+  AtomicCopperEnvironment,
+  KurzgesagtSharedDefs,
+  SunlitPoolEnvironment,
+} from '../props/KurzgesagtEnvironments';
+import {
+  KurzgesagtCalloutPlate,
+  KurzgesagtTitleBanner,
+} from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtCopperCoil,
+  KurzgesagtFloatingBuoy,
+  KurzgesagtMagneticField,
+  KurzgesagtToyBoat,
+  KurzgesagtWaterPool,
+} from '../props/KurzgesagtWirelessProps';
 
-const { acStart, fluxBloom, waterMorph } = SCENE_OFFSETS.scene3;
-const SCENE_DURATION = SCENE_WINDOWS.scene3FieldRipple.duration;
-
-const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  { frame: 0, zoom: 1.12, panY: 54, tiltX: 4, easing: 'cinematic' },
-  { frame: fluxBloom + 18, zoom: 1.24, panY: 16, tiltX: 6, rotate: -1.1, easing: 'dramatic' },
-  { frame: waterMorph + 18, zoom: 1.02, panY: -22, tiltX: 2, rotate: 0.5, easing: 'cinematic' },
-  { frame: SCENE_DURATION, zoom: 1.08, panY: -34, tiltX: 1, rotate: 0.9, easing: 'easeOut' },
-];
-
-const CAMERA_IMPACTS: CameraImpact[] = [
-  {
-    frame: fluxBloom,
-    intensity: 10,
-    duration: 16,
-    mode: 'punch',
-  },
-];
-
-const coilHolderBaseStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 270,
-  top: 1015,
-  width: 540,
-  height: 350,
-};
-
-const fieldHolderBaseStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 410,
-  top: 760,
-  width: 820,
-  height: 690,
-};
-
-const waterHolderBaseStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 500,
-  top: 900,
-  width: 1000,
-  height: 540,
-};
-
-const polaritySvgStyle: React.CSSProperties = {
+const fullSvgStyle: React.CSSProperties = {
   position: 'absolute',
   inset: 0,
   width: '100%',
@@ -85,250 +40,344 @@ const polaritySvgStyle: React.CSSProperties = {
   pointerEvents: 'none',
 };
 
+/**
+ * پلان ۶، ۷ و ۸ (0:22 تا 0:32):
+ * - پلان ۶ (0:22 – 0:24.8): دنیای میکروسکوپی درون سیم مس! اتم‌های Cu و الکترون‌های رفت‌وبرگشتی AC
+ * - پلان ۷ (0:24.8 – 0:27.6): اتاقک میدان مغناطیسی توروئیدی با ۴ قطب‌نمای ریز چرخان
+ * - پلان ۸ (0:27.6 – 0:32.0): استخر آب آفتابی کاشی‌کاری‌شده با بویه راه‌راه و قایق بادبانی شناور روی موج‌ها
+ */
 export const Scene3FieldRipple: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const theme = useCinemaTheme();
+  const duration = SCENE_WINDOWS.scene3FieldRipple.duration;
+  const { acStart, fluxBloom, waterMorph } = SCENE_OFFSETS.scene3;
 
-  const envelope = sceneEnvelope(
+  const activeBeat =
+    frame < fluxBloom ? 6 : frame < waterMorph ? 7 : 8;
+
+  const env = sceneEnvelope(
     frame,
-    SCENE_DURATION,
+    duration,
     SCENE_OVERLAP_FRAMES,
     SCENE_OVERLAP_FRAMES
   );
 
-  // ۱. روشن شدن جریان متناوب AC داخل سیم‌پیچ فرستنده
-  const acRamp = resolveEasing('easeOut')(
-    progressInRange(frame, acStart - 6, acStart + 22)
+  const beat6Enter = spring({ frame, fps, config: MOTION_SPRINGS.pop });
+  const beat7Enter =
+    frame >= fluxBloom
+      ? spring({ frame: frame - fluxBloom, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+  const beat8Enter =
+    frame >= waterMorph
+      ? spring({ frame: frame - waterMorph, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+
+  const acOsc = Math.sin(frame * 0.24);
+  const acWaveDotX = lerp(-126, 126, (acOsc + 1) / 2);
+  const acWaveDotY = -Math.sin(((acOsc + 1) / 2) * Math.PI * 2) * 24;
+
+  const sinePath = Array.from({ length: 33 }, (_, i) => {
+    const t = i / 32;
+    const x = lerp(-134, 134, t);
+    const y = -Math.sin(t * Math.PI * 2 + frame * 0.16) * 24;
+    return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ');
+
+  const cameraKeyframes = useMemo(
+    () => [
+      { frame: 0, zoom: 1.04, panY: 0 },
+      { frame: fluxBloom - 4, zoom: 1.0, panY: 0, easing: 'easeOut' as const },
+      { frame: fluxBloom, zoom: 0.94, panY: 8 },
+      { frame: waterMorph - 4, zoom: 1.03, panY: 0, easing: 'easeOut' as const },
+      { frame: waterMorph, zoom: 0.96, panY: 8 },
+      { frame: duration, zoom: 1.04, panY: -6, easing: 'easeInOut' as const },
+    ],
+    [fluxBloom, waterMorph, duration]
   );
 
-  // ۲. بازشدن حجمی میدان مغناطیسی توروئیدی از روی سیم‌پیچ
-  const fluxSpring = spring({
-    frame: Math.max(0, frame - fluxBloom),
-    fps,
-    config: MOTION_SPRINGS.cinematic,
-  });
-  const fluxStrength = clamp(fluxSpring, 0, 1);
-
-  // ۳. مورف نرم به سطح آب استخر و موج‌های هم‌مرکز
-  const waterT = resolveEasing('cinematic')(
-    progressInRange(frame, waterMorph - 6, waterMorph + 28)
-  );
-
-  // در حالت استخر، سیم‌پیچ به‌آرامی زیر سطح آب آینه‌ای می‌رود و منبع ارتعاش باقی می‌ماند
-  const coilOpacity = lerp(1, 0.34, waterT);
-  const coilScale = lerp(1, 0.72, waterT);
-  const fieldActive = fluxStrength * lerp(1, 0.32, waterT);
-
-  // موج سینوسی تغییر قطبیت AC برای نشانگر موجی ظریف کنار سیم‌پیچ
-  const acPolarity = Math.sin(frame * 0.14);
-  const activeKeyColor = acPolarity >= 0 ? theme.primary : theme.secondary;
-  const breath = breathingWave(frame, 0.055, 0.86, 1.05);
-
-  const wrapperStyle = useMemo<React.CSSProperties>(
-    () => ({ opacity: envelope }),
-    [envelope]
-  );
-
-  const coilStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...coilHolderBaseStyle,
-      opacity: coilOpacity,
-      transform: `scale(${coilScale.toFixed(4)})`,
-    }),
-    [coilOpacity, coilScale]
-  );
-
-  const waterStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...waterHolderBaseStyle,
-      opacity: waterT,
-      transform: `scale(${lerp(0.86, 1.02, waterT).toFixed(4)})`,
-    }),
-    [waterT]
-  );
-
-  // مسیر موج سینوسی زنده جریان AC در بالای سیم‌پیچ (فقط در فاز اول صحنه ۳)
-  const acSinePath = useMemo(() => {
-    const pts: string[] = [];
-    const startX = 350;
-    const width = 380;
-    const baseY = 820;
-    for (let i = 0; i <= 48; i++) {
-      const t = i / 48;
-      const x = startX + t * width;
-      const env = Math.sin(t * Math.PI);
-      const y = baseY + Math.sin(t * Math.PI * 4 - frame * 0.24) * 28 * env;
-      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  }, [frame]);
+  const rootStyle: React.CSSProperties = { opacity: env };
 
   return (
-    <AbsoluteFill style={wrapperStyle}>
+    <AbsoluteFill style={rootStyle}>
       <CameraRig
-        keyframes={CAMERA_KEYFRAMES}
-        impacts={CAMERA_IMPACTS}
-        handheld={0.24}
-        handheldSeed={33}
+        keyframes={cameraKeyframes}
+        handheld={0.14}
+        handheldSeed={203}
       >
-        {/* لایه عمق پس‌زمینه: پرتوهای نور حجمی هماهنگ با قطبیت میدان */}
-        <DepthLayer depth={-0.34} overscanScale={1.08}>
-          <VolumetricRays
-            originX={540}
-            originY={1260}
-            angle={-90}
-            spread={74}
-            rayCount={7}
-            length={1380}
-            color={activeKeyColor}
-            intensity={0.44 + fluxStrength * 0.36}
-            seed={303}
-          />
-          <RimGlow
-            x={540}
-            y={1160}
-            radiusX={460}
-            radiusY={310}
-            color={activeKeyColor}
-            opacity={0.34 + acRamp * 0.32}
-          />
-        </DepthLayer>
+        <AbsoluteFill>
+          <svg viewBox="0 0 1080 1920" style={fullSvgStyle}>
+            <KurzgesagtSharedDefs prefix="kz" />
 
-        {/* لایه میانه: سیم‌پیچ فرستنده + میدان توروئیدی + سطح استخر آب */}
-        <DepthLayer depth={0}>
-          {/* سیم‌پیچ مسی فرستنده با جزئیات کامل */}
-          <div style={coilStyle}>
-            <CopperCoilProp
-              width={540}
-              height={350}
-              tiltRatio={0.43}
-              role="transmitter"
-              currentIntensity={0.2 + acRamp * 0.8}
-              alternatingAC
-              showFerrite
-              showLeads
-            />
-          </div>
+            {/* ================= پلان ۶: دنیای میکروسکوپی سیم مس (AC) ================= */}
+            {activeBeat === 6 ? (
+              <g opacity={clamp(beat6Enter * 1.2, 0, 1)}>
+                {/* مینی‌اسیلوسکوپ AC بالای لوله سیم مس */}
+                <g transform="translate(518 585)">
+                  <rect
+                    x={-210}
+                    y={-48}
+                    width={420}
+                    height={96}
+                    rx={24}
+                    fill={KURZGESAGT_COLORS.plateShadow}
+                    transform="translate(0 7)"
+                  />
+                  <rect
+                    x={-210}
+                    y={-48}
+                    width={420}
+                    height={96}
+                    rx={24}
+                    fill={KURZGESAGT_COLORS.plateBg}
+                    stroke={KURZGESAGT_COLORS.copperLight}
+                    strokeWidth={3.5}
+                  />
+                  <line
+                    x1={-150}
+                    y1={0}
+                    x2={150}
+                    y2={0}
+                    stroke={KURZGESAGT_COLORS.plateDivider}
+                    strokeWidth={2.5}
+                    strokeDasharray="6 6"
+                  />
+                  <path
+                    d={sinePath}
+                    fill="none"
+                    stroke={KURZGESAGT_COLORS.goldLight}
+                    strokeWidth={6}
+                    strokeLinecap="round"
+                  />
+                  <ElectronBuddy
+                    x={acWaveDotX}
+                    y={acWaveDotY}
+                    radius={17}
+                    mood="excited"
+                    color={KURZGESAGT_COLORS.turquoise}
+                  />
+                </g>
 
-          {/* میدان مغناطیسی توروئیدی سه‌بعدی در حال نوسان قطبیت */}
-          <div style={fieldHolderBaseStyle}>
-            <MagneticFieldProp
-              width={820}
-              height={690}
-              strength={fieldActive}
-              oscillatePolarity
-              couplingReach={1.04}
-            />
-          </div>
+                {/* لوله برش‌خورده سیم مس + شبکه اتم‌های Cu */}
+                <AtomicCopperEnvironment acOsc={acOsc} opacity={1} />
 
-          {/* موج سینوسی ظریف نشانگر جریان متناوب (AC) بالای میدان */}
-          {acRamp > 0.05 && waterT < 0.85 ? (
-            <svg
-              width={1080}
-              height={1920}
-              viewBox="0 0 1080 1920"
-              style={polaritySvgStyle}
-            >
-              <g opacity={clamp(acRamp * (1 - waterT * 1.2) * 0.72 * breath, 0, 1)}>
-                <path
-                  d={acSinePath}
-                  fill="none"
-                  stroke={activeKeyColor}
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
+                {/* ۶ الکترون پرجنب‌وجوش که هم‌زمان بین اتم‌های مس چپ و راست می‌روند */}
+                {[
+                  { x: 268, y: 832, color: KURZGESAGT_COLORS.turquoise },
+                  { x: 518, y: 832, color: KURZGESAGT_COLORS.gold },
+                  { x: 768, y: 832, color: KURZGESAGT_COLORS.turquoise },
+                  { x: 268, y: 978, color: KURZGESAGT_COLORS.gold },
+                  { x: 518, y: 978, color: KURZGESAGT_COLORS.turquoise },
+                  { x: 768, y: 978, color: KURZGESAGT_COLORS.gold },
+                ].map((el, idx) => (
+                  <g key={idx}>
+                    {/* خط دنباله حرکت رفت‌وبرگشتی */}
+                    <line
+                      x1={el.x - 58}
+                      y1={el.y}
+                      x2={el.x + 58}
+                      y2={el.y}
+                      stroke={el.color}
+                      strokeWidth={4.5}
+                      strokeDasharray="8 8"
+                      opacity={0.45}
+                    />
+                    <ElectronBuddy
+                      x={el.x + acOsc * 56}
+                      y={el.y}
+                      radius={25}
+                      mood="excited"
+                      color={el.color}
+                      phaseOffset={idx * 0.9}
+                    />
+                  </g>
+                ))}
+
+                {/* فلش‌های جهت جریان متناوب پایین سیم */}
+                <g transform="translate(518 1190)">
+                  <path
+                    d="M -115 0 L 115 0"
+                    stroke={KURZGESAGT_COLORS.goldLight}
+                    strokeWidth={7}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M -92 -18 L -118 0 L -92 18"
+                    fill="none"
+                    stroke={KURZGESAGT_COLORS.goldLight}
+                    strokeWidth={7}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity={acOsc < 0 ? 1 : 0.3}
+                  />
+                  <path
+                    d="M 92 -18 L 118 0 L 92 18"
+                    fill="none"
+                    stroke={KURZGESAGT_COLORS.turquoiseLight}
+                    strokeWidth={7}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity={acOsc >= 0 ? 1 : 0.3}
+                  />
+                </g>
+              </g>
+            ) : null}
+
+            {/* ================= پلان ۷: اتاقک میدان مغناطیسی + قطب‌نماهای چرخان ================= */}
+            {activeBeat === 7 ? (
+              <g
+                transform={`translate(518 945) scale(${lerp(0.86, 1, clamp(beat7Enter, 0, 1)).toFixed(3)}) translate(-518 -945)`}
+                opacity={clamp(beat7Enter * 1.2, 0, 1)}
+              >
+                <KurzgesagtMagneticField
+                  cx={518}
+                  cy={940}
+                  spread={268}
+                  height={240}
+                  intensity={1}
+                  phase={frame * 0.18}
+                  showPoles
+                  showCompasses
                 />
-                <circle
-                  cx={540}
-                  cy={820 + Math.sin(Math.PI * 2 - frame * 0.24) * 28}
-                  r="6"
-                  fill={theme.glowCore}
+
+                <KurzgesagtCopperCoil
+                  cx={518}
+                  cy={965}
+                  rx={202}
+                  ry={66}
+                  turns={6}
+                  acPhase={acOsc * 2.2 + frame * 0.1}
+                  energy={1}
+                  showElectrons
+                />
+
+                <ElectronBuddy
+                  x={216 + acOsc * 18}
+                  y={965}
+                  radius={26}
+                  mood="happy"
+                  color={KURZGESAGT_COLORS.gold}
+                />
+                <ElectronBuddy
+                  x={820 - acOsc * 18}
+                  y={965}
+                  radius={26}
+                  mood="excited"
+                  color={KURZGESAGT_COLORS.turquoise}
+                  phaseOffset={2}
                 />
               </g>
-            </svg>
-          ) : null}
+            ) : null}
 
-          {/* سطح آب آینه‌ای تیره با امواج هم‌مرکز (تشبیه استخر آب) */}
-          <div style={waterStyle}>
-            <WaterRippleProp
-              width={1000}
-              height={540}
-              intensity={waterT}
-              speed={1.12}
-              showResonatorRing
-            />
-          </div>
-        </DepthLayer>
+            {/* ================= پلان ۸: استخر آب آفتابی با بویه و قایق شناور ================= */}
+            {activeBeat === 8 ? (
+              <g
+                transform={`translate(518 965) scale(${lerp(0.86, 1, clamp(beat8Enter, 0, 1)).toFixed(3)}) translate(-518 -965)`}
+                opacity={clamp(beat8Enter * 1.2, 0, 1)}
+              >
+                <SunlitPoolEnvironment opacity={1} />
 
-        {/* لایه پیش‌زمینه نوری */}
-        <DepthLayer depth={0.22}>
-          <LightShockwave
-            x={540}
-            y={1168}
-            triggerFrame={fluxBloom}
-            durationInFrames={46}
-            minRadius={44}
-            maxRadius={470}
-            aspectRatio={0.42}
-            ringCount={3}
-            color={theme.primary}
-            intensity={0.92}
-          />
-          <LightShockwave
-            x={540}
-            y={1168}
-            triggerFrame={waterMorph + 4}
-            durationInFrames={52}
-            minRadius={36}
-            maxRadius={510}
-            aspectRatio={0.41}
-            ringCount={3}
-            color={theme.secondary}
-            intensity={0.85}
-          />
-          <AnamorphicFlare
-            x={540}
-            y={1165}
-            width={880}
-            thickness={5}
-            triggerFrame={fluxBloom}
-            durationInFrames={40}
-            color={theme.primary}
-            intensity={0.88}
-          />
-        </DepthLayer>
+                <KurzgesagtWaterPool
+                  cx={518}
+                  cy={1000}
+                  rx={355}
+                  ry={148}
+                  ripplePhase={(frame * 0.02) % 1}
+                />
+
+                {/* بویه راه‌راه قرمز-سفید و قایق بادبانی فلت که با موج بالا و پایین می‌روند */}
+                <KurzgesagtFloatingBuoy
+                  x={298}
+                  y={952}
+                  wavePhase={frame * 0.17}
+                  scale={1.12}
+                  color={KURZGESAGT_COLORS.coral}
+                />
+                <KurzgesagtToyBoat
+                  x={736}
+                  y={965}
+                  wavePhase={frame * 0.17 - 1.5}
+                  scale={1.15}
+                />
+
+                {/* کاراکتر الکترون در مرکز که با پرش منظم، موج‌های آب را می‌سازد */}
+                <ElectronBuddy
+                  x={518}
+                  y={878 + Math.sin(frame * 0.24) * 26}
+                  radius={34}
+                  mood="excited"
+                  color={KURZGESAGT_COLORS.gold}
+                />
+
+                {/* قطرات پاشش آب اطراف مرکز لرزش */}
+                {[-48, -24, 24, 48].map((dx, i) => {
+                  const dropT = ((frame * 0.06 + i * 0.25) % 1);
+                  const dy = -Math.sin(dropT * Math.PI) * 58;
+                  return (
+                    <circle
+                      key={i}
+                      cx={518 + dx * (0.6 + dropT * 0.8)}
+                      cy={948 + dy}
+                      r={lerp(7, 3, dropT)}
+                      fill={KURZGESAGT_COLORS.waterHighlight}
+                      opacity={Math.sin(dropT * Math.PI)}
+                    />
+                  );
+                })}
+              </g>
+            ) : null}
+          </svg>
+        </AbsoluteFill>
       </CameraRig>
 
-      {/* تیتر فاز ۱: میدان مغناطیسی متغیر */}
-      <KineticTitle
+      {/* تیتر پلان ۶ و ۷: میدان مغناطیسی متغیر */}
+      <KurzgesagtTitleBanner
         eyebrow={REEL_COPY.scene3.eyebrow}
         text={REEL_COPY.scene3.title}
-        slot="top"
-        offsetY={16}
+        accentColor={
+          activeBeat === 6
+            ? KURZGESAGT_COLORS.textCopper
+            : KURZGESAGT_COLORS.textCyan
+        }
+        fontSize={58}
         startFrame={4}
-        staggerFrames={4}
-        reveal="rise"
         exitFrame={waterMorph - 8}
-        exitDuration={12}
-        fontSize={68}
-        highlightColor={theme.primary}
-        showAccentLine
+        exitDuration={10}
       />
 
-      {/* تیتر فاز ۲: تشبیه لرزش آب توی استخر */}
-      <KineticTitle
-        eyebrow="تشبیهِ فیزیکی"
+      {/* تیتر پلان ۸: تشبیه لرزش استخر آب */}
+      <KurzgesagtTitleBanner
+        eyebrow="تشبیهِ ساده و دقیق"
         text={REEL_COPY.scene3.analogyTitle}
-        slot="top"
-        offsetY={16}
-        startFrame={waterMorph + 2}
-        staggerFrames={4}
-        reveal="blur-in"
-        exitFrame={SCENE_DURATION - SCENE_OVERLAP_FRAMES - 4}
-        exitDuration={14}
-        fontSize={66}
-        highlightColor={theme.secondary}
-        showAccentLine
+        accentColor={KURZGESAGT_COLORS.textGold}
+        fontSize={56}
+        startFrame={waterMorph - 2}
+      />
+
+      {/* کال‌اوت پایین پلان ۶، ۷ و ۸ */}
+      <KurzgesagtCalloutPlate
+        value="جریانِ متناوب (AC)"
+        unit="الکترون‌ها با سرعتِ بالا عقب و جلو می‌روند"
+        accentColor={KURZGESAGT_COLORS.textCopper}
+        valueSize={46}
+        startFrame={Math.max(6, acStart - 16)}
+        exitFrame={fluxBloom - 6}
+        exitDuration={8}
+      />
+      <KurzgesagtCalloutPlate
+        value="میدانِ مغناطیسیِ تپنده"
+        unit="قطب‌ها مدام تغییر جهت می‌دهند"
+        accentColor={KURZGESAGT_COLORS.textCyan}
+        valueSize={46}
+        startFrame={fluxBloom + 2}
+        exitFrame={waterMorph - 8}
+        exitDuration={8}
+      />
+      <KurzgesagtCalloutPlate
+        value="انرژی با موج منتقل می‌شه"
+        unit="موج به جسمِ مقابل می‌رسه و اون رو می‌لرزونه"
+        accentColor={KURZGESAGT_COLORS.textGold}
+        valueSize={46}
+        startFrame={waterMorph + 6}
       />
     </AbsoluteFill>
   );

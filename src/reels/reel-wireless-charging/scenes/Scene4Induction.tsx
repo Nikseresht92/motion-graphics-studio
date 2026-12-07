@@ -1,31 +1,12 @@
 import React, { useMemo } from 'react';
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
-  AbsoluteFill,
-  interpolate,
-  spring,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion';
-import {
-  AnamorphicFlare,
-  CameraImpact,
-  CameraKeyframe,
   CameraRig,
-  DepthLayer,
-  HeroCallout,
-  KineticTitle,
-  LightShockwave,
   MOTION_SPRINGS,
-  RimGlow,
-  VolumetricRays,
-  breathingWave,
   clamp,
   lerp,
-  progressInRange,
-  resolveEasing,
   sceneEnvelope,
-  useCinemaTheme,
-  withAlpha,
+  smoothstep,
 } from '../../../engine';
 import {
   REEL_COPY,
@@ -33,70 +14,27 @@ import {
   SCENE_OVERLAP_FRAMES,
   SCENE_WINDOWS,
 } from '../constants';
-import { CopperCoilProp } from '../props/CopperCoilProp';
-import { MagneticFieldProp } from '../props/MagneticFieldProp';
-import { SmartphoneProp } from '../props/SmartphoneProp';
+import { KURZGESAGT_COLORS } from '../kurzgesagtTheme';
+import {
+  BatteryMascot,
+  ElectronBuddy,
+} from '../props/KurzgesagtCharacters';
+import {
+  BlueprintLabEnvironment,
+  CircuitHighwayEnvironment,
+  KurzgesagtSharedDefs,
+} from '../props/KurzgesagtEnvironments';
+import {
+  KurzgesagtCalloutPlate,
+  KurzgesagtSvgBadge,
+  KurzgesagtTitleBanner,
+} from '../props/KurzgesagtTypography';
+import {
+  KurzgesagtCopperCoil,
+  KurzgesagtMagneticField,
+} from '../props/KurzgesagtWirelessProps';
 
-const { resonance, batteryFlow, noWire } = SCENE_OFFSETS.scene4;
-const SCENE_DURATION = SCENE_WINDOWS.scene4Induction.duration;
-
-const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  { frame: 0, zoom: 1.0, panY: 36, tiltX: 2, easing: 'cinematic' },
-  { frame: resonance + 18, zoom: 1.06, panY: -12, tiltX: 1, easing: 'cinematic' },
-  { frame: batteryFlow + 20, zoom: 1.04, panY: -42, rotate: -0.7, easing: 'dramatic' },
-  { frame: noWire + 22, zoom: 1.28, panY: 22, rotate: 0.5, easing: 'cinematic' },
-  { frame: SCENE_DURATION, zoom: 1.33, panY: 28, rotate: 0.9, easing: 'easeOut' },
-];
-
-const CAMERA_IMPACTS: CameraImpact[] = [
-  {
-    frame: resonance,
-    intensity: 10,
-    duration: 15,
-    mode: 'punch',
-  },
-  {
-    frame: batteryFlow,
-    intensity: 8,
-    duration: 14,
-    mode: 'punch',
-  },
-];
-
-const lowerCoilStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 235,
-  top: 1228,
-  width: 470,
-  height: 306,
-};
-
-const fieldWrapperStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 390,
-  top: 865,
-  width: 780,
-  height: 650,
-};
-
-const upperCoilBaseStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 235,
-  top: 842,
-  width: 470,
-  height: 306,
-};
-
-const batteryPhoneBaseStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 540 - 142,
-  top: 410,
-  width: 284,
-  height: 528,
-  transformOrigin: '50% 60%',
-};
-
-const overlaySvgStyle: React.CSSProperties = {
+const fullSvgStyle: React.CSSProperties = {
   position: 'absolute',
   inset: 0,
   width: '100%',
@@ -104,348 +42,360 @@ const overlaySvgStyle: React.CSSProperties = {
   pointerEvents: 'none',
 };
 
+/**
+ * پلان ۹، ۱۰ و ۱۱ (0:32 تا 0:43):
+ * - پلان ۹ (0:32 – 0:36.8): آزمایشگاه القای انرژی (لاجوردی + طلایی) — بیدار شدن حلقه گیرنده با میدان
+ * - پلان ۱۰ (0:36.8 – 0:39.5): بزرگراه مدار داخلی گوشی (برد سبز PCB + تراشه‌ها) و هجوم الکترون‌ها به باتری (۴۲٪ -> ۸۶٪)
+ * - پلان ۱۱ (0:39.5 – 0:43.0): کلوزآپ ماکروی شکاف هوای خالص با خط‌کش اندازه‌گیری «۰ سیم»
+ */
 export const Scene4Induction: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const theme = useCinemaTheme();
+  const duration = SCENE_WINDOWS.scene4Induction.duration;
+  const { resonance, batteryFlow, noWire } = SCENE_OFFSETS.scene4;
 
-  const envelope = sceneEnvelope(
+  const beat10Cut = batteryFlow - 4;
+  const beat11Cut = noWire - 4;
+  const activeBeat =
+    frame < beat10Cut ? 9 : frame < beat11Cut ? 10 : 11;
+
+  const env = sceneEnvelope(
     frame,
-    SCENE_DURATION,
+    duration,
     SCENE_OVERLAP_FRAMES,
     SCENE_OVERLAP_FRAMES
   );
 
-  // ۱. تشدید القایی حلقه بالایی (گیرنده) پس از دریافت میدان متغیر
-  const resSpring = spring({
-    frame: Math.max(0, frame - resonance),
-    fps,
-    config: MOTION_SPRINGS.snappy,
-  });
-  const resonanceLevel = clamp(resSpring, 0, 1);
+  const beat9Enter = spring({ frame, fps, config: MOTION_SPRINGS.pop });
+  const beat10Enter =
+    frame >= beat10Cut
+      ? spring({ frame: frame - beat10Cut, fps, config: MOTION_SPRINGS.pop })
+      : 0;
+  const beat11Enter =
+    frame >= beat11Cut
+      ? spring({ frame: frame - beat11Cut, fps, config: MOTION_SPRINGS.pop })
+      : 0;
 
-  // ۲. جریان برق القایی مستقیم از حلقه گیرنده به هسته باتری
-  const flowProgress = resolveEasing('easeOut')(
-    progressInRange(frame, batteryFlow - 8, batteryFlow + 24)
+  const resonanceP = smoothstep(0, 1, clamp((frame - resonance) / 26, 0, 1));
+  const chargeProgress = smoothstep(
+    0,
+    1,
+    clamp((frame - beat10Cut) / 62, 0, 1)
   );
-  const liveCharge = lerp(
-    0.42,
-    0.86,
-    progressInRange(frame, batteryFlow - 4, SCENE_DURATION - 16)
-  );
+  const batteryLevel = lerp(0.42, 0.86, chargeProgress);
 
-  // ۳. فاز تاکید «بدون یک سیم وسط» — فوکوس دوربین روی شکاف خالص و شفاف هوا
-  const airGapFocus = progressInRange(frame, noWire - 6, noWire + 22);
-  const breath = breathingWave(frame, 0.06, 0.85, 1.05);
-  const conduitDash = -frame * 5.2;
-
-  const wrapperStyle = useMemo<React.CSSProperties>(
-    () => ({ opacity: envelope }),
-    [envelope]
-  );
-
-  const upperCoilStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...upperCoilBaseStyle,
-      transform: `translate3d(0, ${(
-        Math.sin(frame * 0.05) * 4 -
-        airGapFocus * 12
-      ).toFixed(2)}px, 0)`,
-    }),
-    [frame, airGapFocus]
+  const cameraKeyframes = useMemo(
+    () => [
+      { frame: 0, zoom: 0.98, panY: 8 },
+      { frame: beat10Cut - 4, zoom: 1.05, panY: -8, easing: 'easeIn' as const },
+      { frame: beat10Cut, zoom: 0.96, panY: 4 },
+      { frame: beat11Cut - 4, zoom: 1.04, panY: 0, easing: 'easeOut' as const },
+      { frame: beat11Cut, zoom: 0.98, panY: 0 },
+      { frame: duration, zoom: 1.05, panY: -10 },
+    ],
+    [beat10Cut, beat11Cut, duration]
   );
 
-  const phoneBatteryStyle = useMemo<React.CSSProperties>(
-    () => ({
-      ...batteryPhoneBaseStyle,
-      opacity: clamp(0.16 + flowProgress * 0.84 - airGapFocus * 0.35, 0, 1),
-      transform: `translate3d(0, ${lerp(24, -18, flowProgress).toFixed(
-        2
-      )}px, 0) scale(${lerp(0.88, 0.96, flowProgress).toFixed(4)})`,
-    }),
-    [flowProgress, airGapFocus]
-  );
-
-  const gapMeasureOpacity = interpolate(
-    frame,
-    [noWire - 4, noWire + 16, SCENE_DURATION - 18, SCENE_DURATION],
-    [0, 0.92, 0.92, 0],
-    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
-  );
+  const rootStyle: React.CSSProperties = { opacity: env };
 
   return (
-    <AbsoluteFill style={wrapperStyle}>
+    <AbsoluteFill style={rootStyle}>
       <CameraRig
-        keyframes={CAMERA_KEYFRAMES}
-        impacts={CAMERA_IMPACTS}
-        handheld={0.22}
-        handheldSeed={44}
+        keyframes={cameraKeyframes}
+        handheld={0.12}
+        handheldSeed={204}
       >
-        {/* لایه پس‌زمینه عمقی */}
-        <DepthLayer depth={-0.34} overscanScale={1.08}>
-          <VolumetricRays
-            originX={540}
-            originY={1400}
-            angle={-90}
-            spread={64}
-            rayCount={7}
-            length={1500}
-            color={flowProgress > 0.3 ? theme.secondary : theme.primary}
-            intensity={0.52 + resonanceLevel * 0.28}
-            seed={404}
-          />
-          <RimGlow
-            x={540}
-            y={1140}
-            radiusX={440}
-            radiusY={360}
-            color={theme.primary}
-            opacity={0.38 + resonanceLevel * 0.26}
-          />
-          <RimGlow
-            x={540}
-            y={740}
-            radiusX={340}
-            radiusY={250}
-            color={theme.success}
-            opacity={flowProgress * 0.36}
-          />
-        </DepthLayer>
+        <AbsoluteFill>
+          <svg viewBox="0 0 1080 1920" style={fullSvgStyle}>
+            <KurzgesagtSharedDefs prefix="kz" />
 
-        {/* لایه اصلی: سیم‌پیچ فرستنده + میدان القایی + سیم‌پیچ گیرنده + هسته باتری */}
-        <DepthLayer depth={0}>
-          {/* هسته گوشی X-Ray با باتری لیتیومی زنده در بالا */}
-          <div style={phoneBatteryStyle}>
-            <SmartphoneProp
-              width={284}
-              height={528}
-              xrayProgress={1}
-              chargeLevel={liveCharge}
-              chargingFlow={flowProgress}
-              showBatteryHud
-              showCoilBayOutline={false}
-            />
-          </div>
-
-          {/* سیم‌پیچ فرستنده (پایین) */}
-          <div style={lowerCoilStyle}>
-            <CopperCoilProp
-              width={470}
-              height={306}
-              tiltRatio={0.42}
-              role="transmitter"
-              currentIntensity={0.95}
-              alternatingAC
-              showFerrite
-              showLeads
-            />
-          </div>
-
-          {/* میدان مغناطیسی توروئیدی پل‌زننده میان دو سیم‌پیچ */}
-          <div style={fieldWrapperStyle}>
-            <MagneticFieldProp
-              width={780}
-              height={650}
-              strength={0.95}
-              oscillatePolarity
-              couplingReach={1.15}
-            />
-          </div>
-
-          {/* سیم‌پیچ گیرنده (بالا) در حال تشدید و تولید جریان برق القایی */}
-          <div style={upperCoilStyle}>
-            <CopperCoilProp
-              width={470}
-              height={306}
-              tiltRatio={0.42}
-              role="receiver"
-              currentIntensity={0.18 + resonanceLevel * 0.82}
-              alternatingAC={false}
-              resonanceLevel={resonanceLevel}
-              pulseColor={theme.secondary}
-              showFerrite
-              showLeads={false}
-            />
-          </div>
-
-          {/* خطوط انتقال انرژی القایی از سیم‌پیچ گیرنده به باتری + نشانگر شکاف بی‌سیم */}
-          <svg
-            width={1080}
-            height={1920}
-            viewBox="0 0 1080 1920"
-            style={overlaySvgStyle}
-          >
-            {/* مجاری انرژی القایی که از سیم‌پیچ گیرنده مستقیم وارد باتری می‌شوند */}
-            {flowProgress > 0.04 ? (
-              <g opacity={clamp(flowProgress * (1 - airGapFocus * 0.35), 0, 1)}>
-                {/* خط راست انرژی */}
-                <path
-                  d="M 562 928 C 562 872, 586 832, 586 782"
-                  fill="none"
-                  stroke={theme.secondary}
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  opacity="0.22"
+            {/* ================= پلان ۹: آزمایشگاه القای الکترومغناطیسی ================= */}
+            {activeBeat === 9 ? (
+              <g opacity={clamp(beat9Enter * 1.2, 0, 1)}>
+                <BlueprintLabEnvironment
+                  accentColor={KURZGESAGT_COLORS.gold}
+                  opacity={0.75}
                 />
-                <path
-                  d="M 562 928 C 562 872, 586 832, 586 782"
-                  fill="none"
-                  stroke={theme.secondary}
-                  strokeWidth="3.2"
-                  strokeDasharray="16 20"
-                  strokeDashoffset={conduitDash}
-                  strokeLinecap="round"
+
+                {/* میدان مغناطیسی توروئیدی پل‌زننده بین دو سیم‌پیچ */}
+                <KurzgesagtMagneticField
+                  cx={518}
+                  cy={955}
+                  spread={248}
+                  height={260}
+                  intensity={1}
+                  phase={frame * 0.18}
                 />
-                {/* خط چپ انرژی */}
-                <path
-                  d="M 518 928 C 518 872, 494 832, 494 782"
-                  fill="none"
-                  stroke={theme.success}
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  opacity="0.22"
+
+                {/* سیم‌پیچ فرستنده (پایین) */}
+                <KurzgesagtCopperCoil
+                  cx={518}
+                  cy={1160}
+                  rx={192}
+                  ry={56}
+                  turns={6}
+                  acPhase={frame * 0.18}
+                  energy={1}
+                  showElectrons
                 />
-                <path
-                  d="M 518 928 C 518 872, 494 832, 494 782"
-                  fill="none"
-                  stroke={theme.glowCore}
-                  strokeWidth="2.8"
-                  strokeDasharray="14 22"
-                  strokeDashoffset={conduitDash - 10}
-                  strokeLinecap="round"
+
+                {/* سیم‌پیچ گیرنده (بالا) که با رسیدن موج بیدار می‌شود */}
+                <KurzgesagtCopperCoil
+                  cx={518}
+                  cy={765 + Math.sin(frame * 0.24) * 5 * resonanceP}
+                  rx={182}
+                  ry={52}
+                  turns={6}
+                  acPhase={-frame * 0.18}
+                  energy={0.2 + resonanceP * 0.8}
+                  showElectrons={resonanceP > 0.12}
+                />
+
+                {/* حلقه‌های تشدید طلایی دور حلقه گیرنده در لحظه بیدار شدن */}
+                {resonanceP > 0.1 ? (
+                  <g opacity={resonanceP}>
+                    {[0, 1].map((idx) => {
+                      const t = (frame * 0.04 + idx * 0.5) % 1;
+                      return (
+                        <ellipse
+                          key={idx}
+                          cx={518}
+                          cy={765}
+                          rx={lerp(185, 290, t)}
+                          ry={lerp(54, 92, t)}
+                          fill="none"
+                          stroke={KURZGESAGT_COLORS.goldLight}
+                          strokeWidth={lerp(7, 2, t)}
+                          opacity={Math.sin(t * Math.PI) * 0.85}
+                        />
+                      );
+                    })}
+                  </g>
+                ) : null}
+
+                <KurzgesagtSvgBadge
+                  x={518}
+                  y={640}
+                  label="القا در سیم‌پیچ گیرنده ⚡"
+                  accentColor={KURZGESAGT_COLORS.textGold}
+                  width={296}
+                  height={56}
+                  fontSize={24}
+                  opacity={resonanceP}
                 />
               </g>
             ) : null}
 
-            {/* نشانگر دقیق شکاف هوای کاملاً خالی (بدون هیچ سیمی وسط) */}
-            {gapMeasureOpacity > 0.01 ? (
-              <g opacity={gapMeasureOpacity * breath}>
-                {/* خط افقی درخشش شکاف خالص هوا */}
-                <line
-                  x1="240"
-                  y1="1185"
-                  x2="840"
-                  y2="1185"
-                  stroke={withAlpha(theme.primary, 0.36)}
-                  strokeWidth="1.6"
-                  strokeDasharray="12 12"
+            {/* ================= پلان ۱۰: بزرگراه مدار PCB درون گوشی تا باتری ================= */}
+            {activeBeat === 10 ? (
+              <g
+                transform={`translate(518 915) scale(${lerp(0.9, 1, clamp(beat10Enter, 0, 1)).toFixed(3)}) translate(-518 -915)`}
+                opacity={clamp(beat10Enter * 1.2, 0, 1)}
+              >
+                <CircuitHighwayEnvironment opacity={1} />
+
+                {/* سیم‌پیچ گیرنده در سمت چپ برد PCB */}
+                <KurzgesagtCopperCoil
+                  cx={275}
+                  cy={975}
+                  rx={136}
+                  ry={46}
+                  turns={5}
+                  acPhase={frame * 0.2}
+                  energy={1}
+                  showElectrons
                 />
-                {/* نشانگر ابعاد سمت چپ شکاف */}
-                <line
-                  x1="248"
-                  y1="1038"
-                  x2="248"
-                  y2="1332"
-                  stroke={theme.primary}
-                  strokeWidth="2.4"
+
+                {/* بزرگراه اصلی جریان برق از سیم‌پیچ به کاراکتر باتری */}
+                <path
+                  d="M 412 975 L 515 975 Q 555 975 555 935 L 555 910 Q 555 875 595 875 L 655 875"
+                  fill="none"
+                  stroke={KURZGESAGT_COLORS.inkDark}
+                  strokeWidth={32}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-                <line
-                  x1="234"
-                  y1="1038"
-                  x2="264"
-                  y2="1038"
-                  stroke={theme.primary}
-                  strokeWidth="2.4"
+                <path
+                  d="M 412 975 L 515 975 Q 555 975 555 935 L 555 910 Q 555 875 595 875 L 655 875"
+                  fill="none"
+                  stroke={KURZGESAGT_COLORS.mint}
+                  strokeWidth={16}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-                <line
-                  x1="234"
-                  y1="1332"
-                  x2="264"
-                  y2="1332"
-                  stroke={theme.primary}
-                  strokeWidth="2.4"
+                <path
+                  d="M 412 975 L 515 975 Q 555 975 555 935 L 555 910 Q 555 875 595 875 L 655 875"
+                  fill="none"
+                  stroke={KURZGESAGT_COLORS.goldLight}
+                  strokeWidth={6}
+                  strokeDasharray="16 18"
+                  strokeDashoffset={-frame * 6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-                <circle cx="248" cy="1185" r="6" fill={theme.glowCore} />
+
+                {/* ۴ الکترون هیجان‌زده در حال دویدن روی بزرگراه مدار */}
+                {[0, 1, 2, 3].map((idx) => {
+                  const t = (frame * 0.04 + idx * 0.25) % 1;
+                  const px = lerp(418, 650, t);
+                  const py = t < 0.45 ? 975 : lerp(975, 875, clamp((t - 0.45) / 0.25, 0, 1));
+                  return (
+                    <ElectronBuddy
+                      key={idx}
+                      x={px}
+                      y={py}
+                      radius={19}
+                      mood="excited"
+                      color={
+                        idx % 2 === 0
+                          ? KURZGESAGT_COLORS.gold
+                          : KURZGESAGT_COLORS.turquoise
+                      }
+                      phaseOffset={idx * 1.4}
+                    />
+                  );
+                })}
+
+                {/* کاراکتر باتری بزرگ و خوشحال در سمت راست برد PCB */}
+                <BatteryMascot
+                  x={768}
+                  y={875}
+                  scale={1.14}
+                  level={batteryLevel}
+                  mood={chargeProgress > 0.55 ? 'happy' : 'charging'}
+                  showPercent
+                />
+
+                <KurzgesagtSvgBadge
+                  x={275}
+                  y={868}
+                  label="مدارِ داخلی گوشی"
+                  accentColor={KURZGESAGT_COLORS.textMint}
+                  width={236}
+                  height={52}
+                  fontSize={23}
+                />
+              </g>
+            ) : null}
+
+            {/* ================= پلان ۱۱: کلوزآپ ماکروی شکاف هوا (۰ سیم) ================= */}
+            {activeBeat === 11 ? (
+              <g
+                transform={`translate(518 935) scale(${lerp(0.92, 1, clamp(beat11Enter, 0, 1)).toFixed(3)}) translate(-518 -935)`}
+                opacity={clamp(beat11Enter * 1.2, 0, 1)}
+              >
+                {/* امواج میدان مغناطیسی که بی‌وقفه از وسط هوای خالی عبور می‌کنند */}
+                <KurzgesagtMagneticField
+                  cx={518}
+                  cy={940}
+                  spread={295}
+                  height={240}
+                  intensity={0.95}
+                  phase={frame * 0.18}
+                />
+
+                {/* سیم‌پیچ گیرنده بالا (کلوزآپ بزرگ) */}
+                <KurzgesagtCopperCoil
+                  cx={518}
+                  cy={710}
+                  rx={215}
+                  ry={56}
+                  turns={5}
+                  acPhase={-frame * 0.18}
+                  energy={1}
+                  showElectrons
+                />
+
+                {/* سیم‌پیچ فرستنده پایین (کلوزآپ بزرگ) */}
+                <KurzgesagtCopperCoil
+                  cx={518}
+                  cy={1175}
+                  rx={220}
+                  ry={58}
+                  turns={5}
+                  acPhase={frame * 0.18}
+                  energy={1}
+                  showElectrons
+                />
+
+                {/* کادر و خط‌کش مهندسی اندازه‌گیری شکاف هوای کاملاً خالی */}
+                <rect
+                  x={155}
+                  y={802}
+                  width={726}
+                  height={272}
+                  rx={32}
+                  fill={KURZGESAGT_COLORS.mint}
+                  opacity={0.11}
+                  stroke={KURZGESAGT_COLORS.mintLight}
+                  strokeWidth={4}
+                  strokeDasharray="16 12"
+                />
+
+                {/* خط‌کش عمودی سمت چپ */}
+                <g stroke={KURZGESAGT_COLORS.textCyan} strokeWidth={5} strokeLinecap="round">
+                  <line x1={212} y1={818} x2={212} y2={1058} />
+                  <line x1={194} y1={818} x2={230} y2={818} />
+                  <line x1={194} y1={1058} x2={230} y2={1058} />
+                </g>
+
+                <KurzgesagtSvgBadge
+                  x={518}
+                  y={938}
+                  label="فاصله‌ی هوا · ۰ سیم"
+                  accentColor={KURZGESAGT_COLORS.textMint}
+                  width={286}
+                  height={62}
+                  fontSize={27}
+                />
+
+                <ElectronBuddy
+                  x={785}
+                  y={938}
+                  radius={32}
+                  mood="excited"
+                  color={KURZGESAGT_COLORS.mint}
+                />
               </g>
             ) : null}
           </svg>
-        </DepthLayer>
-
-        {/* لایه پیش‌زمینه افکت‌های نوری */}
-        <DepthLayer depth={0.2}>
-          <LightShockwave
-            x={540}
-            y={990}
-            triggerFrame={resonance}
-            durationInFrames={44}
-            minRadius={36}
-            maxRadius={420}
-            aspectRatio={0.42}
-            ringCount={3}
-            color={theme.secondary}
-            intensity={0.94}
-          />
-          <AnamorphicFlare
-            x={540}
-            y={990}
-            width={820}
-            thickness={5}
-            triggerFrame={resonance}
-            durationInFrames={36}
-            color={theme.secondary}
-            intensity={0.86}
-          />
-          <LightShockwave
-            x={540}
-            y={740}
-            triggerFrame={batteryFlow}
-            durationInFrames={38}
-            minRadius={28}
-            maxRadius={310}
-            aspectRatio={0.75}
-            ringCount={2}
-            color={theme.success}
-            intensity={0.82}
-          />
-        </DepthLayer>
+        </AbsoluteFill>
       </CameraRig>
 
-      {/* تیتر فاز ۱: تبدیل لرزش میدان به جریان برق */}
-      <KineticTitle
+      {/* تیتر پلان ۹ و ۱۰ */}
+      <KurzgesagtTitleBanner
         eyebrow={REEL_COPY.scene4.eyebrow}
         text={REEL_COPY.scene4.title}
-        slot="top"
-        offsetY={14}
+        accentColor={
+          activeBeat === 10
+            ? KURZGESAGT_COLORS.textMint
+            : KURZGESAGT_COLORS.textCyan
+        }
+        fontSize={56}
         startFrame={4}
-        staggerFrames={4}
-        reveal="rise"
-        exitFrame={noWire - 8}
-        exitDuration={12}
-        fontSize={64}
-        highlightColor={theme.secondary}
-        showAccentLine
+        exitFrame={beat11Cut - 6}
+        exitDuration={8}
       />
 
-      {/* تیتر فاز ۲: بدون اینکه یک سیم وسط باشه */}
-      <KineticTitle
-        eyebrow="انتقال از طریقِ هوا"
+      {/* تیتر پلان ۱۱: بدون اینکه یک سیم وسط باشه */}
+      <KurzgesagtTitleBanner
+        eyebrow="انتقالِ بی‌سیمِ انرژی"
         text={REEL_COPY.scene4.noWireTitle}
-        slot="top"
-        offsetY={14}
-        startFrame={noWire}
-        staggerFrames={4}
-        reveal="scale-pop"
-        exitFrame={SCENE_DURATION - SCENE_OVERLAP_FRAMES - 4}
-        exitDuration={14}
-        fontSize={68}
-        highlightColor={theme.primary}
-        showAccentLine
+        accentColor={KURZGESAGT_COLORS.textMint}
+        fontSize={58}
+        startFrame={beat11Cut}
       />
 
-      {/* نمایشگر عددی لطیف شارژ در حال افزایش در پایین Safe Zone */}
-      <HeroCallout
+      {/* پلاک کال‌اوت پایین پلان ۱۰ و ۱۱ */}
+      <KurzgesagtCalloutPlate
         value={86}
         countFrom={42}
-        suffix="٪"
-        unit="شارژ القایی فعال"
-        slot="bottom"
-        offsetY={-10}
-        startFrame={batteryFlow}
-        countDuration={75}
-        exitFrame={noWire - 6}
-        exitDuration={12}
-        accentColor={theme.success}
-        valueSize={78}
+        countDuration={62}
+        suffix="٪ شارژِ باتری"
+        unit="جریانِ القایی مستقیم به باتری می‌رسه"
+        accentColor={KURZGESAGT_COLORS.textMint}
+        valueSize={52}
+        startFrame={beat10Cut}
       />
     </AbsoluteFill>
   );

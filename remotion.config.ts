@@ -63,15 +63,61 @@ function getSilentFallbackPath(ext: string): string {
 }
 
 /**
+ * Scans `src/` for all audio files and produces a deterministic fingerprint
+ * (path + size + mtime). Attaching this to the bundler plugin ensures Remotion's
+ * persistent cache (`node_modules/.cache/webpack`) automatically invalidates
+ * whenever any local audio file is added, replaced, renamed, or deleted.
+ */
+function getAudioAssetsFingerprint(rootDir: string): string {
+  const srcDir = path.join(rootDir, "src");
+  if (!fs.existsSync(srcDir)) {
+    return "no-src";
+  }
+
+  const entries: string[] = [];
+  const walk = (dir: string) => {
+    let items: fs.Dirent[];
+    try {
+      items = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const item of items) {
+      const fullPath = path.join(dir, item.name);
+      if (item.isDirectory()) {
+        if (item.name === "node_modules" || item.name.startsWith(".")) {
+          continue;
+        }
+        walk(fullPath);
+      } else if (item.isFile() && AUDIO_EXT_RE.test(item.name)) {
+        try {
+          const stat = fs.statSync(fullPath);
+          const rel = path.relative(rootDir, fullPath).replace(/\\/g, "/");
+          entries.push(`${rel}:${stat.size}:${Math.floor(stat.mtimeMs)}`);
+        } catch {
+          // Ignore transient unreadable file
+        }
+      }
+    }
+  };
+
+  walk(srcDir);
+  entries.sort();
+  return entries.join("|") || "no-audio";
+}
+
+/**
  * Finds a real audio file matching the requested base name with ANY supported
  * audio extension (.wav, .mp3, .m4a, .ogg, .aac), case-insensitively.
  * Also treats `voiceover` and `narration` as aliases in the same folder.
+ * If multiple extensions exist for the same base name (e.g., an old `.mp3`
+ * next to a newly added `.wav`), picks the most recently modified file.
  */
-function findMatchingAudioFile(resolvedPath: string): string | null {
-  if (fs.existsSync(resolvedPath)) {
-    return resolvedPath;
-  }
-
+function findMatchingAudioFile(resolvedPath: string): {
+  file: string;
+  duplicates: string[];
+} | null {
   const dir = path.dirname(resolvedPath);
   if (!fs.existsSync(dir)) {
     return null;
@@ -79,45 +125,65 @@ function findMatchingAudioFile(resolvedPath: string): string | null {
 
   const baseName = path.basename(resolvedPath, path.extname(resolvedPath));
   const lowerBase = baseName.toLowerCase();
-  const candidateBases = [baseName];
+  const lowerBases = new Set([lowerBase]);
   if (lowerBase === "voiceover") {
-    candidateBases.push("narration");
+    lowerBases.add("narration");
   } else if (lowerBase === "narration") {
-    candidateBases.push("voiceover");
+    lowerBases.add("voiceover");
   }
 
-  // Fast direct check across preferred extensions
-  for (const base of candidateBases) {
-    for (const ext of AUDIO_EXTENSIONS) {
-      const candidate = path.join(dir, `${base}.${ext}`);
-      if (fs.existsSync(candidate)) {
-        return candidate;
-      }
-    }
-  }
-
-  // Case-insensitive directory scan fallback (handles Minimal-Tech vs minimal-tech or .WAV/.MP3)
+  const allowedExts = new Set<string>(AUDIO_EXTENSIONS);
+  let dirEntries: string[];
   try {
-    const entries = fs.readdirSync(dir);
-    const lowerBases = new Set(candidateBases.map((b) => b.toLowerCase()));
-    for (const ext of AUDIO_EXTENSIONS) {
-      const matchEntry = entries.find((entry) => {
-        const entryExt = path.extname(entry).slice(1).toLowerCase();
-        if (entryExt !== ext) {
-          return false;
-        }
-        const entryBase = path.basename(entry, path.extname(entry)).toLowerCase();
-        return lowerBases.has(entryBase);
-      });
-      if (matchEntry) {
-        return path.join(dir, matchEntry);
-      }
-    }
+    dirEntries = fs.readdirSync(dir);
   } catch {
-    // Ignore unreadable directory
+    return null;
   }
 
-  return null;
+  const matches: Array<{ fullPath: string; mtimeMs: number; extRank: number }> = [];
+
+  for (const entry of dirEntries) {
+    const ext = path.extname(entry).slice(1).toLowerCase();
+    if (!allowedExts.has(ext)) {
+      continue;
+    }
+    const entryBase = path.basename(entry, path.extname(entry)).toLowerCase();
+    if (!lowerBases.has(entryBase)) {
+      continue;
+    }
+    const fullPath = path.join(dir, entry);
+    try {
+      const stat = fs.statSync(fullPath);
+      if (!stat.isFile()) {
+        continue;
+      }
+      matches.push({
+        fullPath,
+        mtimeMs: stat.mtimeMs,
+        extRank: AUDIO_EXTENSIONS.indexOf(ext as (typeof AUDIO_EXTENSIONS)[number]),
+      });
+    } catch {
+      // Ignore unreadable entry
+    }
+  }
+
+  if (matches.length === 0) {
+    return null;
+  }
+
+  // Prefer the most recently modified file if multiple extensions exist for the same name;
+  // break exact-timestamp ties by AUDIO_EXTENSIONS order.
+  matches.sort((a, b) => {
+    if (b.mtimeMs !== a.mtimeMs) {
+      return b.mtimeMs - a.mtimeMs;
+    }
+    return a.extRank - b.extRank;
+  });
+
+  return {
+    file: matches[0].fullPath,
+    duplicates: matches.slice(1).map((m) => m.fullPath),
+  };
 }
 
 Config.setRspack(true);
@@ -127,9 +193,14 @@ Config.setDefaultPremountInSeconds(2);
 
 Config.overrideBundlerConfig((currentConfiguration) => {
   const warnedMissing = new Set<string>();
+  const loggedLoaded = new Set<string>();
+  const audioAssetsFingerprint = getAudioAssetsFingerprint(process.cwd());
 
   const audioAssetResolverPlugin = {
     name: "audio-asset-resolver",
+    // Included in Remotion's bundler config hash so adding/replacing local audio
+    // files automatically invalidates stale `node_modules/.cache/webpack` entries.
+    audioAssetsFingerprint,
     apply(compiler: {
       hooks: {
         normalModuleFactory: {
@@ -169,11 +240,29 @@ Config.overrideBundlerConfig((currentConfiguration) => {
           }
 
           const resolvedPath = path.resolve(resolveData.context, cleanRequest);
-          const matchedRealFile = findMatchingAudioFile(resolvedPath);
+          const matched = findMatchingAudioFile(resolvedPath);
 
-          if (matchedRealFile) {
-            if (matchedRealFile !== resolvedPath) {
-              resolveData.request = matchedRealFile;
+          if (matched) {
+            const relFile = path.relative(process.cwd(), matched.file);
+            if (!loggedLoaded.has(relFile)) {
+              loggedLoaded.add(relFile);
+              const sizeKb = (fs.statSync(matched.file).size / 1024).toFixed(1);
+              console.log(`[audio-resolver] Loaded real audio: "${relFile}" (${sizeKb} KB)`);
+              if (matched.duplicates.length > 0) {
+                const dupList = matched.duplicates
+                  .map((d) => path.relative(process.cwd(), d))
+                  .join(", ");
+                console.warn(
+                  `[audio-resolver] Multiple extensions found for "${path.basename(
+                    resolvedPath,
+                    path.extname(resolvedPath)
+                  )}" — using newest "${relFile}" (ignored older: ${dupList}).`
+                );
+              }
+            }
+
+            if (matched.file !== resolvedPath) {
+              resolveData.request = matched.file;
             }
             return;
           }

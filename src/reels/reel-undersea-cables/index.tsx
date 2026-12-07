@@ -72,7 +72,7 @@ const middleStageStyle: React.CSSProperties = {
   left: 0,
   width: 1080,
   height: LAYOUT_ZONES.middleHeight,
-  overflow: 'hidden',
+  overflow: 'visible',
   zIndex: 10,
 };
 
@@ -85,6 +85,96 @@ const ambientSvgStyle: React.CSSProperties = {
   zIndex: 1,
 };
 
+const grainOverlayStyle: React.CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  pointerEvents: 'none',
+  mixBlendMode: 'overlay',
+  opacity: 0.08,
+  zIndex: 24,
+};
+
+/**
+ * Computes subtle Kurzgesagt-style continuous camera scale & vertical whip
+ * across major world transitions (Orbit -> Ocean Plunge -> Space -> Abyss -> Warm Cut)
+ */
+const getCameraMotion = (frame: number): { scale: number; translateY: number } => {
+  let scale = 1;
+  let translateY = 0;
+
+  // Beat 3 -> 4: Energetic pan UP into orbit (322..342f)
+  if (frame >= 322 && frame <= 344) {
+    translateY += interpolate(frame, [322, 330, 344], [0, -34, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    scale *= interpolate(frame, [322, 330, 344], [1, 1.035, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  // Beat 4 -> 5: Dramatic plunge DOWN from orbit into ocean depths (382..406f)
+  if (frame >= 382 && frame <= 406) {
+    translateY += interpolate(frame, [382, 390, 406], [0, 44, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    scale *= interpolate(frame, [382, 390, 406], [1, 1.055, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  // Beat 5 -> 6: Rise back up toward overwhelmed satellite (562..584f)
+  if (frame >= 562 && frame <= 584) {
+    translateY += interpolate(frame, [562, 570, 584], [0, -32, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    scale *= interpolate(frame, [562, 570, 584], [1, 1.035, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  // Beat 12 -> 13: Plunge from global chaos to Day 1 abyssal sea (1582..1604f)
+  if (frame >= 1582 && frame <= 1604) {
+    translateY += interpolate(frame, [1582, 1590, 1604], [0, 36, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    scale *= interpolate(frame, [1582, 1590, 1604], [1, 1.04, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  // Beat 14 -> 15: Dive straight down into Everest-depth trench (1882..1906f)
+  if (frame >= 1882 && frame <= 1906) {
+    translateY += interpolate(frame, [1882, 1890, 1906], [0, 42, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    scale *= interpolate(frame, [1882, 1890, 1906], [1, 1.05, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  // Beat 18 -> 19: Crisp punchline pop-in (2548..2564f)
+  if (frame >= 2548 && frame <= 2564) {
+    scale *= interpolate(frame, [2548, 2551, 2564], [1, 0.965, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  return { scale, translateY };
+};
+
 const UnderseaCablesTimeline: React.FC<{ muted: boolean }> = ({ muted }) => {
   const frame = useCurrentFrame();
 
@@ -94,6 +184,9 @@ const UnderseaCablesTimeline: React.FC<{ muted: boolean }> = ({ muted }) => {
     BG_COLOR_INPUT_RANGE,
     BG_COLOR_OUTPUT_RANGE
   );
+
+  const camera = getCameraMotion(frame);
+  const ambientRingRot = frame * 0.08;
 
   // BGM volume curve: 0.14 main -> hard-cut at 2545f -> soft resume at 2565f at 0.1
   const getBgmVolume = useCallback((f: number): number => {
@@ -135,24 +228,59 @@ const UnderseaCablesTimeline: React.FC<{ muted: boolean }> = ({ muted }) => {
   }, []);
 
   return (
-    <AbsoluteFill style={{ backgroundColor }}>
-      {/* Subtle Kurzgesagt depth vignette + gentle floating ambient particles */}
+    <AbsoluteFill style={{ backgroundColor, overflow: 'hidden' }}>
+      {/* Kurzgesagt Atmospheric Backdrop: Radial Depth, Subtle Geometric Orbit Rings & Parallax Dust */}
       <svg
         viewBox="0 0 1080 1920"
         style={ambientSvgStyle}
         preserveAspectRatio="none"
       >
         <defs>
-          <radialGradient id="ucAmbientGlow" cx="50%" cy="48%" r="58%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.14" />
-            <stop offset="65%" stopColor="#000000" stopOpacity="0.04" />
-            <stop offset="100%" stopColor="#020617" stopOpacity="0.46" />
+          <radialGradient id="ucAmbientGlow" cx="50%" cy="46%" r="60%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.17" />
+            <stop offset="58%" stopColor="#000000" stopOpacity="0.03" />
+            <stop offset="100%" stopColor="#020617" stopOpacity="0.52" />
           </radialGradient>
         </defs>
         <rect x={0} y={0} width={1080} height={1920} fill="url(#ucAmbientGlow)" />
+
+        {/* Subtle rotating Kurzgesagt concentric geometric rings */}
+        <g
+          transform={`translate(540, 960) rotate(${ambientRingRot})`}
+          opacity={0.075}
+        >
+          <circle
+            cx={0}
+            cy={0}
+            r={340}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={2}
+            strokeDasharray="18 28"
+          />
+          <circle
+            cx={0}
+            cy={0}
+            r={540}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={2}
+            strokeDasharray="8 24"
+          />
+          <circle
+            cx={0}
+            cy={0}
+            r={760}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={1.5}
+            strokeDasharray="24 44"
+          />
+        </g>
+
         {AMBIENT_DOTS.map((dot) => {
           const dy = ((dot.y - frame * dot.speed) % 1920 + 1920) % 1920;
-          const op = 0.08 + 0.1 * Math.sin(frame * 0.05 + dot.phase);
+          const op = 0.08 + 0.12 * Math.sin(frame * 0.05 + dot.phase);
           return (
             <circle
               key={dot.id}
@@ -175,11 +303,14 @@ const UnderseaCablesTimeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         </>
       ) : null}
 
-      {/* Top 22%: Persistent 5-node Timeline Header + Contextual Pill Badges */}
-      <TimelineHeader />
-
-      {/* Middle 56%: Main SVG Visual Stage */}
-      <div style={middleStageStyle}>
+      {/* Middle 56% Coordinate Anchor with Full-Bleed Overflow + Smooth Camera Motion */}
+      <div
+        style={{
+          ...middleStageStyle,
+          transform: `translateY(${camera.translateY}px) scale(${camera.scale})`,
+          transformOrigin: '540px 537.5px',
+        }}
+      >
         <Sequence durationInFrames={570} name="Part1-Beats1to5">
           <Part1_Beats1to5 />
         </Sequence>
@@ -193,6 +324,36 @@ const UnderseaCablesTimeline: React.FC<{ muted: boolean }> = ({ muted }) => {
           <Part4_Beats16to20 />
         </Sequence>
       </div>
+
+      {/* Signature Kurzgesagt Tactile Paper / Stipple Grain Finish (Static seed -> zero flicker) */}
+      <svg
+        viewBox="0 0 1080 1920"
+        style={grainOverlayStyle}
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <filter id="ucKurzgesagtGrain">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.72"
+              numOctaves="3"
+              seed="7"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+        </defs>
+        <rect
+          x={0}
+          y={0}
+          width={1080}
+          height={1920}
+          filter="url(#ucKurzgesagtGrain)"
+        />
+      </svg>
+
+      {/* Top 22%: Persistent 5-node Timeline Header + Contextual Pill Badges */}
+      <TimelineHeader />
 
       {/* Bottom 22%: Bold High-Contrast Persian Subtitles */}
       <SubtitleOverlay />

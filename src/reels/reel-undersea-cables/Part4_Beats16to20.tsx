@@ -12,6 +12,7 @@ import {
   clamp,
   seededRandom,
 } from '../../engine';
+import { KurzgesagtKelp, KurzgesagtPatterns } from './kurzgesagtDefs';
 import { LAYOUT_ZONES } from './timings';
 
 const STAGE_W = 1080;
@@ -25,7 +26,7 @@ const stageWrapperStyle: React.CSSProperties = {
   left: 0,
   width: STAGE_W,
   height: STAGE_H,
-  overflow: 'hidden',
+  overflow: 'visible',
   fontFamily: DEFAULT_FONT_FAMILY,
 };
 
@@ -33,6 +34,7 @@ const svgFillStyle: React.CSSProperties = {
   width: '100%',
   height: '100%',
   display: 'block',
+  overflow: 'visible',
 };
 
 /* ============================================================================
@@ -134,14 +136,30 @@ const Beat16GrapnelHoist: React.FC<{ localFrame: number; fps: number }> = ({
           <stop offset="100%" stopColor="#EA580C" />
         </linearGradient>
         <linearGradient id="b16AbyssGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#082F49" stopOpacity="0" />
-          <stop offset="16%" stopColor="#082F49" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#020617" stopOpacity="0.96" />
+          <stop offset="0%" stopColor="#082F49" stopOpacity="0.25" />
+          <stop offset="45%" stopColor="#041528" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#020617" stopOpacity="0.98" />
+        </linearGradient>
+        <linearGradient id="b16Spotlight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
         </linearGradient>
       </defs>
 
-      {/* Dark Ocean Abyss Depth Fill */}
-      <rect x={0} y={0} width={STAGE_W} height={STAGE_H} fill="url(#b16AbyssGrad)" />
+      {/* Full-Bleed Dark Ocean Abyss Depth Fill */}
+      <rect
+        x={-40}
+        y={-460}
+        width={STAGE_W + 80}
+        height={STAGE_H + 920}
+        fill="url(#b16AbyssGrad)"
+      />
+
+      {/* Overhead Ship Searchlight Beam illuminating the grapnel operation */}
+      <polygon
+        points={`${hookX - 95},-460 ${hookX + 95},-460 ${hookX + 360},960 ${hookX - 360},960`}
+        fill="url(#b16Spotlight)"
+      />
 
       {/* Subtle Abyss Dust Specks */}
       {DEEP_DUST.map((d) => {
@@ -158,13 +176,73 @@ const Beat16GrapnelHoist: React.FC<{ localFrame: number; fps: number }> = ({
         );
       })}
 
-      {/* Dark Layered Seabed Terrain */}
+      {/* Distant Deep-Indigo Abyssal Canyon Ridge */}
       <path
-        d="M 0 885 C 190 845 360 915 560 880 C 760 845 925 905 1080 875 L 1080 1100 L 0 1100 Z"
+        d="M -40 805 C 150 730 310 835 520 770 C 730 705 910 815 1120 755 L 1120 1560 L -40 1560 Z"
+        fill="#0A1332"
+        opacity={0.72}
+      />
+      {/* Swaying Bioluminescent Deep-Sea Kelp Fronds on Left & Right Canyon Walls */}
+      <KurzgesagtKelp
+        x={76}
+        baseY={895}
+        height={145}
+        color="#1E3A8A"
+        accentColor="#38BDF8"
+        localFrame={localFrame}
+        phaseOffset={0.5}
+        opacity={0.62}
+      />
+      <KurzgesagtKelp
+        x={124}
+        baseY={905}
+        height={102}
+        color="#312E81"
+        accentColor="#818CF8"
+        localFrame={localFrame}
+        phaseOffset={2.1}
+        opacity={0.54}
+      />
+      <KurzgesagtKelp
+        x={965}
+        baseY={898}
+        height={138}
+        color="#1E3A8A"
+        accentColor="#22D3EE"
+        localFrame={localFrame}
+        phaseOffset={3.2}
+        opacity={0.6}
+      />
+      <KurzgesagtKelp
+        x={1012}
+        baseY={912}
+        height={96}
+        color="#312E81"
+        accentColor="#818CF8"
+        localFrame={localFrame}
+        phaseOffset={4.4}
+        opacity={0.52}
+      />
+
+      {/* Dark Layered Seabed Terrain extending full-bleed behind subtitle */}
+      <path
+        d="M -40 885 C 190 845 360 915 560 880 C 760 845 925 905 1120 875 L 1120 1560 L -40 1560 Z"
         fill="#0F172A"
       />
       <path
-        d="M 0 940 C 220 912 400 965 620 930 C 820 905 955 955 1080 935 L 1080 1100 L 0 1100 Z"
+        d="M -40 885 C 190 845 360 915 560 880 C 760 845 925 905 1120 875"
+        fill="none"
+        stroke="#38BDF8"
+        strokeWidth={3}
+        opacity={0.28}
+      />
+      <path
+        d="M -40 885 C 190 845 360 915 560 880 C 760 845 925 905 1120 875 L 1120 1560 L -40 1560 Z"
+        fill="url(#p4StippleDark)"
+        opacity={0.7}
+      />
+      <path
+        d="M -40 940 C 220 912 400 965 620 930 C 820 905 955 955 1120 935 L 1120 1560 L -40 1560 Z"
         fill="#050B16"
       />
 
@@ -220,10 +298,10 @@ const Beat16GrapnelHoist: React.FC<{ localFrame: number; fps: number }> = ({
 
       {/* HEAVY STEEL WINCH LINE + YELLOW-ORANGE MECHANICAL GRAPNEL HOOK */}
       <g>
-        {/* Steel winch cable extending up to ship */}
+        {/* Steel winch cable extending continuously up past top of frame to surface ship */}
         <line
           x1={hookX}
-          y1={-60}
+          y1={-460}
           x2={hookX}
           y2={hookBaseY - 82}
           stroke="#94A3B8"
@@ -231,7 +309,7 @@ const Beat16GrapnelHoist: React.FC<{ localFrame: number; fps: number }> = ({
         />
         <line
           x1={hookX}
-          y1={-60}
+          y1={-460}
           x2={hookX}
           y2={hookBaseY - 82}
           stroke="#E2E8F0"
@@ -857,35 +935,59 @@ const Beat18CalendarToRetro80s: React.FC<{ localFrame: number; fps: number }> = 
         </g>
       ) : (
         /* ================================================================
-           PHASE B (68 - 180f): 1980s GREEN-PHOSPHOR RETRO CRT AESTHETIC
+           PHASE B (68 - 180f): FULL-BLEED 1980s PHOSPHOR RETRO WORLD
         ================================================================ */
         <g
-          transform={`translate(${CENTER_X}, ${CENTER_Y}) scale(${interpolate(retroSnap, [0, 1], [0.82, 1])}) translate(${-CENTER_X}, ${-CENTER_Y})`}
+          transform={`translate(${CENTER_X}, ${CENTER_Y}) scale(${interpolate(retroSnap, [0, 1], [0.88, 1])}) translate(${-CENTER_X}, ${-CENTER_Y})`}
           opacity={clamp(retroSnap, 0, 1)}
         >
-          {/* Retro CRT Monitor Outer Frame Screen */}
-          <rect
-            x={46}
-            y={56}
-            width={988}
-            height={956}
-            rx={56}
-            fill="#04190E"
-            stroke="#22C55E"
-            strokeWidth={7}
-          />
+          <defs>
+            <radialGradient id="b18PhosphorHalo" cx="50%" cy="46%" r="58%">
+              <stop offset="0%" stopColor="#14532D" stopOpacity="0.88" />
+              <stop offset="60%" stopColor="#052E16" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#04190E" stopOpacity="0" />
+            </radialGradient>
+          </defs>
 
-          {/* Horizontal Green-Phosphor CRT Scanlines */}
-          {Array.from({ length: 38 }, (_, i) => (
+          {/* Full-Bleed Green-Phosphor Atmosphere (no boxy card border!) */}
+          <rect
+            x={-40}
+            y={-460}
+            width={STAGE_W + 80}
+            height={STAGE_H + 920}
+            fill="#04180D"
+            opacity={0.86}
+          />
+          <circle cx={CENTER_X} cy={510} r={620} fill="url(#b18PhosphorHalo)" />
+
+          {/* Subtle Retro 80s Perspective Horizon Grid at Bottom */}
+          <g opacity={0.26} stroke="#4ADE80" strokeWidth={2}>
+            <line x1={-40} y1={910} x2={1120} y2={910} />
+            <line x1={-40} y1={965} x2={1120} y2={965} />
+            <line x1={-40} y1={1035} x2={1120} y2={1035} />
+            <line x1={-40} y1={1120} x2={1120} y2={1120} />
+            {[-420, -260, -110, 0, 110, 260, 420].map((gx) => (
+              <line
+                key={`rg-${gx}`}
+                x1={CENTER_X + gx * 0.45}
+                y1={910}
+                x2={CENTER_X + gx * 1.9}
+                y2={1320}
+              />
+            ))}
+          </g>
+
+          {/* Subtle Full-Bleed CRT Scanlines */}
+          {Array.from({ length: 42 }, (_, i) => (
             <line
               key={`scan-${i}`}
-              x1={66}
-              y1={84 + i * 24}
-              x2={1014}
-              y2={84 + i * 24}
+              x1={-20}
+              y1={-40 + i * 28}
+              x2={STAGE_W + 20}
+              y2={-40 + i * 28}
               stroke="#22C55E"
               strokeWidth={1.5}
-              opacity={0.14}
+              opacity={0.1}
             />
           ))}
 
@@ -1242,7 +1344,27 @@ const Beats19to20CozyTable: React.FC<{ localFrame: number; fps: number }> = ({
       </defs>
 
       {/* Cozy Warm Overhead Dining Lamp Glow */}
-      <circle cx={CENTER_X} cy={520} r={490} fill="url(#b19WarmLamp)" />
+      <circle cx={CENTER_X} cy={520} r={540} fill="url(#b19WarmLamp)" />
+
+      {/* Celebratory Warm Kurzgesagt Sparkles in Beat 20 */}
+      {isBeat20
+        ? [
+            { x: 165, y: 230, s: 13, ph: 0 },
+            { x: 915, y: 245, s: 15, ph: 1.3 },
+            { x: 135, y: 790, s: 12, ph: 2.5 },
+            { x: 935, y: 780, s: 14, ph: 3.7 },
+          ].map((sp, idx) => {
+            const twinkle = 0.45 + 0.5 * Math.sin(beat20Frame * 0.18 + sp.ph);
+            return (
+              <path
+                key={`warm-sp-${idx}`}
+                d={`M ${sp.x} ${sp.y - sp.s} L ${sp.x + sp.s * 0.32} ${sp.y - sp.s * 0.32} L ${sp.x + sp.s} ${sp.y} L ${sp.x + sp.s * 0.32} ${sp.y + sp.s * 0.32} L ${sp.x} ${sp.y + sp.s} L ${sp.x - sp.s * 0.32} ${sp.y + sp.s * 0.32} L ${sp.x - sp.s} ${sp.y} L ${sp.x - sp.s * 0.32} ${sp.y - sp.s * 0.32} Z`}
+                fill="#FDE68A"
+                opacity={twinkle * clamp(beat20Frame / 18, 0, 1)}
+              />
+            );
+          })
+        : null}
 
       {/* ================================================================
           COZY TOP-DOWN GATHERING TABLE + 4 SEATED PEOPLE + 4 PHONES
@@ -1250,16 +1372,32 @@ const Beats19to20CozyTable: React.FC<{ localFrame: number; fps: number }> = ({
       <g
         transform={`translate(${CENTER_X}, 520) scale(${tableScale}) translate(${-CENTER_X}, -520)`}
       >
-        {/* Floor Rug / Cozy Mat Circle */}
+        {/* Woven Kurzgesagt Circular Living-Room Rug with Warm Stipple */}
         <circle
           cx={CENTER_X}
           cy={520}
-          r={418}
+          r={430}
           fill="#115E59"
           stroke="#2DD4BF"
           strokeWidth={4}
           strokeDasharray="16 14"
-          opacity={0.55}
+          opacity={0.62}
+        />
+        <circle
+          cx={CENTER_X}
+          cy={520}
+          r={418}
+          fill="url(#p4StippleWarm)"
+          opacity={0.6}
+        />
+        <circle
+          cx={CENTER_X}
+          cy={520}
+          r={350}
+          fill="none"
+          stroke="#5EEAD4"
+          strokeWidth={2.5}
+          opacity={0.28}
         />
 
         {/* Table Drop Shadow */}
@@ -1314,7 +1452,7 @@ const Beats19to20CozyTable: React.FC<{ localFrame: number; fps: number }> = ({
           );
         })}
 
-        {/* Main Warm Wooden Gathering Table */}
+        {/* Main Warm Wooden Gathering Table + Tactile Stipple & Diagonal Cel-Shadow */}
         <circle
           cx={CENTER_X}
           cy={520}
@@ -1323,7 +1461,20 @@ const Beats19to20CozyTable: React.FC<{ localFrame: number; fps: number }> = ({
           stroke="#FDE68A"
           strokeWidth={7}
         />
-        {/* Decorative Inner Table Rim */}
+        {/* 45-degree Kurzgesagt diagonal cel-shadow half on table */}
+        <path
+          d={`M ${CENTER_X + 185} ${520 - 185} A 262 262 0 0 1 ${CENTER_X - 185} ${520 + 185} Z`}
+          fill="#7C2D12"
+          opacity={0.28}
+        />
+        <circle
+          cx={CENTER_X}
+          cy={520}
+          r={258}
+          fill="url(#p4StippleWarm)"
+          opacity={0.72}
+        />
+        {/* Decorative Inner Table Rim + Soft Warm Lamp Pool */}
         <circle
           cx={CENTER_X}
           cy={520}
@@ -1331,7 +1482,14 @@ const Beats19to20CozyTable: React.FC<{ localFrame: number; fps: number }> = ({
           fill="none"
           stroke="#FEF3C7"
           strokeWidth={3}
-          opacity={0.28}
+          opacity={0.34}
+        />
+        <circle
+          cx={CENTER_X}
+          cy={520}
+          r={138}
+          fill="#FEF3C7"
+          opacity={0.12}
         />
 
         {/* COZY PERSIAN TEA CENTERPIECE (Teapot + 4 Steaming Tea Cups) */}
@@ -1580,6 +1738,8 @@ export const Part4_Beats16to20: React.FC = () => {
         style={svgFillStyle}
         preserveAspectRatio="xMidYMid meet"
       >
+        <KurzgesagtPatterns prefix="p4" />
+
         {/* Beat 16: local 0 - 120f (global 2070 - 2190f) */}
         {frame >= 0 && frame < 120 ? (
           <Beat16GrapnelHoist localFrame={frame} fps={fps} />

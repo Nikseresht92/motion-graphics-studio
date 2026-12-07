@@ -8,14 +8,16 @@ const subtitleContainerStyle: React.CSSProperties = {
   bottom: 0,
   left: 0,
   right: 0,
-  height: LAYOUT_ZONES.bottomHeight,
+  height: LAYOUT_ZONES.bottomHeight + 70,
   display: 'flex',
   alignItems: 'flex-start',
   justifyContent: 'center',
-  paddingTop: 34,
-  paddingLeft: 64,
-  paddingRight: 64,
+  paddingTop: 108,
+  paddingLeft: 66,
+  paddingRight: 66,
   paddingBottom: 120,
+  background:
+    'linear-gradient(to top, rgba(4, 7, 22, 0.88) 0%, rgba(4, 7, 22, 0.62) 52%, rgba(4, 7, 22, 0) 100%)',
   direction: 'rtl',
   fontFamily: DEFAULT_FONT_FAMILY,
   pointerEvents: 'none',
@@ -23,28 +25,26 @@ const subtitleContainerStyle: React.CSSProperties = {
 };
 
 const subtitlePlateStyle: React.CSSProperties = {
-  maxWidth: 940,
-  padding: '22px 36px',
-  borderRadius: 28,
-  backgroundColor: 'rgba(6, 11, 24, 0.52)',
-  border: '2px solid rgba(255, 255, 255, 0.14)',
-  boxShadow: '0 16px 38px rgba(2, 6, 23, 0.48)',
+  maxWidth: 948,
+  padding: '8px 18px',
   textAlign: 'center',
 };
 
 const subtitleTextStyle: React.CSSProperties = {
   margin: 0,
-  fontSize: 44,
-  lineHeight: 1.48,
+  fontSize: 47,
+  lineHeight: 1.46,
   fontWeight: 900,
   color: '#FFFFFF',
+  letterSpacing: -0.3,
   textShadow:
-    '0 4px 18px rgba(2, 6, 23, 0.95), 0 2px 4px rgba(0, 0, 0, 0.9)',
+    '0 6px 24px rgba(2, 6, 23, 0.98), 0 3px 8px rgba(2, 6, 23, 0.95), 0 0 2px rgba(2, 6, 23, 0.95)',
   wordBreak: 'keep-all',
 };
 
 /**
- * Persistent Bottom 22% bold Persian Subtitle Overlay synced to all 20 beats
+ * Persistent Bottom 22% Kurzgesagt-style floating bold Persian Subtitles
+ * over a seamless atmospheric gradient scrim (zero boxed card border)
  */
 export const SubtitleOverlay: React.FC = () => {
   const frame = useCurrentFrame();
@@ -73,8 +73,8 @@ export const SubtitleOverlay: React.FC = () => {
   );
 
   const opacity = clamp(enter * exitOpacity, 0, 1);
-  const translateY = interpolate(enter, [0, 1], [28, 0]);
-  const scale = interpolate(enter, [0, 1], [0.94, 1]);
+  const translateY = interpolate(enter, [0, 1], [24, 0]);
+  const scale = interpolate(enter, [0, 1], [0.95, 1]);
 
   return (
     <div style={subtitleContainerStyle}>

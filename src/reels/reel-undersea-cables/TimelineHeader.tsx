@@ -30,8 +30,8 @@ const headerContainerStyle: React.CSSProperties = {
 const barCardStyle: React.CSSProperties = {
   width: '100%',
   maxWidth: 960,
-  padding: '22px 30px 18px',
-  borderRadius: 28,
+  padding: '16px 34px',
+  borderRadius: 999,
   backgroundColor: 'rgba(6, 13, 28, 0.56)',
   border: '2px solid rgba(255, 255, 255, 0.14)',
   boxShadow: '0 14px 36px rgba(2, 6, 23, 0.35)',
@@ -41,16 +41,17 @@ const nodesRowStyle: React.CSSProperties = {
   position: 'relative',
   display: 'flex',
   flexDirection: 'row',
-  alignItems: 'flex-start',
+  alignItems: 'center',
   justifyContent: 'space-between',
   width: '100%',
 };
 
 const trackBackdropStyle: React.CSSProperties = {
   position: 'absolute',
-  top: 17,
-  right: 34,
-  left: 34,
+  top: '50%',
+  transform: 'translateY(-50%)',
+  right: 21,
+  left: 21,
   height: 8,
   borderRadius: 999,
   backgroundColor: 'rgba(255, 255, 255, 0.16)',
@@ -66,8 +67,7 @@ const badgeSlotStyle: React.CSSProperties = {
 };
 
 /**
- * Persistent Top 22% Timeline Header with 5 animated milestone nodes
- * (ثانیه ۱ -> دقیقه ۱ -> ساعت ۱ -> روز ۱ -> هفته ۱) + contextual Pill Badges
+ * Persistent Top 22% Progress Header with 5 animated chapter nodes + contextual Pill Badges
  */
 export const TimelineHeader: React.FC = () => {
   const frame = useCurrentFrame();
@@ -194,76 +194,45 @@ export const TimelineHeader: React.FC = () => {
                   position: 'relative',
                   zIndex: 2,
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
-                  width: 112,
+                  justifyContent: 'center',
+                  width: 42,
+                  height: 42,
                 }}
               >
-                {/* Node Circle */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: 42,
-                    height: 42,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {isCurrent ? (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: -6,
-                        borderRadius: '50%',
-                        backgroundColor: withAlpha(node.accentColor, 0.28),
-                        transform: `scale(${pulseRing})`,
-                      }}
-                    />
-                  ) : null}
-
+                {isCurrent ? (
                   <div
                     style={{
-                      width: 26,
-                      height: 26,
+                      position: 'absolute',
+                      inset: -6,
                       borderRadius: '50%',
-                      backgroundColor: isReached
-                        ? node.accentColor
-                        : 'rgba(15, 23, 42, 0.92)',
-                      border: `4px solid ${
-                        isCurrent
-                          ? '#FFFFFF'
-                          : isReached
-                            ? withAlpha(node.accentColor, 0.9)
-                            : 'rgba(255, 255, 255, 0.34)'
-                      }`,
-                      boxShadow: isCurrent
-                        ? `0 0 22px ${withAlpha(node.accentColor, 0.9)}`
-                        : 'none',
-                      transform: `scale(${dotScale})`,
+                      backgroundColor: withAlpha(node.accentColor, 0.28),
+                      transform: `scale(${pulseRing})`,
                     }}
                   />
-                </div>
+                ) : null}
 
-                {/* Node Label */}
-                <span
+                <div
                   style={{
-                    marginTop: 10,
-                    fontSize: isCurrent ? 25 : 22,
-                    fontWeight: isCurrent ? 900 : 700,
-                    color: isCurrent
-                      ? '#FFFFFF'
-                      : isReached
-                        ? 'rgba(241, 245, 249, 0.9)'
-                        : 'rgba(226, 232, 240, 0.45)',
-                    textShadow: isCurrent
-                      ? `0 2px 12px ${withAlpha(node.accentColor, 0.8)}`
-                      : '0 2px 6px rgba(0, 0, 0, 0.45)',
-                    whiteSpace: 'nowrap',
+                    width: 26,
+                    height: 26,
+                    borderRadius: '50%',
+                    backgroundColor: isReached
+                      ? node.accentColor
+                      : 'rgba(15, 23, 42, 0.92)',
+                    border: `4px solid ${
+                      isCurrent
+                        ? '#FFFFFF'
+                        : isReached
+                          ? withAlpha(node.accentColor, 0.9)
+                          : 'rgba(255, 255, 255, 0.34)'
+                    }`,
+                    boxShadow: isCurrent
+                      ? `0 0 22px ${withAlpha(node.accentColor, 0.9)}`
+                      : 'none',
+                    transform: `scale(${dotScale})`,
                   }}
-                >
-                  {node.label}
-                </span>
+                />
               </div>
             );
           })}

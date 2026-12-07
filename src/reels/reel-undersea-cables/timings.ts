@@ -252,7 +252,7 @@ export const BEATS: readonly BeatTiming[] = [
     subtitle:
       'و تارهای شیشه‌ایش رو که از موی سر باریک‌ترن، زیر میکروسکوپ به هم جوش بدن.',
     pillBadge: {
-      text: 'جوش لیزری تارهای شیشه‌ای',
+      text: 'جوش دقیق تارهای شیشه‌ای',
       accentColor: '#FDE047',
       textColor: '#241B00',
     },
@@ -311,21 +311,20 @@ export const getActiveBeat = (frame: number): BeatTiming | null => {
 };
 
 /**
- * 5 Persistent Timeline Nodes in Top 22% Header
+ * 5 Persistent Chapter Progress Nodes in Top 22% Header
  */
 export interface TimelineNodeSpec {
   id: string;
-  label: string;
   triggerFrame: number;
   accentColor: string;
 }
 
 export const TIMELINE_NODES: readonly TimelineNodeSpec[] = [
-  { id: 'sec-1', label: 'ثانیه ۱', triggerFrame: 210, accentColor: '#38BDF8' },
-  { id: 'min-1', label: 'دقیقه ۱', triggerFrame: 570, accentColor: '#C084FC' },
-  { id: 'hr-1', label: 'ساعت ۱', triggerFrame: 1020, accentColor: '#FB7185' },
-  { id: 'day-1', label: 'روز ۱', triggerFrame: 1590, accentColor: '#60A5FA' },
-  { id: 'wk-1', label: 'هفته ۱', triggerFrame: 2070, accentColor: '#2DD4BF' },
+  { id: 'phase-1', triggerFrame: 210, accentColor: '#38BDF8' },
+  { id: 'phase-2', triggerFrame: 570, accentColor: '#C084FC' },
+  { id: 'phase-3', triggerFrame: 1020, accentColor: '#FB7185' },
+  { id: 'phase-4', triggerFrame: 1590, accentColor: '#60A5FA' },
+  { id: 'phase-5', triggerFrame: 2070, accentColor: '#2DD4BF' },
 ] as const;
 
 /**
@@ -333,12 +332,12 @@ export const TIMELINE_NODES: readonly TimelineNodeSpec[] = [
  * Transition duration around each boundary = 24 frames (0.8s)
  */
 export const BG_PHASE_COLORS = {
-  hook: '#0F172A',      // 0 - 210f: Deep Space Navy
-  ocean: '#0284C7',     // 210 - 570f: Ocean Cyan
-  satellite: '#4C1D95', // 570 - 1020f: Deep Purple
-  economy: '#BE123C',   // 1020 - 1590f: Warning Crimson
-  abyss: '#0B1120',     // 1590 - 2550f: Abyss Blue
-  punchline: '#0F766E', // 2550 - 2835f: Warm Teal
+  hook: '#120E36',      // 0 - 210f: Deep Cosmic Indigo
+  ocean: '#0277BD',     // 210 - 570f: Cerulean Ocean
+  satellite: '#3B1378', // 570 - 1020f: Electric Cosmic Violet
+  economy: '#9F1239',   // 1020 - 1590f: Dramatic Ruby Crimson
+  abyss: '#070E28',     // 1590 - 2550f: Deep Marine Indigo
+  punchline: '#0D6B63', // 2550 - 2835f: Warm Emerald Teal
 } as const;
 
 export const BG_COLOR_INPUT_RANGE = [

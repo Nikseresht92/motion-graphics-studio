@@ -7,6 +7,11 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { DEFAULT_FONT_FAMILY, clamp, seededRandom, toPersianDigits } from '../../engine';
+import {
+  KurzgesagtNebula,
+  KurzgesagtPatterns,
+  KurzgesagtStarfield,
+} from './kurzgesagtDefs';
 import { LAYOUT_ZONES } from './timings';
 
 const STAGE_W = 1080;
@@ -19,7 +24,7 @@ const stageWrapperStyle: React.CSSProperties = {
   left: 0,
   width: STAGE_W,
   height: STAGE_H,
-  overflow: 'hidden',
+  overflow: 'visible',
   fontFamily: DEFAULT_FONT_FAMILY,
 };
 
@@ -27,6 +32,7 @@ const svgFillStyle: React.CSSProperties = {
   width: '100%',
   height: '100%',
   display: 'block',
+  overflow: 'visible',
 };
 
 /* ============================================================================
@@ -151,7 +157,14 @@ const Beat6SatelliteOverload: React.FC<{ localFrame: number; fps: number }> = ({
           <stop offset="0%" stopColor="#475569" />
           <stop offset="100%" stopColor="#1E293B" />
         </linearGradient>
+        <clipPath id="b6EarthClip">
+          <ellipse cx={CENTER_X} cy={STAGE_H + 385} rx={946} ry={506} />
+        </clipPath>
       </defs>
+
+      {/* Signature Kurzgesagt cosmic pill nebula & starfield */}
+      <KurzgesagtNebula localFrame={localFrame} opacity={0.85} tintShift="violet" />
+      <KurzgesagtStarfield localFrame={localFrame} showComet opacity={0.82} />
 
       {/* Subtle orbital grid rings in deep purple space */}
       <circle
@@ -179,31 +192,68 @@ const Beat6SatelliteOverload: React.FC<{ localFrame: number; fps: number }> = ({
       <g transform={`translate(0, ${horizonY})`}>
         <ellipse
           cx={CENTER_X}
-          cy={STAGE_H + 220}
-          rx={920}
-          ry={420}
+          cy={STAGE_H + 340}
+          rx={1020}
+          ry={545}
           fill="url(#b6EarthGlow)"
         />
         <ellipse
           cx={CENTER_X}
-          cy={STAGE_H + 265}
-          rx={860}
-          ry={390}
+          cy={STAGE_H + 385}
+          rx={950}
+          ry={510}
           fill="url(#b6EarthSurface)"
           stroke="#7DD3FC"
           strokeWidth={6}
         />
-        {/* Stylized glowing continent patches on horizon */}
-        <path
-          d="M 140 985 C 225 940 340 945 415 995 L 430 1080 L 120 1080 Z"
-          fill="#10B981"
-          opacity={0.85}
-        />
-        <path
-          d="M 595 960 C 690 925 835 935 925 990 L 940 1080 L 575 1080 Z"
-          fill="#34D399"
-          opacity={0.85}
-        />
+        {/* Organic Kurzgesagt continent silhouettes clipped neatly inside curved Earth */}
+        <g clipPath="url(#b6EarthClip)">
+          <path
+            d="M 40 995 C 120 932 290 924 415 980 C 495 1018 485 1140 390 1210 C 310 1270 220 1320 120 1300 C 40 1280 0 1120 40 995 Z"
+            fill="#10B981"
+            opacity={0.88}
+          />
+          <path
+            d="M 560 965 C 660 912 850 920 965 990 C 1060 1050 1045 1215 935 1280 C 825 1345 645 1310 570 1220 C 505 1142 490 1002 560 965 Z"
+            fill="#34D399"
+            opacity={0.86}
+          />
+          <ellipse
+            cx={510}
+            cy={1245}
+            rx={140}
+            ry={62}
+            fill="#059669"
+            opacity={0.62}
+          />
+          {/* Drifting white Kurzgesagt cloud pills along horizon */}
+          <rect
+            x={210 + ((localFrame * 0.7) % 140)}
+            y={998}
+            width={165}
+            height={22}
+            rx={11}
+            fill="#FFFFFF"
+            opacity={0.28}
+          />
+          <rect
+            x={710 - ((localFrame * 0.5) % 120)}
+            y={1045}
+            width={140}
+            height={20}
+            rx={10}
+            fill="#FFFFFF"
+            opacity={0.24}
+          />
+          <ellipse
+            cx={CENTER_X}
+            cy={STAGE_H + 385}
+            rx={950}
+            ry={510}
+            fill="url(#p2StippleDark)"
+            opacity={0.52}
+          />
+        </g>
 
         {/* Glowing city transmit beacons along horizon */}
         {[210, 345, 540, 725, 865].map((cx, i) => (
@@ -739,25 +789,39 @@ const Beat7CrossSectionVsHose: React.FC<{ localFrame: number; fps: number }> = (
         </text>
       </g>
 
-      {/* RIGHT: MINIMALIST GREEN GARDEN HOSE COMPARISON */}
+      {/* RIGHT: MINIMALIST GREEN GARDEN HOSE ON KURZGESAGT CIRCULAR MEDALLION */}
       <g
         transform={`translate(${hoseCx}, ${hoseCy}) scale(${interpolate(hosePop, [0, 1], [0.35, 1])})`}
         opacity={clamp(hosePop, 0, 1)}
       >
-        {/* Backing dark rounded plate */}
-        <rect
-          x={-168}
-          y={-215}
-          width={336}
-          height={430}
-          rx={44}
-          fill="rgba(15, 23, 42, 0.68)"
-          stroke="rgba(52, 211, 153, 0.48)"
+        {/* Soft glowing circular emerald aura + dashed ring (matching circular cable cross-section) */}
+        <circle
+          cx={0}
+          cy={-10}
+          r={204}
+          fill="none"
+          stroke="rgba(52, 211, 153, 0.42)"
           strokeWidth={4}
+          strokeDasharray="14 14"
+        />
+        <circle
+          cx={0}
+          cy={-10}
+          r={184}
+          fill="rgba(6, 78, 59, 0.56)"
+          stroke="#34D399"
+          strokeWidth={5}
+        />
+        <circle
+          cx={0}
+          cy={-10}
+          r={184}
+          fill="url(#p2StippleLight)"
+          opacity={0.5}
         />
 
         {/* Coiled Green Garden Hose */}
-        <g transform="translate(0, -18)">
+        <g transform="translate(0, -14)">
           {/* Outer green coil loops */}
           <circle
             cx={0}
@@ -812,17 +876,29 @@ const Beat7CrossSectionVsHose: React.FC<{ localFrame: number; fps: number }> = (
           />
         </g>
 
-        {/* Bottom Scale Label inside plate */}
-        <text
-          x={0}
-          y={174}
-          textAnchor="middle"
-          fill="#6EE7B7"
-          fontSize={31}
-          fontWeight={900}
-        >
-          شلنگ حیاط
-        </text>
+        {/* Floating Pill Label under Circular Garden Hose Medallion */}
+        <g transform="translate(0, 224)">
+          <rect
+            x={-110}
+            y={-28}
+            width={220}
+            height={56}
+            rx={28}
+            fill="rgba(6, 78, 59, 0.9)"
+            stroke="#34D399"
+            strokeWidth={3.5}
+          />
+          <text
+            x={0}
+            y={10}
+            textAnchor="middle"
+            fill="#A7F3D0"
+            fontSize={30}
+            fontWeight={900}
+          >
+            شلنگ حیاط
+          </text>
+        </g>
       </g>
     </g>
   );
@@ -907,21 +983,25 @@ const Beat8BandwidthChart: React.FC<{ localFrame: number; fps: number }> = ({
       </defs>
 
       {/* ================================================================
-          TOP TIER: THOUSANDS OF SATELLITES (< 1% CAPACITY)
+          TOP TIER: THOUSANDS OF SATELLITES IN OPEN ORBIT (< 1% CAPACITY)
       ================================================================ */}
       <g
         transform={`translate(0, ${interpolate(topCardEnter, [0, 1], [-80, 0])})`}
         opacity={clamp(topCardEnter, 0, 1)}
       >
-        <rect
-          x={68}
-          y={116}
-          width={944}
-          height={372}
-          rx={38}
-          fill="rgba(15, 23, 42, 0.78)"
-          stroke="rgba(251, 146, 60, 0.45)"
+        {/* Curved Kurzgesagt orbital trajectory arc (no boxy card!) */}
+        <path
+          d="M 40 278 Q 540 120 1040 278"
+          fill="none"
+          stroke="rgba(251, 146, 60, 0.42)"
           strokeWidth={4}
+          strokeDasharray="14 16"
+        />
+        <path
+          d="M 70 302 Q 540 165 1010 302"
+          fill="none"
+          stroke="rgba(196, 181, 253, 0.2)"
+          strokeWidth={3}
         />
 
         {/* Cluster of mini vector satellites */}
@@ -946,9 +1026,9 @@ const Beat8BandwidthChart: React.FC<{ localFrame: number; fps: number }> = ({
           y={334}
           direction="rtl"
           textAnchor="start"
-          fill="#E2E8F0"
-          fontSize={34}
-          fontWeight={800}
+          fill="#F8FAFC"
+          fontSize={36}
+          fontWeight={900}
         >
           هزاران ماهواره در فضا
         </text>
@@ -980,9 +1060,9 @@ const Beat8BandwidthChart: React.FC<{ localFrame: number; fps: number }> = ({
           width={trackW}
           height={64}
           rx={32}
-          fill="#0F172A"
-          stroke="rgba(255, 255, 255, 0.14)"
-          strokeWidth={3}
+          fill="rgba(15, 23, 42, 0.85)"
+          stroke="rgba(251, 146, 60, 0.45)"
+          strokeWidth={3.5}
         />
         <rect
           x={122}
@@ -1002,28 +1082,44 @@ const Beat8BandwidthChart: React.FC<{ localFrame: number; fps: number }> = ({
         />
       </g>
 
+      {/* Stylized Kurzgesagt VS Divider Horizon Wave */}
+      <path
+        d="M -20 510 Q 270 478 540 510 T 1100 510"
+        fill="none"
+        stroke="rgba(196, 181, 253, 0.28)"
+        strokeWidth={3}
+        strokeDasharray="12 16"
+      />
+
       {/* ================================================================
-          BOTTOM TIER: SINGLE UNDERSEA FIBER CABLE (99% WORLD CAPACITY)
+          BOTTOM TIER: SINGLE UNDERSEA FIBER CABLE — OPEN ENERGY BEAM (99%)
       ================================================================ */}
       <g
         transform={`translate(0, ${interpolate(bottomCardEnter, [0, 1], [110, 0])})`}
         opacity={clamp(bottomCardEnter, 0, 1)}
       >
-        <rect
-          x={68}
-          y={534}
-          width={944}
-          height={400}
-          rx={38}
-          fill="rgba(10, 20, 42, 0.86)"
-          stroke="#22D3EE"
-          strokeWidth={5}
+        {/* Luminous cyan-teal energy aura behind fiber tier (replaces boxy card!) */}
+        <ellipse
+          cx={CENTER_X}
+          cy={760}
+          rx={490}
+          ry={215}
+          fill="#06B6D4"
+          opacity={0.18}
+        />
+        <ellipse
+          cx={CENTER_X}
+          cy={760}
+          rx={490}
+          ry={215}
+          fill="url(#p2StippleLight)"
+          opacity={0.42}
         />
 
         {/* Single Glowing Fiber Cable Graphic */}
         <g transform="translate(540, 620)">
-          <rect x={-390} y={-18} width={780} height={36} rx={18} fill="#082F49" />
-          <rect x={-378} y={-10} width={756} height={20} rx={10} fill="#22D3EE" />
+          <rect x={-440} y={-20} width={880} height={40} rx={20} fill="#082F49" stroke="#22D3EE" strokeWidth={3} />
+          <rect x={-425} y={-10} width={850} height={20} rx={10} fill="#22D3EE" />
           <line
             x1={-370}
             y1={0}
@@ -1247,165 +1343,224 @@ const Beat9SocialAppsCrack: React.FC<{ localFrame: number; fps: number }> = ({
       })
     : 1;
 
-  const drift1 = isFrozen ? 0 : Math.sin(localFrame * 0.11) * 10;
-  const drift2 = isFrozen ? 0 : Math.cos(localFrame * 0.12 + 1) * 10;
-  const drift3 = isFrozen ? 0 : Math.sin(localFrame * 0.1 + 2.4) * 10;
+  const drift1 = isFrozen ? 0 : Math.sin(localFrame * 0.11) * 12;
+  const drift2 = isFrozen ? 0 : Math.cos(localFrame * 0.12 + 1) * 12;
+  const drift3 = isFrozen ? 0 : Math.sin(localFrame * 0.1 + 2.4) * 12;
 
   const crackDash = (len: number) => len * (1 - clamp(crackReveal, 0, 1));
+  const beamDashOffset = -localFrame * 8;
+
+  const CITY_TOWERS = [
+    { x: -10, w: 92, h: 290 },
+    { x: 92, w: 78, h: 220 },
+    { x: 184, w: 105, h: 355 },
+    { x: 304, w: 86, h: 260 },
+    { x: 405, w: 118, h: 390 },
+    { x: 538, w: 82, h: 255 },
+    { x: 634, w: 114, h: 370 },
+    { x: 762, w: 90, h: 280 },
+    { x: 868, w: 106, h: 340 },
+    { x: 988, w: 110, h: 260 },
+  ];
 
   return (
     <g
       opacity={clamp(exit, 0, 1)}
       transform={`translate(${shakeX}, ${shakeY})`}
     >
-      {/* ================================================================
-          CARD 1 (TOP-RIGHT): SOCIAL PHOTO FEED CARD
-      ================================================================ */}
-      <g
-        transform={`translate(${660}, ${246 + drift1 + interpolate(card1Enter, [0, 1], [160, 0])}) rotate(-3) scale(${interpolate(card1Enter, [0, 1], [0.7, 1])})`}
-        opacity={clamp(card1Enter, 0, 1)}
-      >
-        {/* Drop shadow */}
-        <rect
-          x={-218}
-          y={-142}
-          width={456}
-          height={310}
-          rx={34}
-          fill="#26030D"
-          opacity={0.45}
+      <defs>
+        <radialGradient id="b9SignalAura" cx="50%" cy="48%" r="52%">
+          <stop offset="0%" stopColor="#FB7185" stopOpacity="0.34" />
+          <stop offset="55%" stopColor="#881337" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#881337" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="b9CityGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4C0519" />
+          <stop offset="100%" stopColor="#1B030C" />
+        </linearGradient>
+      </defs>
+
+      {/* Atmospheric Crimson Kurzgesagt Nebula + Concentric Signal Rings */}
+      <KurzgesagtNebula localFrame={localFrame} opacity={0.55} tintShift="crimson" />
+      <circle cx={CENTER_X} cy={500} r={490} fill="url(#b9SignalAura)" />
+      {[210, 325, 445].map((r, i) => (
+        <circle
+          key={`b9-ring-${r}`}
+          cx={CENTER_X}
+          cy={500}
+          r={r}
+          fill="none"
+          stroke={isFrozen ? '#FDA4AF' : '#FDE68A'}
+          strokeWidth={3}
+          strokeDasharray={i === 1 ? '12 18' : '18 22'}
+          opacity={isFrozen ? 0.18 : 0.34}
         />
-        {/* Card body */}
+      ))}
+
+      {/* Full-Bleed Stylized Kurzgesagt City Skyline at Bottom (lights go dark on freeze) */}
+      <g>
+        {CITY_TOWERS.map((t, idx) => {
+          const topY = 1090 - t.h;
+          const lit = !isFrozen || (idx % 3 === 0 && sinceFreeze < 10);
+          return (
+            <g key={`b9-tower-${idx}`}>
+              <rect
+                x={t.x}
+                y={topY}
+                width={t.w}
+                height={t.h + 520}
+                rx={10}
+                fill="url(#b9CityGrad)"
+                opacity={0.86}
+              />
+              {/* Hue-shifted crimson rim light on left edge of tower */}
+              <rect
+                x={t.x}
+                y={topY}
+                width={8}
+                height={t.h}
+                rx={4}
+                fill="#FB7185"
+                opacity={0.22}
+              />
+              {/* Tiny glowing city windows */}
+              {[0, 1, 2, 3].map((row) => (
+                <g key={`win-${idx}-${row}`}>
+                  <rect
+                    x={t.x + 18}
+                    y={topY + 26 + row * 36}
+                    width={16}
+                    height={16}
+                    rx={3}
+                    fill={lit ? '#FDE68A' : '#3F0A1B'}
+                    opacity={lit ? 0.65 : 0.4}
+                  />
+                  <rect
+                    x={t.x + t.w - 34}
+                    y={topY + 26 + row * 36}
+                    width={16}
+                    height={16}
+                    rx={3}
+                    fill={lit && (idx + row) % 2 === 0 ? '#7DD3FC' : '#3F0A1B'}
+                    opacity={lit ? 0.55 : 0.35}
+                  />
+                </g>
+              ))}
+            </g>
+          );
+        })}
         <rect
-          x={-228}
-          y={-155}
-          width={456}
-          height={310}
-          rx={34}
-          fill="#0F172A"
+          x={-40}
+          y={840}
+          width={STAGE_W + 80}
+          height={760}
+          fill="url(#p2StippleDark)"
+          opacity={0.5}
+        />
+      </g>
+
+      {/* Glowing Connecting Signal Beams Between Social Orbs (snap when frozen) */}
+      <g opacity={isFrozen ? 0.25 : 0.85}>
+        <path
+          d="M 730 275 Q 520 340 315 485"
+          fill="none"
           stroke={isFrozen ? '#FDA4AF' : '#38BDF8'}
-          strokeWidth={5}
+          strokeWidth={6}
+          strokeDasharray="16 14"
+          strokeDashoffset={isFrozen ? 0 : beamDashOffset}
+          strokeLinecap="round"
         />
-        {/* Inner UI elements */}
-        <g opacity={dimAmount}>
-          {/* Avatar + username bar */}
-          <circle cx={168} cy={-106} r={24} fill="#F43F5E" />
-          <rect x={16} y={-118} width={116} height={16} rx={8} fill="#E2E8F0" />
-          <rect x={54} y={-94} width={78} height={10} rx={5} fill="#64748B" />
-          {/* Photo placeholder */}
-          <rect x={-194} y={-66} width={388} height={154} rx={20} fill="#1E293B" />
-          <polygon points="-148,74 -62,-8 22,74" fill="#334155" />
-          <polygon points="-24,74 72,-28 164,74" fill="#475569" />
-          <circle cx={-122} cy={-26} r={20} fill="#FBBF24" />
-          {/* Heart / comment / share dots */}
-          <circle cx={168} cy={118} r={14} fill="#FB7185" />
-          <circle cx={124} cy={118} r={14} fill="#38BDF8" />
-          <circle cx={80} cy={118} r={14} fill="#94A3B8" />
-        </g>
-
-        {/* Spinning loader */}
-        {loaderOpacity > 0.01 ? (
-          <g transform={`translate(0, 10) rotate(${spinAngle})`} opacity={loaderOpacity}>
-            <circle
-              cx={0}
-              cy={0}
-              r={36}
-              fill="none"
-              stroke="#38BDF8"
-              strokeWidth={9}
-              strokeDasharray="88 150"
-              strokeLinecap="round"
-            />
-          </g>
-        ) : null}
-
-        {/* Sharp Vector Crack Lines */}
-        {isFrozen ? (
-          <g>
-            <path
-              d="M -185 -152 L -75 -42 L 15 -8 L 135 95 L 208 148"
-              fill="none"
-              stroke="#FFE4E6"
-              strokeWidth={5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={520}
-              strokeDashoffset={crackDash(520)}
-            />
-            <path
-              d="M -75 -42 L -145 48 L -115 112"
-              fill="none"
-              stroke="#FDA4AF"
-              strokeWidth={3.5}
-              strokeLinecap="round"
-              strokeDasharray={220}
-              strokeDashoffset={crackDash(220)}
-            />
-            <path
-              d="M 15 -8 L 96 -74 L 165 -68"
-              fill="none"
-              stroke="#FFE4E6"
-              strokeWidth={3.5}
-              strokeLinecap="round"
-              strokeDasharray={200}
-              strokeDashoffset={crackDash(200)}
-            />
-          </g>
-        ) : null}
-
-        <MiniPadlock cx={0} cy={8} pop={lock1Pop} />
+        <path
+          d="M 315 485 Q 515 620 715 715"
+          fill="none"
+          stroke={isFrozen ? '#FDA4AF' : '#2DD4BF'}
+          strokeWidth={6}
+          strokeDasharray="16 14"
+          strokeDashoffset={isFrozen ? 0 : beamDashOffset}
+          strokeLinecap="round"
+        />
+        <path
+          d="M 730 275 Q 845 500 715 715"
+          fill="none"
+          stroke={isFrozen ? '#FDA4AF' : '#FBBF24'}
+          strokeWidth={6}
+          strokeDasharray="16 14"
+          strokeDashoffset={isFrozen ? 0 : beamDashOffset}
+          strokeLinecap="round"
+        />
       </g>
 
       {/* ================================================================
-          CARD 2 (MIDDLE-LEFT): CHAT BUBBLES MESSENGER CARD
+          ORB 1 (TOP-RIGHT): SOCIAL PHOTO / HEART MEDALLION
       ================================================================ */}
       <g
-        transform={`translate(${355}, ${552 + drift2 + interpolate(card2Enter, [0, 1], [160, 0])}) rotate(3) scale(${interpolate(card2Enter, [0, 1], [0.7, 1])})`}
-        opacity={clamp(card2Enter, 0, 1)}
+        transform={`translate(730, ${275 + drift1 + interpolate(card1Enter, [0, 1], [150, 0])}) scale(${interpolate(card1Enter, [0, 1], [0.62, 1])})`}
+        opacity={clamp(card1Enter, 0, 1)}
       >
-        <rect
-          x={-228}
-          y={-124}
-          width={476}
-          height={272}
-          rx={34}
-          fill="#26030D"
-          opacity={0.45}
+        {/* Outer glowing orbit ring */}
+        <circle
+          cx={0}
+          cy={0}
+          r={164}
+          fill="none"
+          stroke={isFrozen ? '#FDA4AF' : '#F472B6'}
+          strokeWidth={4}
+          strokeDasharray="12 12"
+          opacity={0.62}
         />
-        <rect
-          x={-238}
-          y={-136}
-          width={476}
-          height={272}
-          rx={34}
-          fill="#0F172A"
-          stroke={isFrozen ? '#FDA4AF' : '#2DD4BF'}
-          strokeWidth={5}
+        {/* Drop shadow + main vibrant coral-magenta disc */}
+        <circle cx={8} cy={12} r={142} fill="#2A0410" opacity={0.45} />
+        <circle cx={0} cy={0} r={142} fill="#DB2777" />
+        {/* 45-degree Kurzgesagt diagonal cel-shadow half */}
+        <path
+          d="M 100 -100 A 142 142 0 0 1 -100 100 Z"
+          fill="#9D174D"
+          opacity={0.72}
         />
+        <circle cx={0} cy={0} r={142} fill="url(#p2StippleLight)" opacity={0.45} />
+        {/* Crisp top-left rim light */}
+        <path
+          d="M -112 -74 A 136 136 0 0 1 74 -112"
+          fill="none"
+          stroke="#FBCFE8"
+          strokeWidth={6}
+          strokeLinecap="round"
+          opacity={0.8}
+        />
+
+        {/* Stylized Camera / Photo Emblem */}
         <g opacity={dimAmount}>
-          {/* Incoming green chat bubble */}
-          <rect x={-196} y={-96} width={250} height={58} rx={24} fill="#10B981" />
-          <rect x={-166} y={-74} width={160} height={14} rx={7} fill="#ECFDF5" />
-          {/* Outgoing cyan chat bubble */}
-          <rect x={-52} y={-18} width={250} height={58} rx={24} fill="#0284C7" />
-          <rect x={-20} y={4} width={174} height={14} rx={7} fill="#E0F2FE" />
-          {/* Typing indicator bubble */}
-          <rect x={-196} y={58} width={136} height={46} rx={23} fill="#1E293B" />
-          <circle cx={-156} cy={81} r={7} fill="#94A3B8" />
-          <circle cx={-128} cy={81} r={7} fill="#94A3B8" />
-          <circle cx={-100} cy={81} r={7} fill="#94A3B8" />
+          <rect
+            x={-66}
+            y={-56}
+            width={132}
+            height={112}
+            rx={32}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={12}
+          />
+          <circle
+            cx={0}
+            cy={0}
+            r={30}
+            fill="#FDE047"
+            stroke="#FFFFFF"
+            strokeWidth={10}
+          />
+          <circle cx={42} cy={-34} r={8} fill="#FFFFFF" />
         </g>
 
         {loaderOpacity > 0.01 ? (
-          <g transform={`translate(0, 0) rotate(${-spinAngle})`} opacity={loaderOpacity}>
+          <g transform={`rotate(${spinAngle})`} opacity={loaderOpacity}>
             <circle
               cx={0}
               cy={0}
-              r={36}
+              r={72}
               fill="none"
-              stroke="#2DD4BF"
-              strokeWidth={9}
-              strokeDasharray="88 150"
+              stroke="#FFFFFF"
+              strokeWidth={10}
+              strokeDasharray="110 220"
               strokeLinecap="round"
             />
           </g>
@@ -1414,23 +1569,110 @@ const Beat9SocialAppsCrack: React.FC<{ localFrame: number; fps: number }> = ({
         {isFrozen ? (
           <g>
             <path
-              d="M 192 -132 L 72 -24 L -38 14 L -175 128"
+              d="M -112 -84 L -26 -18 L 32 14 L 108 88"
               fill="none"
               stroke="#FFE4E6"
-              strokeWidth={5}
+              strokeWidth={6}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeDasharray={480}
-              strokeDashoffset={crackDash(480)}
+              strokeDasharray={380}
+              strokeDashoffset={crackDash(380)}
             />
             <path
-              d="M 72 -24 L 154 44 L 195 42"
+              d="M -26 -18 L -84 62"
               fill="none"
               stroke="#FDA4AF"
-              strokeWidth={3.5}
+              strokeWidth={4}
               strokeLinecap="round"
-              strokeDasharray={180}
-              strokeDashoffset={crackDash(180)}
+              strokeDasharray={140}
+              strokeDashoffset={crackDash(140)}
+            />
+          </g>
+        ) : null}
+
+        <MiniPadlock cx={0} cy={4} pop={lock1Pop} />
+      </g>
+
+      {/* ================================================================
+          ORB 2 (MIDDLE-LEFT): MESSENGER CHAT MEDALLION
+      ================================================================ */}
+      <g
+        transform={`translate(315, ${485 + drift2 + interpolate(card2Enter, [0, 1], [150, 0])}) scale(${interpolate(card2Enter, [0, 1], [0.62, 1])})`}
+        opacity={clamp(card2Enter, 0, 1)}
+      >
+        <circle
+          cx={0}
+          cy={0}
+          r={168}
+          fill="none"
+          stroke={isFrozen ? '#FDA4AF' : '#34D399'}
+          strokeWidth={4}
+          strokeDasharray="12 12"
+          opacity={0.62}
+        />
+        <circle cx={8} cy={12} r={146} fill="#2A0410" opacity={0.45} />
+        <circle cx={0} cy={0} r={146} fill="#10B981" />
+        <path
+          d="M 103 -103 A 146 146 0 0 1 -103 103 Z"
+          fill="#047857"
+          opacity={0.74}
+        />
+        <circle cx={0} cy={0} r={146} fill="url(#p2StippleLight)" opacity={0.42} />
+        <path
+          d="M -116 -76 A 140 140 0 0 1 76 -116"
+          fill="none"
+          stroke="#A7F3D0"
+          strokeWidth={6}
+          strokeLinecap="round"
+          opacity={0.85}
+        />
+
+        {/* Bold Chat Speech Bubble Emblem */}
+        <g opacity={dimAmount}>
+          <path
+            d="M -68 -48 L 68 -48 C 82 -48 92 -38 92 -24 L 92 26 C 92 40 82 50 68 50 L -18 50 L -56 80 L -48 50 L -68 50 C -82 50 -92 40 -92 26 L -92 -24 C -92 -38 -82 -48 -68 -48 Z"
+            fill="#FFFFFF"
+          />
+          <circle cx={-34} cy={2} r={12} fill="#047857" />
+          <circle cx={0} cy={2} r={12} fill="#047857" />
+          <circle cx={34} cy={2} r={12} fill="#047857" />
+        </g>
+
+        {loaderOpacity > 0.01 ? (
+          <g transform={`rotate(${-spinAngle})`} opacity={loaderOpacity}>
+            <circle
+              cx={0}
+              cy={0}
+              r={76}
+              fill="none"
+              stroke="#ECFDF5"
+              strokeWidth={10}
+              strokeDasharray="115 225"
+              strokeLinecap="round"
+            />
+          </g>
+        ) : null}
+
+        {isFrozen ? (
+          <g>
+            <path
+              d="M 108 -96 L 28 -16 L -34 22 L -114 96"
+              fill="none"
+              stroke="#FFE4E6"
+              strokeWidth={6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={380}
+              strokeDashoffset={crackDash(380)}
+            />
+            <path
+              d="M 28 -16 L 96 42"
+              fill="none"
+              stroke="#FDA4AF"
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeDasharray={140}
+              strokeDashoffset={crackDash(140)}
             />
           </g>
         ) : null}
@@ -1439,53 +1681,54 @@ const Beat9SocialAppsCrack: React.FC<{ localFrame: number; fps: number }> = ({
       </g>
 
       {/* ================================================================
-          CARD 3 (BOTTOM-RIGHT): VIDEO STREAMING THUMBNAIL CARD
+          ORB 3 (BOTTOM-RIGHT): VIDEO STREAMING MEDALLION
       ================================================================ */}
       <g
-        transform={`translate(${665}, ${846 + drift3 + interpolate(card3Enter, [0, 1], [160, 0])}) rotate(-2) scale(${interpolate(card3Enter, [0, 1], [0.7, 1])})`}
+        transform={`translate(715, ${715 + drift3 + interpolate(card3Enter, [0, 1], [150, 0])}) scale(${interpolate(card3Enter, [0, 1], [0.62, 1])})`}
         opacity={clamp(card3Enter, 0, 1)}
       >
-        <rect
-          x={-228}
-          y={-122}
-          width={476}
-          height={264}
-          rx={34}
-          fill="#26030D"
-          opacity={0.45}
-        />
-        <rect
-          x={-238}
-          y={-134}
-          width={476}
-          height={264}
-          rx={34}
-          fill="#0F172A"
+        <circle
+          cx={0}
+          cy={0}
+          r={156}
+          fill="none"
           stroke={isFrozen ? '#FDA4AF' : '#FBBF24'}
-          strokeWidth={5}
+          strokeWidth={4}
+          strokeDasharray="12 12"
+          opacity={0.62}
         />
+        <circle cx={8} cy={12} r={134} fill="#2A0410" opacity={0.45} />
+        <circle cx={0} cy={0} r={134} fill="#F59E0B" />
+        <path
+          d="M 95 -95 A 134 134 0 0 1 -95 95 Z"
+          fill="#B45309"
+          opacity={0.72}
+        />
+        <circle cx={0} cy={0} r={134} fill="url(#p2StippleLight)" opacity={0.42} />
+        <path
+          d="M -104 -70 A 128 128 0 0 1 70 -104"
+          fill="none"
+          stroke="#FEF08A"
+          strokeWidth={6}
+          strokeLinecap="round"
+          opacity={0.88}
+        />
+
+        {/* Play Triangle Emblem */}
         <g opacity={dimAmount}>
-          {/* Video frame */}
-          <rect x={-206} y={-104} width={412} height={176} rx={22} fill="#1E293B" />
-          {/* Play button triangle */}
-          <circle cx={0} cy={-16} r={38} fill="#F59E0B" opacity={0.9} />
-          <polygon points="-10,-32 20,-16 -10,0" fill="#FFFFFF" />
-          {/* Video scrub bar */}
-          <rect x={-204} y={92} width={408} height={14} rx={7} fill="#334155" />
-          <rect x={-204} y={92} width={154} height={14} rx={7} fill="#F43F5E" />
-          <circle cx={-50} cy={99} r={10} fill="#FFFFFF" />
+          <polygon points="-32,-52 56,0 -32,52" fill="#FFFFFF" />
         </g>
 
         {loaderOpacity > 0.01 ? (
-          <g transform={`translate(0, -16) rotate(${spinAngle})`} opacity={loaderOpacity}>
+          <g transform={`rotate(${spinAngle})`} opacity={loaderOpacity}>
             <circle
               cx={0}
               cy={0}
-              r={46}
+              r={70}
               fill="none"
-              stroke="#FBBF24"
-              strokeWidth={8}
-              strokeDasharray="100 180"
+              stroke="#FEF9C3"
+              strokeWidth={10}
+              strokeDasharray="108 215"
               strokeLinecap="round"
             />
           </g>
@@ -1494,28 +1737,19 @@ const Beat9SocialAppsCrack: React.FC<{ localFrame: number; fps: number }> = ({
         {isFrozen ? (
           <g>
             <path
-              d="M -212 106 L -64 6 L 44 -28 L 214 -116"
+              d="M -102 82 L -20 12 L 42 -26 L 106 -84"
               fill="none"
               stroke="#FFE4E6"
-              strokeWidth={5}
+              strokeWidth={6}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeDasharray={520}
-              strokeDashoffset={crackDash(520)}
-            />
-            <path
-              d="M -64 6 L -122 -76"
-              fill="none"
-              stroke="#FDA4AF"
-              strokeWidth={3.5}
-              strokeLinecap="round"
-              strokeDasharray={140}
-              strokeDashoffset={crackDash(140)}
+              strokeDasharray={360}
+              strokeDashoffset={crackDash(360)}
             />
           </g>
         ) : null}
 
-        <MiniPadlock cx={0} cy={-6} pop={lock3Pop} />
+        <MiniPadlock cx={0} cy={0} pop={lock3Pop} />
       </g>
     </g>
   );
@@ -1629,60 +1863,86 @@ const Beat10TrillionPipe: React.FC<{ localFrame: number; fps: number }> = ({
       </defs>
 
       {/* ================================================================
-          TOP HERO COUNTER: ۱۰ تریلیون دلار ($10T روزانه)
+          KURZGESAGT GOLDEN VAULT SUNBURST + FLOATING HERO TYPOGRAPHY (NO UI BOX!)
       ================================================================ */}
+      {/* Stylized Financial District Vault / Bank Silhouette rising behind conduit */}
+      <g opacity={0.34}>
+        <polygon points="540,-120 260,640 820,640" fill="#FDE047" opacity={0.22} />
+        <polygon points="540,-120 40,640 1040,640" fill="#FACC15" opacity={0.1} />
+        {/* Classical Central Bank Pediment + Columns Silhouette */}
+        <polygon points="270,390 540,260 810,390" fill="#4C0519" />
+        {[310, 405, 500, 595, 690].map((colX) => (
+          <rect
+            key={`bank-col-${colX}`}
+            x={colX}
+            y={395}
+            width={46}
+            height={210}
+            rx={8}
+            fill="#4C0519"
+          />
+        ))}
+      </g>
+
       <g
         transform={`translate(${CENTER_X}, ${295}) scale(${interpolate(counterSlam, [0, 1], [1.75, 1])})`}
         opacity={clamp(counterSlam * 1.4, 0, 1)}
       >
-        {/* High-contrast dark navy plate with bold gold rim */}
-        <rect
-          x={-415}
-          y={-132}
-          width={830}
-          height={254}
-          rx={44}
-          fill="#0F172A"
-          stroke="#FACC15"
-          strokeWidth={7}
+        {/* Radiant circular Kurzgesagt golden stipple aura behind floating headline */}
+        <circle cx={0} cy={-8} r={240} fill="#FACC15" opacity={0.14} />
+        <circle
+          cx={0}
+          cy={-8}
+          r={205}
+          fill="none"
+          stroke="#FDE047"
+          strokeWidth={3}
+          strokeDasharray="12 16"
+          opacity={0.42}
         />
-        {/* Subtle top gloss band */}
-        <rect
-          x={-392}
-          y={-114}
-          width={784}
-          height={42}
-          rx={21}
-          fill="#FFFFFF"
-          opacity={0.06}
-        />
-        {/* Main Persian Counter */}
+        <circle cx={0} cy={-8} r={195} fill="url(#p2StippleWarm)" opacity={0.7} />
+
+        {/* Shadowed Giant Floating Persian Counter (Zero rectangular box!) */}
         <text
           x={0}
-          y={-10}
+          y={4}
           textAnchor="middle"
-          fill="#FDE047"
-          fontSize={86}
+          fill="#2E0312"
+          fontSize={96}
+          fontWeight={900}
+          opacity={0.62}
+        >
+          {toPersianDigits(counterVal)} تریلیون دلار
+        </text>
+        <text
+          x={0}
+          y={-4}
+          textAnchor="middle"
+          fill="#FEF08A"
+          fontSize={96}
           fontWeight={900}
         >
           {toPersianDigits(counterVal)} تریلیون دلار
         </text>
+
         {/* Sub-badge: $10T روزانه */}
-        <g transform="translate(0, 62)">
+        <g transform="translate(0, 72)">
           <rect
-            x={-168}
+            x={-174}
             y={-28}
-            width={336}
-            height={56}
-            rx={28}
+            width={348}
+            height={58}
+            rx={29}
             fill="#FACC15"
+            stroke="#FEF9C3"
+            strokeWidth={3}
           />
           <text
             x={0}
-            y={11}
+            y={12}
             textAnchor="middle"
-            fill="#1E1300"
-            fontSize={32}
+            fill="#2E0312"
+            fontSize={33}
             fontWeight={900}
           >
             $10T روزانه
@@ -1937,6 +2197,8 @@ export const Part2_Beats6to10: React.FC = () => {
         style={svgFillStyle}
         preserveAspectRatio="xMidYMid meet"
       >
+        <KurzgesagtPatterns prefix="p2" />
+
         {/* Beat 6: local 0 - 180f (global 570 - 750f) */}
         {frame >= 0 && frame < 180 ? (
           <Beat6SatelliteOverload localFrame={frame} fps={fps} />

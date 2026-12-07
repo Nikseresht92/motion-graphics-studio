@@ -7,6 +7,12 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { clamp, seededRandom } from '../../engine';
+import {
+  KurzgesagtKelp,
+  KurzgesagtNebula,
+  KurzgesagtPatterns,
+  KurzgesagtStarfield,
+} from './kurzgesagtDefs';
 import { LAYOUT_ZONES } from './timings';
 
 const STAGE_W = 1080;
@@ -20,13 +26,14 @@ const stageWrapperStyle: React.CSSProperties = {
   left: 0,
   width: STAGE_W,
   height: STAGE_H,
-  overflow: 'hidden',
+  overflow: 'visible',
 };
 
 const svgFillStyle: React.CSSProperties = {
   width: '100%',
   height: '100%',
   display: 'block',
+  overflow: 'visible',
 };
 
 /* ============================================================================
@@ -184,14 +191,18 @@ const Beat1CableCut: React.FC<{ frame: number; fps: number }> = ({
         </linearGradient>
       </defs>
 
+      {/* Cosmic Kurzgesagt pill nebula & subtle twinkling stars behind opening hook */}
+      <KurzgesagtNebula localFrame={frame} opacity={0.65} tintShift="violet" />
+      <KurzgesagtStarfield localFrame={frame} showComet={false} opacity={0.5} />
+
       {/* Ambient cyan glow behind cable */}
       <ellipse
         cx={CENTER_X}
         cy={cableY}
-        rx={480}
-        ry={130}
+        rx={520}
+        ry={150}
         fill="url(#b1Glow)"
-        opacity={isCut ? 0.35 : 0.85}
+        opacity={isCut ? 0.35 : 0.92}
       />
 
       {/* LEFT HALF OF CABLE */}
@@ -616,6 +627,10 @@ const Beat2GlobeQuestion: React.FC<{ localFrame: number; fps: number }> = ({
         </clipPath>
       </defs>
 
+      {/* Vibrant Kurzgesagt cosmic nebula & starfield behind the Earth shockwave */}
+      <KurzgesagtNebula localFrame={localFrame} opacity={0.78} tintShift="violet" />
+      <KurzgesagtStarfield localFrame={localFrame} showComet opacity={0.72} />
+
       {/* Expanding concentric shockwave rings */}
       {[0, 1, 2, 3].map((idx) => {
         const ringPhase = ((localFrame + idx * 15) % 60) / 60;
@@ -691,11 +706,29 @@ const Beat2GlobeQuestion: React.FC<{ localFrame: number; fps: number }> = ({
             strokeLinecap="round"
           />
 
-          {/* Subtle crescent shadow on bottom-right */}
+          {/* Drifting Kurzgesagt Cloud Pills over Globe */}
+          <g opacity={0.34} transform={`translate(${localFrame * 0.7}, 0)`}>
+            <rect x={360} y={405} width={115} height={24} rx={12} fill="#FFFFFF" />
+            <rect x={570} y={495} width={135} height={26} rx={13} fill="#FFFFFF" />
+            <rect x={410} y={640} width={105} height={22} rx={11} fill="#FFFFFF" />
+          </g>
+
+          {/* Subtle crescent shadow + Kurzgesagt stipple shading on bottom-right */}
           <path
             d="M 730 350 A 240 240 0 0 1 360 715 A 265 265 0 0 0 730 350 Z"
             fill="#082F49"
-            opacity={0.42}
+            opacity={0.44}
+          />
+          <path
+            d="M 730 350 A 240 240 0 0 1 360 715 A 265 265 0 0 0 730 350 Z"
+            fill="url(#p1StippleDark)"
+          />
+          <circle
+            cx={CENTER_X}
+            cy={CENTER_Y}
+            r={240}
+            fill="url(#p1StippleLight)"
+            opacity={0.45}
           />
         </g>
 
@@ -840,15 +873,61 @@ const Beat3PhoneLock: React.FC<{ localFrame: number; fps: number }> = ({
         </clipPath>
       </defs>
 
-      {/* Soft glow behind phone */}
-      <ellipse
+      {/* Kurzgesagt Concentric Signal Aura + Floating App Bubbles */}
+      <circle
         cx={CENTER_X}
         cy={CENTER_Y}
-        rx={280}
-        ry={370}
+        r={330}
         fill={isLocked ? '#EF4444' : '#38BDF8'}
-        opacity={isLocked ? 0.28 : 0.22}
+        opacity={isLocked ? 0.22 : 0.18}
       />
+      <circle
+        cx={CENTER_X}
+        cy={CENTER_Y}
+        r={330}
+        fill="url(#p1StippleLight)"
+        opacity={0.35}
+      />
+      <circle
+        cx={CENTER_X}
+        cy={CENTER_Y}
+        r={395}
+        fill="none"
+        stroke={isLocked ? '#FCA5A5' : '#BAE6FD'}
+        strokeWidth={3}
+        strokeDasharray="16 20"
+        opacity={0.35}
+      />
+      {[
+        { x: 185, y: 310, color: '#F43F5E', delay: 4 },
+        { x: 900, y: 295, color: '#34D399', delay: 8 },
+        { x: 175, y: 745, color: '#FBBF24', delay: 12 },
+        { x: 905, y: 760, color: '#60A5FA', delay: 16 },
+      ].map((b, idx) => {
+        const bPop = spring({
+          frame: Math.max(0, localFrame - b.delay),
+          fps,
+          config: { damping: 13, stiffness: 160, mass: 0.8 },
+        });
+        const floatY = Math.sin(localFrame * 0.12 + idx * 1.7) * 12;
+        const burst = isLocked
+          ? interpolate(sinceLock, [0, 14], [1, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            })
+          : 1;
+        return (
+          <g
+            key={`app-b-${idx}`}
+            transform={`translate(${b.x}, ${b.y + floatY}) scale(${bPop * (isLocked ? 1 + (1 - burst) * 0.45 : 1)})`}
+            opacity={clamp(bPop * burst, 0, 1)}
+          >
+            <circle cx={0} cy={0} r={44} fill={b.color} opacity={0.92} />
+            <circle cx={0} cy={0} r={44} fill="url(#p1StippleLight)" opacity={0.5} />
+            <circle cx={0} cy={0} r={16} fill="#FFFFFF" opacity={0.85} />
+          </g>
+        );
+      })}
 
       {/* Phone outer shadow */}
       <rect
@@ -1156,9 +1235,9 @@ const Beat4SatelliteX: React.FC<{ localFrame: number; fps: number }> = ({
     >
       <defs>
         <linearGradient id="b4SpaceSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#090D24" stopOpacity="0" />
-          <stop offset="16%" stopColor="#090D24" stopOpacity="0.96" />
-          <stop offset="70%" stopColor="#132043" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="#070B1E" />
+          <stop offset="56%" stopColor="#132043" />
+          <stop offset="86%" stopColor="#0369A1" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#0284C7" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="b4SolarWing" x1="0" y1="0" x2="1" y2="1">
@@ -1172,43 +1251,68 @@ const Beat4SatelliteX: React.FC<{ localFrame: number; fps: number }> = ({
         </linearGradient>
       </defs>
 
-      {/* Deep Space Backdrop panning down into view */}
+      {/* Full-Bleed Deep Space Backdrop panning down into view */}
       <g transform={`translate(0, ${spaceY})`}>
         <rect
-          x={0}
-          y={-200}
-          width={STAGE_W}
-          height={STAGE_H + 260}
+          x={-40}
+          y={-520}
+          width={STAGE_W + 80}
+          height={STAGE_H + 980}
           fill="url(#b4SpaceSky)"
         />
 
-        {/* Twinkling Stars */}
+        {/* Signature Kurzgesagt pill-shaped cosmic nebulae & shooting comet */}
+        <KurzgesagtNebula localFrame={localFrame} opacity={0.9} tintShift="violet" />
+        <KurzgesagtStarfield localFrame={localFrame} showComet opacity={0.95} />
+
+        {/* Twinkling Stars + Kurzgesagt 4-Point Diamond Sparkles */}
         {SPACE_STARS.map((st) => (
-          <circle
+          <g
             key={st.id}
-            cx={st.x}
-            cy={st.y}
-            r={st.r}
-            fill="#F8FAFC"
+            transform={`translate(${st.x}, ${st.y - 120})`}
             opacity={0.45 + 0.5 * Math.sin(localFrame * 0.25 + st.phase)}
-          />
+          >
+            {st.id % 5 === 0 ? (
+              <path
+                d={`M 0 ${-st.r * 2.2} L ${st.r * 0.65} ${-st.r * 0.65} L ${st.r * 2.2} 0 L ${st.r * 0.65} ${st.r * 0.65} L 0 ${st.r * 2.2} L ${-st.r * 0.65} ${st.r * 0.65} L ${-st.r * 2.2} 0 L ${-st.r * 0.65} ${-st.r * 0.65} Z`}
+                fill="#FEF08A"
+              />
+            ) : (
+              <circle cx={0} cy={0} r={st.r} fill="#F8FAFC" />
+            )}
+          </g>
         ))}
 
-        {/* Curved Earth Atmosphere Horizon at Bottom */}
+        {/* Full-Bleed Curved Earth Atmosphere Horizon extending smoothly past bottom */}
         <ellipse
           cx={CENTER_X}
-          cy={STAGE_H + 340}
-          rx={860}
-          ry={470}
-          fill="#0284C7"
-          opacity={0.55}
+          cy={STAGE_H + 460}
+          rx={960}
+          ry={595}
+          fill="#38BDF8"
+          opacity={0.32}
         />
         <ellipse
           cx={CENTER_X}
-          cy={STAGE_H + 365}
-          rx={840}
-          ry={455}
+          cy={STAGE_H + 485}
+          rx={930}
+          ry={575}
+          fill="#0284C7"
+        />
+        <ellipse
+          cx={CENTER_X}
+          cy={STAGE_H + 510}
+          rx={900}
+          ry={555}
           fill="#0369A1"
+        />
+        <ellipse
+          cx={CENTER_X}
+          cy={STAGE_H + 510}
+          rx={900}
+          ry={555}
+          fill="url(#p1StippleDark)"
+          opacity={0.65}
         />
 
         {/* KURZGESAGT VECTOR SATELLITE */}
@@ -1493,8 +1597,12 @@ const Beat5OceanNetwork: React.FC<{ localFrame: number; fps: number }> = ({
     extrapolateRight: 'clamp',
   });
 
-  // Surface waves shoot UPWARD off-screen as camera plunges deep
-  const surfaceY = interpolate(plunge, [0, 1], [340, -290]);
+  // Surface waves shoot UPWARD completely off-screen as camera plunges deep
+  const surfaceY = interpolate(plunge, [0, 1], [340, -560]);
+  const surfaceOpacity = interpolate(plunge, [0, 0.72, 1], [1, 0.65, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
   // Seabed rises swiftly from below into settled resting position
   const seabedY = interpolate(plunge, [0, 1], [620, 0]);
 
@@ -1506,14 +1614,13 @@ const Beat5OceanNetwork: React.FC<{ localFrame: number; fps: number }> = ({
     <g opacity={clamp(exit, 0, 1)}>
       <defs>
         <linearGradient id="b5DeepWater" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0284C7" stopOpacity="0" />
-          <stop offset="18%" stopColor="#0284C7" stopOpacity="0.22" />
-          <stop offset="60%" stopColor="#0369A1" stopOpacity="0.65" />
-          <stop offset="100%" stopColor="#082F49" stopOpacity="0.96" />
+          <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.28" />
+          <stop offset="45%" stopColor="#0369A1" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#061E31" stopOpacity="0.98" />
         </linearGradient>
         <linearGradient id="b5LightShaft" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0" />
-          <stop offset="16%" stopColor="#7DD3FC" stopOpacity="0.32" />
+          <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.34" />
+          <stop offset="70%" stopColor="#38BDF8" stopOpacity="0.08" />
           <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="b5NodeGlow" cx="50%" cy="50%" r="50%">
@@ -1523,18 +1630,24 @@ const Beat5OceanNetwork: React.FC<{ localFrame: number; fps: number }> = ({
         </radialGradient>
       </defs>
 
-      {/* Deep Ocean Water Gradient Overlay */}
-      <rect x={0} y={0} width={STAGE_W} height={STAGE_H} fill="url(#b5DeepWater)" />
+      {/* Full-Bleed Deep Ocean Water Gradient (bleeds behind header & subtitle) */}
+      <rect
+        x={-40}
+        y={-460}
+        width={STAGE_W + 80}
+        height={STAGE_H + 920}
+        fill="url(#b5DeepWater)"
+      />
 
-      {/* Volumetric Sun God-Rays from Surface */}
-      <g opacity={interpolate(plunge, [0, 1], [0.95, 0.42])}>
-        <polygon points="150,0 320,0 480,920 210,920" fill="url(#b5LightShaft)" />
-        <polygon points="480,0 640,0 760,960 540,960" fill="url(#b5LightShaft)" />
-        <polygon points="790,0 930,0 1050,880 860,880" fill="url(#b5LightShaft)" />
+      {/* Full-Bleed Volumetric Sun God-Rays descending from top surface */}
+      <g opacity={interpolate(plunge, [0, 1], [0.95, 0.46])}>
+        <polygon points="90,-450 290,-450 490,940 190,940" fill="url(#b5LightShaft)" />
+        <polygon points="440,-450 630,-450 770,980 530,980" fill="url(#b5LightShaft)" />
+        <polygon points="770,-450 950,-450 1070,900 860,900" fill="url(#b5LightShaft)" />
       </g>
 
       {/* Ocean Surface Wave Crest shooting upward during plunge */}
-      <g transform={`translate(0, ${surfaceY})`}>
+      <g transform={`translate(0, ${surfaceY})`} opacity={surfaceOpacity}>
         <path
           d="M -40 0 Q 120 -42 280 0 T 600 0 T 920 0 T 1160 0 L 1160 120 L -40 120 Z"
           fill="#38BDF8"
@@ -1599,37 +1712,101 @@ const Beat5OceanNetwork: React.FC<{ localFrame: number; fps: number }> = ({
         <circle cx={19} cy={-3} r={3.5} fill="#082F49" />
       </g>
 
-      {/* LAYERED OCEAN FLOOR + GLOWING CYAN FIBER NETWORK */}
+      {/* LAYERED OCEAN FLOOR + MULTI-PLANE RIDGES + KELP + GLOWING FIBER NETWORK */}
       <g transform={`translate(0, ${seabedY})`}>
-        {/* Far seabed ridge */}
+        {/* Distant sunlit turquoise underwater mountain range */}
         <path
-          d="M 0 610 C 190 545 340 650 560 585 C 760 530 920 625 1080 570 L 1080 1120 L 0 1120 Z"
+          d="M -40 545 C 140 470 290 565 490 500 C 690 435 880 545 1120 485 L 1120 1560 L -40 1560 Z"
+          fill="#0369A1"
+          opacity={0.55}
+        />
+        {/* Far seabed ridge with cyan rim highlight */}
+        <path
+          d="M -40 610 C 190 545 340 650 560 585 C 760 530 920 625 1120 570 L 1120 1560 L -40 1560 Z"
           fill="#075985"
+        />
+        <path
+          d="M -40 610 C 190 545 340 650 560 585 C 760 530 920 625 1120 570"
+          fill="none"
+          stroke="#38BDF8"
+          strokeWidth={4}
+          opacity={0.35}
         />
         {/* Mid seabed ridge */}
         <path
-          d="M 0 685 C 230 635 390 740 610 675 C 800 620 940 715 1080 675 L 1080 1120 L 0 1120 Z"
+          d="M -40 685 C 230 635 390 740 610 675 C 800 620 940 715 1120 675 L 1120 1560 L -40 1560 Z"
           fill="#0C4A6E"
         />
-        {/* Near dark ocean floor */}
         <path
-          d="M 0 795 C 210 740 370 845 580 795 C 790 745 930 840 1080 800 L 1080 1120 L 0 1120 Z"
-          fill="#082F49"
+          d="M -40 685 C 230 635 390 740 610 675 C 800 620 940 715 1120 675 L 1120 1560 L -40 1560 Z"
+          fill="url(#p1StippleCyan)"
+          opacity={0.4}
+        />
+        {/* Near deep indigo-blue ocean floor + Kurzgesagt stipple depth */}
+        <path
+          d="M -40 795 C 210 740 370 845 580 795 C 790 745 930 840 1120 800 L 1120 1560 L -40 1560 Z"
+          fill="#082849"
+        />
+        <path
+          d="M -40 795 C 210 740 370 845 580 795 C 790 745 930 840 1120 800 L 1120 1560 L -40 1560 Z"
+          fill="url(#p1StippleDark)"
+          opacity={0.78}
         />
 
-        {/* Subtle swaying seaweed silhouettes */}
-        {[95, 130, 955, 995].map((kx, idx) => {
-          const sway = Math.sin(localFrame * 0.09 + idx * 1.4) * 14;
-          const baseY = idx < 2 ? 790 : 815;
+        {/* Stylized Kurzgesagt swaying underwater kelp fronds */}
+        <KurzgesagtKelp
+          x={82}
+          baseY={805}
+          height={155}
+          color="#0D9488"
+          accentColor="#2DD4BF"
+          localFrame={localFrame}
+          phaseOffset={0}
+          opacity={0.78}
+        />
+        <KurzgesagtKelp
+          x={132}
+          baseY={825}
+          height={118}
+          color="#0F766E"
+          accentColor="#14B8A6"
+          localFrame={localFrame}
+          phaseOffset={1.6}
+          opacity={0.7}
+        />
+        <KurzgesagtKelp
+          x={950}
+          baseY={825}
+          height={145}
+          color="#0D9488"
+          accentColor="#2DD4BF"
+          localFrame={localFrame}
+          phaseOffset={2.7}
+          opacity={0.76}
+        />
+        <KurzgesagtKelp
+          x={1002}
+          baseY={845}
+          height={110}
+          color="#0F766E"
+          accentColor="#14B8A6"
+          localFrame={localFrame}
+          phaseOffset={4.1}
+          opacity={0.68}
+        />
+
+        {/* Bioluminescent cyan-gold motes rising softly above the seabed */}
+        {[165, 310, 460, 625, 790, 885].map((mx, idx) => {
+          const rise = ((localFrame * 1.1 + idx * 38) % 190);
+          const op = Math.sin((rise / 190) * Math.PI) * 0.72;
           return (
-            <path
-              key={`kelp-${kx}`}
-              d={`M ${kx} ${baseY} Q ${kx + sway} ${baseY - 65} ${kx - sway * 0.5} ${baseY - 125}`}
-              fill="none"
-              stroke="#0F766E"
-              strokeWidth={12}
-              strokeLinecap="round"
-              opacity={0.65}
+            <circle
+              key={`bio-${mx}`}
+              cx={mx + Math.sin(localFrame * 0.08 + idx) * 14}
+              cy={770 - rise}
+              r={idx % 2 === 0 ? 4.5 : 3.2}
+              fill={idx % 3 === 0 ? '#FDE047' : '#67E8F9'}
+              opacity={op}
             />
           );
         })}
@@ -1722,11 +1899,11 @@ const Beat5OceanNetwork: React.FC<{ localFrame: number; fps: number }> = ({
           );
         })}
 
-        {/* Foreground dark trench frame for deep cinematic layering */}
+        {/* Foreground dark trench frame extending seamlessly to bottom of 1920px frame */}
         <path
-          d="M 0 965 C 240 930 420 995 660 955 C 860 925 990 970 1080 950 L 1080 1120 L 0 1120 Z"
+          d="M -40 965 C 240 930 420 995 660 955 C 860 925 990 970 1120 950 L 1120 1560 L -40 1560 Z"
           fill="#061E31"
-          opacity={0.92}
+          opacity={0.94}
         />
       </g>
     </g>
@@ -1748,6 +1925,8 @@ export const Part1_Beats1to5: React.FC = () => {
         style={svgFillStyle}
         preserveAspectRatio="xMidYMid meet"
       >
+        <KurzgesagtPatterns prefix="p1" />
+
         {/* Beat 1: 0 - 150f */}
         {frame >= 0 && frame < 150 ? (
           <Beat1CableCut frame={frame} fps={fps} />

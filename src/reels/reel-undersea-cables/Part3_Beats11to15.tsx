@@ -13,6 +13,12 @@ import {
   seededRandom,
   toPersianDigits,
 } from '../../engine';
+import {
+  KurzgesagtKelp,
+  KurzgesagtNebula,
+  KurzgesagtPatterns,
+  KurzgesagtStarfield,
+} from './kurzgesagtDefs';
 import { LAYOUT_ZONES } from './timings';
 
 const STAGE_W = 1080;
@@ -25,7 +31,7 @@ const stageWrapperStyle: React.CSSProperties = {
   left: 0,
   width: STAGE_W,
   height: STAGE_H,
-  overflow: 'hidden',
+  overflow: 'visible',
   fontFamily: DEFAULT_FONT_FAMILY,
 };
 
@@ -33,6 +39,7 @@ const svgFillStyle: React.CSSProperties = {
   width: '100%',
   height: '100%',
   display: 'block',
+  overflow: 'visible',
 };
 
 /* ============================================================================
@@ -91,8 +98,8 @@ const Beat11MarketCrash: React.FC<{ localFrame: number; fps: number }> = ({
     extrapolateRight: 'clamp',
   });
 
-  const greenLen = 360;
-  const redLen = 580;
+  const greenLen = 400;
+  const redLen = 740;
 
   return (
     <g
@@ -115,134 +122,174 @@ const Beat11MarketCrash: React.FC<{ localFrame: number; fps: number }> = ({
       </defs>
 
       {/* ================================================================
-          DARK-GLASS FINANCIAL CHART CARD
+          FULL-BLEED KURZGESAGT FINANCIAL DISTRICT SKYLINE & NEON CRASH CURVE (NO WINDOW BOX!)
       ================================================================ */}
+      <KurzgesagtNebula localFrame={localFrame} opacity={0.52} tintShift="crimson" />
+
       <g
-        transform={`translate(${CENTER_X}, ${370}) scale(${interpolate(cardEnter, [0, 1], [0.88, 1])})`}
+        transform={`translate(${CENTER_X}, ${370}) scale(${interpolate(cardEnter, [0, 1], [0.92, 1])})`}
         opacity={clamp(cardEnter, 0, 1)}
       >
-        {/* Outer shadow */}
-        <rect
-          x={-452}
-          y={-252}
-          width={924}
-          height={524}
-          rx={40}
-          fill="#26030D"
-          opacity={0.48}
-        />
-        {/* Main dark-glass container */}
-        <rect
-          x={-462}
-          y={-262}
-          width={924}
-          height={524}
-          rx={40}
-          fill="#0B1120"
-          stroke="rgba(255, 255, 255, 0.2)"
-          strokeWidth={4}
-        />
+        {/* Stylized Financial District Skyscrapers rising behind the market curve */}
+        <g opacity={0.55}>
+          {[
+            { x: -510, w: 96, h: 310 },
+            { x: -395, w: 112, h: 390 },
+            { x: -262, w: 88, h: 270 },
+            { x: -154, w: 124, h: 430 },
+            { x: -8, w: 98, h: 340 },
+            { x: 108, w: 130, h: 415 },
+            { x: 256, w: 92, h: 290 },
+            { x: 368, w: 138, h: 375 },
+          ].map((b, i) => (
+            <g key={`fin-bldg-${i}`}>
+              <rect
+                x={b.x}
+                y={235 - b.h}
+                width={b.w}
+                height={b.h + 260}
+                rx={10}
+                fill={i % 2 === 0 ? '#4C0519' : '#3B0724'}
+              />
+              {/* Left-edge luminous coral rim highlight */}
+              <rect
+                x={b.x}
+                y={235 - b.h}
+                width={8}
+                height={b.h}
+                rx={4}
+                fill="#FB7185"
+                opacity={0.28}
+              />
+            </g>
+          ))}
+        </g>
 
-        {/* Top header bar inside chart */}
-        <circle cx={-408} cy={-212} r={10} fill="#EF4444" />
-        <circle cx={-378} cy={-212} r={10} fill="#FBBF24" />
-        <circle cx={-348} cy={-212} r={10} fill="#10B981" />
+        {/* Subtle circular radar/market glow behind the crash zone */}
+        <circle cx={0} cy={20} r={340} fill="#FF4D6D" opacity={0.12} />
+        <circle cx={0} cy={20} r={340} fill="url(#p3StippleDark)" opacity={0.42} />
+
+        {/* Clean Floating Header Row (Zero macOS dots, zero window border!) */}
         <text
-          x={414}
-          y={-202}
+          x={436}
+          y={-204}
           direction="rtl"
           textAnchor="start"
-          fill="#E2E8F0"
-          fontSize={30}
-          fontWeight={800}
+          fill="#FFFFFF"
+          fontSize={34}
+          fontWeight={900}
         >
           شاخص بورس جهانی
         </text>
-        <text
-          x={-175}
-          y={-202}
-          direction="ltr"
-          unicodeBidi="isolate"
-          textAnchor="middle"
-          fill={localFrame >= 14 ? '#FF4D6D' : '#34D399'}
-          fontSize={28}
-          fontWeight={900}
-          fontFamily={DEFAULT_MONO_FAMILY}
-        >
-          {localFrame >= 14 ? '▼ -98.4%' : '▲ +2.8%'}
-        </text>
+        <g transform="translate(-312, -214)">
+          <rect
+            x={-118}
+            y={-28}
+            width={236}
+            height={56}
+            rx={28}
+            fill={localFrame >= 14 ? '#4C0519' : '#064E3B'}
+            stroke={localFrame >= 14 ? '#FF4D6D' : '#34D399'}
+            strokeWidth={3.5}
+          />
+          <text
+            x={0}
+            y={10}
+            direction="ltr"
+            unicodeBidi="isolate"
+            textAnchor="middle"
+            fill={localFrame >= 14 ? '#FF4D6D' : '#34D399'}
+            fontSize={29}
+            fontWeight={900}
+            fontFamily={DEFAULT_MONO_FAMILY}
+          >
+            {localFrame >= 14 ? '▼ -98.4%' : '▲ +2.8%'}
+          </text>
+        </g>
 
-        {/* Subtle horizontal & vertical chart grid lines */}
-        {[-120, -35, 50, 135, 210].map((gy) => (
+        {/* Minimal floating horizontal guide filaments */}
+        {[-115, 25, 165].map((gy) => (
           <line
             key={`gy-${gy}`}
-            x1={-416}
+            x1={-460}
             y1={gy}
-            x2={416}
+            x2={460}
             y2={gy}
-            stroke="#334155"
+            stroke="#FDA4AF"
             strokeWidth={2}
-            strokeDasharray="8 10"
-            opacity={0.55}
-          />
-        ))}
-        {[-280, -140, 0, 140, 280].map((gx) => (
-          <line
-            key={`gx-${gx}`}
-            x1={gx}
-            y1={-158}
-            x2={gx}
-            y2={215}
-            stroke="#334155"
-            strokeWidth={2}
-            opacity={0.35}
+            strokeDasharray="10 16"
+            opacity={0.24}
           />
         ))}
 
-        {/* Red gradient fill under crash plunge */}
+        {/* Luminous Red Gradient Wash under Crash Plunge */}
         {redCrash > 0.1 ? (
           <path
-            d="M -68 -105 L -22 -118 L 16 184 L 385 184 L 385 215 L -68 215 Z"
+            d="M -68 -105 L -22 -118 L 16 184 L 415 184 L 415 235 L -68 235 Z"
             fill="url(#b11RedWash)"
             opacity={clamp(redCrash, 0, 1)}
           />
         ) : null}
 
-        {/* Initial Healthy Green Stock Line (left portion) */}
+        {/* Outer Neon Bloom behind Stock Line */}
         <path
-          d="M -402 44 L -312 -8 L -238 14 L -150 -76 L -68 -105"
+          d="M -428 44 L -318 -8 L -238 14 L -150 -76 L -68 -105"
           fill="none"
-          stroke={localFrame >= 14 ? '#FB7185' : '#10B981'}
-          strokeWidth={11}
+          stroke={localFrame >= 14 ? '#FB7185' : '#34D399'}
+          strokeWidth={26}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeDasharray={greenLen}
-          strokeDashoffset={greenLen * (1 - greenReveal)}
+          strokeDasharray={greenLen + 40}
+          strokeDashoffset={(greenLen + 40) * (1 - greenReveal)}
+          opacity={0.24}
         />
-
-        {/* Abrupt Vertical Red Plunge Line */}
+        {/* Initial Healthy Green Stock Line (left portion) */}
         <path
-          d="M -68 -105 L -22 -118 L 16 184 L 92 172 L 178 190 L 385 190"
+          d="M -428 44 L -318 -8 L -238 14 L -150 -76 L -68 -105"
           fill="none"
-          stroke="#EF4444"
+          stroke={localFrame >= 14 ? '#FDA4AF' : '#34D399'}
           strokeWidth={12}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeDasharray={redLen}
-          strokeDashoffset={redLen * (1 - clamp(redCrash, 0, 1))}
+          strokeDasharray={greenLen + 40}
+          strokeDashoffset={(greenLen + 40) * (1 - greenReveal)}
+        />
+
+        {/* Outer Neon Bloom behind Crash Plunge */}
+        <path
+          d="M -68 -105 L -22 -118 L 16 184 L 96 172 L 188 190 L 415 190"
+          fill="none"
+          stroke="#FF4D6D"
+          strokeWidth={28}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={redLen + 40}
+          strokeDashoffset={(redLen + 40) * (1 - clamp(redCrash, 0, 1))}
+          opacity={0.32}
+        />
+        {/* Abrupt Vertical Red Plunge Line */}
+        <path
+          d="M -68 -105 L -22 -118 L 16 184 L 96 172 L 188 190 L 415 190"
+          fill="none"
+          stroke="#FF3B5C"
+          strokeWidth={13}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={redLen + 40}
+          strokeDashoffset={(redLen + 40) * (1 - clamp(redCrash, 0, 1))}
         />
 
         {/* Pulsing Crash Point Dot */}
         {redCrash > 0.7 ? (
-          <g transform="translate(385, 190)">
+          <g transform="translate(415, 190)">
             <circle
               cx={0}
               cy={0}
-              r={22 + 8 * Math.sin(localFrame * 0.45)}
-              fill="#EF4444"
-              opacity={0.35}
+              r={26 + 9 * Math.sin(localFrame * 0.45)}
+              fill="#FF3B5C"
+              opacity={0.38}
             />
-            <circle cx={0} cy={0} r={11} fill="#FFFFFF" stroke="#EF4444" strokeWidth={5} />
+            <circle cx={0} cy={0} r={12} fill="#FFFFFF" stroke="#FF3B5C" strokeWidth={5} />
           </g>
         ) : null}
 
@@ -539,68 +586,118 @@ const Beat12FlightsAndShips: React.FC<{ localFrame: number; fps: number }> = ({
       opacity={clamp(mapEnter * exit, 0, 1)}
       transform={`translate(${shakeX}, ${shakeY})`}
     >
-      {/* High-Contrast Dark Ocean Map Frame over Crimson Background */}
-      <rect
-        x={48}
-        y={104}
-        width={984}
-        height={868}
-        rx={46}
-        fill="#0B1930"
-        stroke="rgba(255, 255, 255, 0.22)"
-        strokeWidth={5}
+      <defs>
+        <radialGradient id="b12OceanDisc" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#13345C" />
+          <stop offset="65%" stopColor="#0B1D36" />
+          <stop offset="100%" stopColor="#061021" />
+        </radialGradient>
+        <clipPath id="b12DiscClip">
+          <circle cx={CENTER_X} cy={520} r={472} />
+        </clipPath>
+      </defs>
+
+      {/* Kurzgesagt Circular World Projection Medallion (replaces boxy UI card!) */}
+      <circle
+        cx={CENTER_X}
+        cy={520}
+        r={504}
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.16)"
+        strokeWidth={3}
+        strokeDasharray="16 20"
+      />
+      <circle
+        cx={CENTER_X}
+        cy={520}
+        r={484}
+        fill="#38BDF8"
+        opacity={0.14}
+      />
+      <circle
+        cx={CENTER_X}
+        cy={520}
+        r={472}
+        fill="url(#b12OceanDisc)"
+        stroke="rgba(125, 211, 252, 0.42)"
+        strokeWidth={6}
       />
 
-      {/* Subtle latitude/longitude radar lines */}
-      {[275, 450, 625, 800].map((ly) => (
-        <line
-          key={`lat-${ly}`}
-          x1={76}
-          y1={ly}
-          x2={1004}
-          y2={ly}
+      <g clipPath="url(#b12DiscClip)">
+        {/* Curved Latitude & Longitude Meridians */}
+        {[280, 400, 520, 640, 760].map((ly) => (
+          <line
+            key={`lat-${ly}`}
+            x1={40}
+            y1={ly}
+            x2={1040}
+            y2={ly}
+            stroke="#1E3A5F"
+            strokeWidth={2}
+            opacity={0.75}
+          />
+        ))}
+        <ellipse
+          cx={CENTER_X}
+          cy={520}
+          rx={220}
+          ry={472}
+          fill="none"
           stroke="#1E3A5F"
           strokeWidth={2}
+          opacity={0.75}
         />
-      ))}
-      {[270, 540, 810].map((lx) => (
         <line
-          key={`lon-${lx}`}
-          x1={lx}
-          y1={134}
-          x2={lx}
-          y2={944}
+          x1={CENTER_X}
+          y1={48}
+          x2={CENTER_X}
+          y2={992}
           stroke="#1E3A5F"
           strokeWidth={2}
+          opacity={0.75}
         />
-      ))}
 
-      {/* Minimalist Flat-Vector Continents */}
-      <g opacity={0.92}>
-        {/* North America */}
+        {/* Minimalist Flat-Vector Continents */}
+        <g opacity={0.95}>
+          {/* North America */}
+          <path
+            d="M 105 245 C 165 190 295 195 345 270 C 375 315 320 405 265 445 C 215 480 140 445 110 385 C 88 340 82 280 105 245 Z"
+            fill="#0F766E"
+          />
+          {/* South America */}
+          <path
+            d="M 245 525 C 298 510 365 565 360 645 C 355 725 305 835 262 848 C 224 858 202 775 210 695 C 218 625 210 545 245 525 Z"
+            fill="#14B8A6"
+          />
+          {/* Europe & Africa */}
+          <path
+            d="M 505 225 C 585 195 685 215 705 290 C 720 350 670 390 615 405 C 675 435 725 505 705 605 C 685 705 615 805 568 795 C 522 785 505 685 495 595 C 485 510 465 450 515 405 C 485 365 470 265 505 225 Z"
+            fill="#10B981"
+          />
+          {/* Asia */}
+          <path
+            d="M 700 225 C 795 185 935 205 972 295 C 1002 365 965 495 895 535 C 830 570 740 530 715 455 C 690 380 670 275 700 225 Z"
+            fill="#0D9488"
+          />
+          {/* Australia */}
+          <path
+            d="M 815 655 C 870 625 955 645 965 715 C 974 778 912 825 855 812 C 804 800 780 710 815 655 Z"
+            fill="#14B8A6"
+          />
+        </g>
+
+        {/* Kurzgesagt Stipple Terminator Shading on Lower-Right of Globe Disc */}
         <path
-          d="M 105 245 C 165 190 295 195 345 270 C 375 315 320 405 265 445 C 215 480 140 445 110 385 C 88 340 82 280 105 245 Z"
-          fill="#0F766E"
+          d="M 885 195 A 472 472 0 0 1 180 865 A 520 520 0 0 0 885 195 Z"
+          fill="#020617"
+          opacity={0.34}
         />
-        {/* South America */}
-        <path
-          d="M 245 525 C 298 510 365 565 360 645 C 355 725 305 835 262 848 C 224 858 202 775 210 695 C 218 625 210 545 245 525 Z"
-          fill="#14B8A6"
-        />
-        {/* Europe & Africa */}
-        <path
-          d="M 505 225 C 585 195 685 215 705 290 C 720 350 670 390 615 405 C 675 435 725 505 705 605 C 685 705 615 805 568 795 C 522 785 505 685 495 595 C 485 510 465 450 515 405 C 485 365 470 265 505 225 Z"
-          fill="#10B981"
-        />
-        {/* Asia */}
-        <path
-          d="M 700 225 C 795 185 935 205 972 295 C 1002 365 965 495 895 535 C 830 570 740 530 715 455 C 690 380 670 275 700 225 Z"
-          fill="#0D9488"
-        />
-        {/* Australia */}
-        <path
-          d="M 815 655 C 870 625 955 645 965 715 C 974 778 912 825 855 812 C 804 800 780 710 815 655 Z"
-          fill="#14B8A6"
+        <circle
+          cx={CENTER_X}
+          cy={520}
+          r={472}
+          fill="url(#p3StippleDark)"
+          opacity={0.5}
         />
       </g>
 
@@ -741,12 +838,12 @@ const buildWavePath = (
   freq: number,
   phase: number
 ): string => {
-  const pts: string[] = [`M -40 ${STAGE_H + 60}`, `L -40 ${baseY}`];
+  const pts: string[] = [`M -40 ${STAGE_H + 540}`, `L -40 ${baseY}`];
   for (let x = -40; x <= STAGE_W + 60; x += 36) {
     const y = baseY + Math.sin(x * freq + phase) * amp;
     pts.push(`L ${x} ${y.toFixed(1)}`);
   }
-  pts.push(`L ${STAGE_W + 60} ${STAGE_H + 60} Z`);
+  pts.push(`L ${STAGE_W + 60} ${STAGE_H + 540} Z`);
   return pts.join(' ');
 };
 
@@ -793,8 +890,16 @@ const Beat13RepairShipSonar: React.FC<{ localFrame: number; fps: number }> = ({
         </linearGradient>
       </defs>
 
-      {/* Subtle night sky stars above horizon */}
-      {[120, 260, 410, 680, 840, 960].map((sx, idx) => (
+      {/* Warm Kurzgesagt Crescent Moon & Twinkling Night Sky Stars */}
+      <g transform="translate(880, 145)">
+        <circle cx={0} cy={0} r={72} fill="#FEF08A" opacity={0.12} />
+        <path
+          d="M 12 -46 A 48 48 0 1 0 46 24 A 38 38 0 1 1 12 -46 Z"
+          fill="#FEF08A"
+          opacity={0.92}
+        />
+      </g>
+      {[120, 260, 410, 680, 810, 960].map((sx, idx) => (
         <circle
           key={`ns-${sx}`}
           cx={sx}
@@ -916,12 +1021,13 @@ const Beat13RepairShipSonar: React.FC<{ localFrame: number; fps: number }> = ({
         })}
       </g>
 
-      {/* Front Wave Crest */}
+      {/* Front Wave Crest + Stipple Water Texture */}
       <path d={frontWave} fill="#082F49" opacity={0.38} />
+      <path d={midWave} fill="url(#p3StippleDark)" opacity={0.5} />
 
-      {/* Distant dark seabed silhouette & faint broken cable glints */}
+      {/* Distant dark seabed silhouette extending full-bleed behind subtitle */}
       <path
-        d="M 0 975 C 210 925 380 995 570 950 C 780 910 930 980 1080 945 L 1080 1100 L 0 1100 Z"
+        d="M -40 975 C 210 925 380 995 570 950 C 780 910 930 980 1120 945 L 1120 1560 L -40 1560 Z"
         fill="#020617"
       />
       <path
@@ -1008,8 +1114,12 @@ const Beat14GlobeCableWrap: React.FC<{ localFrame: number; fps: number }> = ({
         </clipPath>
       </defs>
 
+      {/* Vibrant Kurzgesagt Cosmic Nebula & Shooting Comet behind Earth */}
+      <KurzgesagtNebula localFrame={localFrame} opacity={0.82} tintShift="cyan" />
+      <KurzgesagtStarfield localFrame={localFrame} showComet opacity={0.88} />
+
       {/* Atmospheric glow behind globe */}
-      <circle cx={globeCx} cy={globeCy} r={320} fill="url(#b14Atmo)" />
+      <circle cx={globeCx} cy={globeCy} r={345} fill="url(#b14Atmo)" />
 
       {/* Back-half orbit glow rings (subtle depth behind Earth) */}
       <g
@@ -1062,11 +1172,22 @@ const Beat14GlobeCableWrap: React.FC<{ localFrame: number; fps: number }> = ({
             <ellipse cx={725} cy={538} rx={44} ry={30} fill="#10B981" />
           </g>
 
-          {/* Crescent dark-side shading */}
+          {/* Drifting Kurzgesagt white cloud pills over globe */}
+          <g opacity={0.34} transform={`translate(${localFrame * 0.6}, 0)`}>
+            <rect x={375} y={295} width={110} height={22} rx={11} fill="#FFFFFF" />
+            <rect x={555} y={385} width={125} height={24} rx={12} fill="#FFFFFF" />
+            <rect x={420} y={510} width={96} height={20} rx={10} fill="#FFFFFF" />
+          </g>
+
+          {/* Crescent dark-side shading + Kurzgesagt stipple texture */}
           <path
             d={`M ${globeCx + 185} ${globeCy - 180} A ${globeR} ${globeR} 0 0 1 ${globeCx - 175} ${globeCy + 175} A ${globeR + 28} ${globeR + 28} 0 0 0 ${globeCx + 185} ${globeCy - 180} Z`}
             fill="#082F49"
-            opacity={0.4}
+            opacity={0.42}
+          />
+          <path
+            d={`M ${globeCx + 185} ${globeCy - 180} A ${globeR} ${globeR} 0 0 1 ${globeCx - 175} ${globeCy + 175} A ${globeR + 28} ${globeR + 28} 0 0 0 ${globeCx + 185} ${globeCy - 180} Z`}
+            fill="url(#p3StippleDark)"
           />
         </g>
 
@@ -1249,7 +1370,7 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
 
   const depthMeters = interpolate(clamp(plunge, 0, 1), [0, 1], [0, 8848]);
   const rulerTop = 108;
-  const rulerBottom = 932;
+  const rulerBottom = 886;
   const markerY = interpolate(
     clamp(plunge, 0, 1),
     [0, 1],
@@ -1270,24 +1391,45 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
           <stop offset="100%" stopColor="#02040A" stopOpacity="1" />
         </linearGradient>
         <linearGradient id="b15EverestBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#334155" />
-          <stop offset="55%" stopColor="#1E293B" />
-          <stop offset="100%" stopColor="#0F172A" />
+          <stop offset="0%" stopColor="#312E81" />
+          <stop offset="55%" stopColor="#1E1B4B" />
+          <stop offset="100%" stopColor="#0C0A24" />
         </linearGradient>
         <linearGradient id="b15EverestSnow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#64748B" />
+          <stop offset="0%" stopColor="#818CF8" />
           <stop offset="100%" stopColor="#E0F2FE" />
         </linearGradient>
       </defs>
 
-      {/* Pitch-Black Ocean Depths Backdrop */}
+      {/* Full-Bleed Pitch-Black Ocean Depths Backdrop */}
       <rect
-        x={0}
-        y={0}
-        width={STAGE_W}
-        height={STAGE_H}
+        x={-40}
+        y={-460}
+        width={STAGE_W + 80}
+        height={STAGE_H + 920}
         fill="url(#b15PitchAbyss)"
       />
+
+      {/* Organic Bioluminescent Deep-Sea Jellyfish Silhouettes (Kurzgesagt abyssal atmosphere) */}
+      {[
+        { x: 925, y: 270, scale: 0.9, phase: 0.4, color: '#818CF8' },
+        { x: 965, y: 745, scale: 0.72, phase: 2.1, color: '#22D3EE' },
+      ].map((jf, idx) => {
+        const jBob = Math.sin(localFrame * 0.09 + jf.phase) * 18;
+        const jPulse = 1 + 0.07 * Math.sin(localFrame * 0.14 + jf.phase);
+        return (
+          <g
+            key={`jf-${idx}`}
+            transform={`translate(${jf.x}, ${jf.y + jBob}) scale(${jf.scale * jPulse}, ${jf.scale / jPulse})`}
+            opacity={0.34}
+          >
+            <path d="M -38 0 C -38 -34 38 -34 38 0 Z" fill={jf.color} />
+            <path d="M -24 0 Q -28 28 -18 52" fill="none" stroke={jf.color} strokeWidth={4} strokeLinecap="round" />
+            <path d="M 0 0 Q 6 34 -4 62" fill="none" stroke={jf.color} strokeWidth={4} strokeLinecap="round" />
+            <path d="M 24 0 Q 28 28 18 50" fill="none" stroke={jf.color} strokeWidth={4} strokeLinecap="round" />
+          </g>
+        );
+      })}
 
       {/* Tiny Bioluminescent Abyss Specks drifting upward as camera plunges */}
       {ABYSS_SPECKS.map((sp) => {
@@ -1340,8 +1482,9 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
           stroke="#475569"
           strokeWidth={3}
         />
-        {/* Shaded Right Facet for crisp Kurzgesagt geometric depth */}
+        {/* Shaded Right Facet + Kurzgesagt Stipple Rock Texture */}
         <polygon points="615,915 655,46 935,46" fill="#0B1221" opacity={0.62} />
+        <polygon points="335,46 615,915 935,46" fill="url(#p3StippleDark)" opacity={0.55} />
 
         {/* Crisp Inverted Snow-Capped Peak Facets near 8,848m tip */}
         <polygon
@@ -1413,28 +1556,16 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
       </g>
 
       {/* ================================================================
-          LEFT-SIDE ANIMATED DEPTH GAUGE RULER (0m -> 8,848m)
+          LEFT-SIDE FLOATING DEPTH GAUGE RULER (0m -> 8,848m, ZERO BOX BORDER!)
       ================================================================ */}
       <g>
-        {/* Dark vertical ruler rail */}
-        <rect
-          x={42}
-          y={rulerTop - 24}
-          width={196}
-          height={rulerBottom - rulerTop + 60}
-          rx={24}
-          fill="rgba(11, 17, 32, 0.85)"
-          stroke="rgba(125, 211, 252, 0.28)"
-          strokeWidth={3}
-        />
-
-        {/* Ruler vertical spine */}
+        {/* Ruler vertical spine floating directly over pitch-black abyss */}
         <line
           x1={78}
           y1={rulerTop}
           x2={78}
           y2={rulerBottom}
-          stroke="#334155"
+          stroke="#1E293B"
           strokeWidth={6}
           strokeLinecap="round"
         />
@@ -1525,13 +1656,40 @@ const Beat15EverestAbyss: React.FC<{ localFrame: number; fps: number }> = ({
       </g>
 
       {/* ================================================================
-          PITCH-BLACK TRENCH FLOOR + TINY GLOWING CYAN CABLES
+          PITCH-BLACK TRENCH FLOOR + LAYERED ABYSSAL RIDGES + GLOWING CABLES
       ================================================================ */}
       <g transform={`translate(0, ${trenchRiseY})`}>
+        {/* Distant indigo trench ridge */}
         <path
-          d="M 0 960 C 185 935 345 995 565 955 C 760 925 915 985 1080 950 L 1080 1120 L 0 1120 Z"
+          d="M -40 912 C 190 875 370 950 595 900 C 810 855 960 935 1120 895 L 1120 1560 L -40 1560 Z"
+          fill="#0B1330"
+          opacity={0.78}
+        />
+        {/* Swaying bioluminescent deep-sea fronds on right trench edge */}
+        <KurzgesagtKelp
+          x={968}
+          baseY={965}
+          height={110}
+          color="#312E81"
+          accentColor="#818CF8"
+          localFrame={localFrame}
+          phaseOffset={1.2}
+          opacity={0.55}
+        />
+        <KurzgesagtKelp
+          x={1016}
+          baseY={975}
+          height={85}
+          color="#1E3A8A"
+          accentColor="#38BDF8"
+          localFrame={localFrame}
+          phaseOffset={2.8}
+          opacity={0.5}
+        />
+        <path
+          d="M -40 960 C 185 935 345 995 565 955 C 760 925 915 985 1120 950 L 1120 1560 L -40 1560 Z"
           fill="#050B16"
-          stroke="#1E293B"
+          stroke="#1E3A8A"
           strokeWidth={3}
         />
 
@@ -1601,6 +1759,8 @@ export const Part3_Beats11to15: React.FC = () => {
         style={svgFillStyle}
         preserveAspectRatio="xMidYMid meet"
       >
+        <KurzgesagtPatterns prefix="p3" />
+
         {/* Beat 11: local 0 - 90f (global 1350 - 1440f) */}
         {frame >= 0 && frame < 90 ? (
           <Beat11MarketCrash localFrame={frame} fps={fps} />

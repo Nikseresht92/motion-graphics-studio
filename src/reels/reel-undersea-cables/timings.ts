@@ -1,6 +1,6 @@
 import { BGM, SFX } from '../../assets/audio';
 import { SfxCue } from '../../engine';
-import narrationAudio from './narration.mp3';
+import narrationAudio from './voiceover.wav';
 
 export const FPS = 30;
 export const WIDTH = 1080;
@@ -386,7 +386,7 @@ export const LAYOUT_ZONES = {
  */
 export const AUDIO_ASSETS = {
   narration: narrationAudio,
-  bgm: BGM.curiousCircuits,
+  bgm: BGM.minimalTech,
 } as const;
 
 export const BGM_SETTINGS = {

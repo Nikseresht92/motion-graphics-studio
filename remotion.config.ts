@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Config } from "@remotion/cli/config";
 
+const AUDIO_EXTENSIONS = ["wav", "mp3", "m4a", "ogg", "aac"] as const;
 const AUDIO_EXT_RE = /\.(mp3|wav|m4a|ogg|aac)$/i;
 const FALLBACK_DIR = path.resolve(process.cwd(), ".cache", "audio-fallbacks");
 
@@ -61,6 +62,64 @@ function getSilentFallbackPath(ext: string): string {
   return fallbackFile;
 }
 
+/**
+ * Finds a real audio file matching the requested base name with ANY supported
+ * audio extension (.wav, .mp3, .m4a, .ogg, .aac), case-insensitively.
+ * Also treats `voiceover` and `narration` as aliases in the same folder.
+ */
+function findMatchingAudioFile(resolvedPath: string): string | null {
+  if (fs.existsSync(resolvedPath)) {
+    return resolvedPath;
+  }
+
+  const dir = path.dirname(resolvedPath);
+  if (!fs.existsSync(dir)) {
+    return null;
+  }
+
+  const baseName = path.basename(resolvedPath, path.extname(resolvedPath));
+  const lowerBase = baseName.toLowerCase();
+  const candidateBases = [baseName];
+  if (lowerBase === "voiceover") {
+    candidateBases.push("narration");
+  } else if (lowerBase === "narration") {
+    candidateBases.push("voiceover");
+  }
+
+  // Fast direct check across preferred extensions
+  for (const base of candidateBases) {
+    for (const ext of AUDIO_EXTENSIONS) {
+      const candidate = path.join(dir, `${base}.${ext}`);
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+  }
+
+  // Case-insensitive directory scan fallback (handles Minimal-Tech vs minimal-tech or .WAV/.MP3)
+  try {
+    const entries = fs.readdirSync(dir);
+    const lowerBases = new Set(candidateBases.map((b) => b.toLowerCase()));
+    for (const ext of AUDIO_EXTENSIONS) {
+      const matchEntry = entries.find((entry) => {
+        const entryExt = path.extname(entry).slice(1).toLowerCase();
+        if (entryExt !== ext) {
+          return false;
+        }
+        const entryBase = path.basename(entry, path.extname(entry)).toLowerCase();
+        return lowerBases.has(entryBase);
+      });
+      if (matchEntry) {
+        return path.join(dir, matchEntry);
+      }
+    }
+  } catch {
+    // Ignore unreadable directory
+  }
+
+  return null;
+}
+
 Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
@@ -69,8 +128,8 @@ Config.setDefaultPremountInSeconds(2);
 Config.overrideBundlerConfig((currentConfiguration) => {
   const warnedMissing = new Set<string>();
 
-  const missingAudioFallbackPlugin = {
-    name: "missing-audio-fallback",
+  const audioAssetResolverPlugin = {
+    name: "audio-asset-resolver",
     apply(compiler: {
       hooks: {
         normalModuleFactory: {
@@ -93,8 +152,8 @@ Config.overrideBundlerConfig((currentConfiguration) => {
         };
       };
     }) {
-      compiler.hooks.normalModuleFactory.tap("missing-audio-fallback", (nmf) => {
-        nmf.hooks.beforeResolve.tap("missing-audio-fallback", (resolveData) => {
+      compiler.hooks.normalModuleFactory.tap("audio-asset-resolver", (nmf) => {
+        nmf.hooks.beforeResolve.tap("audio-asset-resolver", (resolveData) => {
           if (
             !resolveData ||
             typeof resolveData.request !== "string" ||
@@ -110,7 +169,12 @@ Config.overrideBundlerConfig((currentConfiguration) => {
           }
 
           const resolvedPath = path.resolve(resolveData.context, cleanRequest);
-          if (fs.existsSync(resolvedPath)) {
+          const matchedRealFile = findMatchingAudioFile(resolvedPath);
+
+          if (matchedRealFile) {
+            if (matchedRealFile !== resolvedPath) {
+              resolveData.request = matchedRealFile;
+            }
             return;
           }
 
@@ -130,6 +194,6 @@ Config.overrideBundlerConfig((currentConfiguration) => {
 
   return {
     ...currentConfiguration,
-    plugins: [...(currentConfiguration.plugins ?? []), missingAudioFallbackPlugin],
+    plugins: [...(currentConfiguration.plugins ?? []), audioAssetResolverPlugin],
   };
 });

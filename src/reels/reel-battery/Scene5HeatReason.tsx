@@ -1,33 +1,47 @@
 import React from 'react';
 import {
-  useCurrentFrame,
-  interpolate,
+  AbsoluteFill,
   Easing,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
 } from 'remotion';
-import { PALETTE, SCRIPT, TYPOGRAPHY } from './constants';
-import { SafeStage } from './PaperCanvas';
 import {
-  CutoutBadge,
-  MarkerHighlight,
-  PaperCard,
-  WordReveal,
-} from './MotionText';
-import { BatteryVector } from './BatteryVector';
-import { ShieldCheckVector, ThermometerVector } from './IconsVector';
-import { ParkingEngine } from './ParkingEngine';
+  CameraRig,
+  MOTION_SPRINGS,
+  clamp,
+  lerp,
+  sceneEnvelope,
+  useCinemaEngine,
+} from '../../engine';
+import { SCRIPT, TIMING, TYPOGRAPHY } from './constants';
+import { KURZGESAGT_BATTERY_COLORS } from './kurzgesagtTheme';
+import { ThermalChamberEnvironment } from './props/KurzgesagtBatteryEnvironments';
+import {
+  KurzgesagtBatteryCell,
+  KurzgesagtHealthShield,
+  KurzgesagtThermometer,
+} from './props/KurzgesagtBatteryProps';
+import { KurzgesagtParkingEngine } from './props/KurzgesagtParkingEngine';
+import { KurzgesagtTitleBanner } from './props/KurzgesagtTypography';
 
-// فریم‌های کلیدی هماهنگ با پاراگراف پنجم ویس‌اور (۱:۱۰ تا ۱:۲۷)
-const HEAT_PEAK_FRAME = 360; // 1:22 — اوج داغ شدن و هشدار
-const SAFE_CARD_FRAME = 395; // 1:23.2 — ورود کارت کاهش سرعت هوشمند
+const HEAT_PEAK_FRAME = 360;
+const SAFE_CARD_FRAME = 395;
+const DURATION = TIMING.scene5HeatReason.duration;
 
 export const Scene5HeatReason: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const { safeZone } = useCinemaEngine();
 
-  // ۱. بالا رفتن دمای دماسنج با اوج‌گیری دقیق روی ثانیه 1:22
+  const envOpacity = sceneEnvelope(frame, DURATION, 10, 14);
+
+  // ۱. بالا رفتن دمای دماسنج با اوج‌گیری روی فریم ۳۶۰
   const baseDangerTemp = interpolate(
     frame,
     [20, 260, HEAT_PEAK_FRAME],
-    [0.3, 0.68, 0.97],
+    [0.32, 0.7, 0.97],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
@@ -39,28 +53,39 @@ export const Scene5HeatReason: React.FC = () => {
       ? Math.min(1, baseDangerTemp + Math.sin(frame * 0.32) * 0.03)
       : baseDangerTemp;
 
-  // ۲. شدت لرزش باتری هم‌زمان با بالا رفتن دما
-  const overheatShake = interpolate(frame, [120, HEAT_PEAK_FRAME], [0.8, 4.8], {
+  // ۲. شدت لرزش باتری داغ
+  const overheatShake = interpolate(frame, [120, HEAT_PEAK_FRAME], [0.8, 5.2], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // ۳. تمرکز بصری ملایم روی کارت پایین پس از ورود آن
+  // ۳. ورود فنری کارت خطر و کارت ایمن
+  const dangerPop = spring({
+    frame: Math.max(0, frame - 10),
+    fps,
+    config: MOTION_SPRINGS.pop,
+  });
+
+  const safePop = spring({
+    frame: Math.max(0, frame - SAFE_CARD_FRAME),
+    fps,
+    config: MOTION_SPRINGS.pop,
+  });
+
+  const safeProgress = clamp((frame - SAFE_CARD_FRAME) / 24, 0, 1);
+
   const dangerCardOpacity = interpolate(
     frame,
     [SAFE_CARD_FRAME, SAFE_CARD_FRAME + 22],
-    [1, 0.86],
-    {
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-    }
+    [1, 0.78],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
-  // ۴. دمای خنک و درصد شارژ آرام در کارت ایمن (کارت پایین)
+  // ۴. دمای خنک، درصد آرام و تیک سپر محافظ
   const safeTemp = interpolate(
     frame,
     [SAFE_CARD_FRAME + 6, SAFE_CARD_FRAME + 65],
-    [0.5, 0.24],
+    [0.52, 0.22],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
@@ -68,260 +93,325 @@ export const Scene5HeatReason: React.FC = () => {
     }
   );
 
-  const safePercent = interpolate(
+  const safePercent = interpolate(frame, [SAFE_CARD_FRAME, 505], [82, 95], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  const shieldCheckP = interpolate(
     frame,
-    [SAFE_CARD_FRAME, 505],
-    [82, 95],
+    [SAFE_CARD_FRAME + 14, SAFE_CARD_FRAME + 36],
+    [0, 1],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
+      easing: Easing.out(Easing.cubic),
     }
   );
 
   const showSafeCard = frame >= SAFE_CARD_FRAME;
 
   return (
-    <SafeStage justifyContent="space-between" gap={20}>
-      {/* بخش بالایی: برچسب و تیتر دلیل فنی */}
-      <div
-        style={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 14,
-        }}
+    <AbsoluteFill style={{ opacity: envOpacity }}>
+      {/* بنر تیتر بالا */}
+      <KurzgesagtTitleBanner
+        eyebrow={
+          showSafeCard ? 'راهکار هوشمند گوشی' : 'دلیل کاهش سرعت بعد از ۸۰٪'
+        }
+        text={
+          showSafeCard
+            ? 'کاهش سرعت *هوشمند* برای محافظت'
+            : 'اگه سرعت *کم نشه* چی می‌شه؟'
+        }
+        accentColor={
+          showSafeCard
+            ? KURZGESAGT_BATTERY_COLORS.textMint
+            : KURZGESAGT_BATTERY_COLORS.textCoral
+        }
+        fontSize={46}
+        startFrame={2}
+      />
+
+      <CameraRig
+        keyframes={[
+          { frame: 0, zoom: 0.98, panX: 0, panY: 8 },
+          { frame: 40, zoom: 1.0, panX: 0, panY: 0 },
+          { frame: HEAT_PEAK_FRAME, zoom: 1.04, panX: 0, panY: -10 },
+          { frame: SAFE_CARD_FRAME + 16, zoom: 1.0, panX: 0, panY: 0 },
+          { frame: DURATION, zoom: 1.01, panX: 0, panY: 0 },
+        ]}
+        impacts={[
+          { frame: HEAT_PEAK_FRAME, intensity: 14, duration: 18 },
+          { frame: SAFE_CARD_FRAME + 12, intensity: 8, duration: 12 },
+        ]}
+        handheld={0.2}
+        handheldSeed={55}
       >
-        <CutoutBadge
-          label="دلیل کاهش سرعت"
-          bgColor={PALETTE.accentRed}
-          textColor={PALETTE.cardBg}
-          delay={0}
-        />
-
-        <WordReveal
-          text={SCRIPT.heatTitle}
-          delay={6}
-          stagger={3}
-          fontSize={50}
-          fontWeight={900}
-          lineHeight={1.35}
-        />
-      </div>
-
-      {/* کارت ۱: شارژ سریع بعد از ۸۰٪ (ترافیک پارکینگ پُر + داغ شدن باتری) */}
-      <div style={{ width: '100%', opacity: dangerCardOpacity }}>
-        <PaperCard
-          delay={12}
-          shadowColor={PALETTE.accentRed}
-          padding="20px 26px"
-        >
-          <div
+        <AbsoluteFill>
+          {/* محیط حرارتی و گذار به شفق خنک ایمن */}
+          <svg
+            viewBox="0 0 1080 1920"
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-              direction: 'rtl',
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              display: 'block',
             }}
           >
-            {/* هدر کارت قرمز */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 32,
-                  fontWeight: 900,
-                  color: PALETTE.accentRed,
-                }}
-              >
-                {SCRIPT.heatDangerTitle}
-              </div>
-              <div
-                style={{
-                  backgroundColor: PALETTE.accentRed,
-                  color: PALETTE.cardBg,
-                  border: `3px solid ${PALETTE.ink}`,
-                  borderRadius: 12,
-                  padding: '4px 16px',
-                  fontSize: 22,
-                  fontWeight: 900,
-                  fontFamily: TYPOGRAPHY.fontFamily,
-                }}
-              >
-                فشار و گرما ✕
-              </div>
-            </div>
+            <ThermalChamberEnvironment
+              heatLevel={dangerTemp}
+              safeProgress={safeProgress}
+            />
+          </svg>
 
-            {/* ردیف بصری: ترافیک پارکینگ پُر -> باتری داغ + دماسنج قرمز */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 20,
-                direction: 'ltr',
-              }}
-            >
-              <ParkingEngine
-                mode="overheat-rush"
-                width={265}
-                showBatteryCap={false}
-                showLiveHeader={false}
-              />
-
-              {/* فلش جهت علت و معلول */}
-              <svg width="42" height="36" viewBox="0 0 42 36" fill="none">
-                <path
-                  d="M4 18 H34 M24 8 L35 18 L24 28"
-                  stroke={PALETTE.accentRed}
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-              <BatteryVector
-                percentage={88}
-                width={148}
-                mode="overheat"
-                showThresholdLine={false}
-                showLightning
-                showPercentageText={false}
-                shakeIntensity={overheatShake}
-              />
-
-              <ThermometerVector level={dangerTemp} size={138} />
-            </div>
-
-            {/* زیرنویس توضیحی کارت قرمز */}
-            <div
-              style={{
-                fontSize: 27,
-                fontWeight: 800,
-                color: PALETTE.ink,
-                textAlign: 'center',
-                lineHeight: 1.4,
-              }}
-            >
-              فشار به باتری،{' '}
-              <MarkerHighlight
-                delay={HEAT_PEAK_FRAME}
-                color={PALETTE.accentGold}
-              >
-                داغ شدن
-              </MarkerHighlight>{' '}
-              و خرابی زودتر
-            </div>
-          </div>
-        </PaperCard>
-      </div>
-
-      {/* کارت ۲: کاهش سرعت هوشمند (دمای ایمن + سپر محافظ سلامت باتری) */}
-      <div style={{ width: '100%', minHeight: 392 }}>
-        {showSafeCard && (
-          <PaperCard
-            delay={SAFE_CARD_FRAME}
-            shadowColor={PALETTE.chargeFast}
-            padding="20px 26px"
+          {/* ستون دو کارت مقایسه‌ای (خطر حرارتی در بالا + حفاظت هوشمند در پایین) */}
+          <div
+            style={{
+              position: 'absolute',
+              top: safeZone.top + 236,
+              left: safeZone.left - 6,
+              right: safeZone.right - 6,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 24,
+              fontFamily: TYPOGRAPHY.fontFamily,
+            }}
           >
+            {/* کارت ۱: شارژ سریع بعد از ۸۰٪ (ترافیک + داغ شدن) */}
             <div
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 14,
-                direction: 'rtl',
+                width: '100%',
+                borderRadius: 28,
+                backgroundColor: KURZGESAGT_BATTERY_COLORS.plateBg,
+                border: `3.5px solid ${KURZGESAGT_BATTERY_COLORS.heatRed}`,
+                boxShadow: `0 10px 0 ${KURZGESAGT_BATTERY_COLORS.plateShadow}, 0 20px 40px rgba(255, 45, 85, 0.25)`,
+                padding: '20px 26px',
+                opacity: clamp(dangerPop * 1.5, 0, 1) * dangerCardOpacity,
+                transform: `translate3d(0, ${lerp(24, 0, dangerPop).toFixed(
+                  1
+                )}px, 0) scale(${lerp(0.92, 1, clamp(dangerPop, 0, 1)).toFixed(
+                  4
+                )})`,
               }}
             >
-              {/* هدر کارت سبز */}
               <div
                 style={{
                   display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
+                  flexDirection: 'column',
+                  gap: 14,
+                  direction: 'rtl',
                 }}
               >
+                {/* هدر کارت قرمز */}
                 <div
                   style={{
-                    fontSize: 32,
-                    fontWeight: 900,
-                    color: PALETTE.chargeFast,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
                   }}
                 >
-                  {SCRIPT.heatSafeTitle}
+                  <div
+                    style={{
+                      fontSize: 31,
+                      fontWeight: 900,
+                      color: KURZGESAGT_BATTERY_COLORS.textCoral,
+                    }}
+                  >
+                    {SCRIPT.heatDangerTitle}
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: KURZGESAGT_BATTERY_COLORS.heatRed,
+                      color: '#FFFFFF',
+                      borderRadius: 12,
+                      padding: '5px 16px',
+                      fontSize: 21,
+                      fontWeight: 900,
+                    }}
+                  >
+                    فشار و گرما ✕
+                  </div>
                 </div>
+
+                {/* ردیف بصری: ترافیک پارکینگ -> باتری داغ + دماسنج سرخ */}
                 <div
                   style={{
-                    backgroundColor: PALETTE.chargeFast,
-                    color: PALETTE.cardBg,
-                    border: `3px solid ${PALETTE.ink}`,
-                    borderRadius: 12,
-                    padding: '4px 16px',
-                    fontSize: 22,
-                    fontWeight: 900,
-                    fontFamily: TYPOGRAPHY.fontFamily,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 18,
+                    direction: 'ltr',
                   }}
                 >
-                  ایمن و کنترل‌شده ✓
+                  <KurzgesagtParkingEngine
+                    mode="overheat-rush"
+                    width={255}
+                    showBatteryCap={false}
+                    showLiveHeader={false}
+                  />
+
+                  <svg width={44} height={38} viewBox="0 0 44 38" fill="none">
+                    <path
+                      d="M 4 19 H 36 M 25 8 L 37 19 L 25 30"
+                      stroke={KURZGESAGT_BATTERY_COLORS.heatRed}
+                      strokeWidth={6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+
+                  <svg width={144} height={224} viewBox="-145 -220 290 440">
+                    <KurzgesagtBatteryCell
+                      scale={0.95}
+                      percentage={88}
+                      mode="overheat"
+                      showThresholdLine={false}
+                      showLightning
+                      showPercentageText={false}
+                      shakeIntensity={overheatShake}
+                    />
+                  </svg>
+
+                  <svg width={104} height={198} viewBox="-64 -108 128 220">
+                    <KurzgesagtThermometer scale={0.98} level={dangerTemp} />
+                  </svg>
                 </div>
-              </div>
 
-              {/* ردیف بصری: باتری آرام + دماسنج خنک + سپر تیک‌دار */}
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 44,
-                  direction: 'ltr',
-                }}
-              >
-                <BatteryVector
-                  percentage={safePercent}
-                  width={148}
-                  mode="slow"
-                  showThresholdLine={false}
-                  showLightning
-                  showPercentageText={false}
-                />
-
-                <ThermometerVector level={safeTemp} size={138} />
-
-                <ShieldCheckVector size={142} delay={SAFE_CARD_FRAME + 14} />
-              </div>
-
-              {/* زیرنویس توضیحی کارت سبز */}
-              <div
-                style={{
-                  fontSize: 27,
-                  fontWeight: 800,
-                  color: PALETTE.ink,
-                  textAlign: 'center',
-                  lineHeight: 1.4,
-                }}
-              >
-                پر شدن ایمن و{' '}
-                <MarkerHighlight
-                  delay={SAFE_CARD_FRAME + 24}
-                  color={PALETTE.accentGold}
+                {/* زیرنویس توضیحی کارت قرمز */}
+                <div
+                  style={{
+                    fontSize: 27,
+                    fontWeight: 800,
+                    color: KURZGESAGT_BATTERY_COLORS.textPrimary,
+                    textAlign: 'center',
+                    lineHeight: 1.4,
+                  }}
                 >
-                  حفظ عمر باتری
-                </MarkerHighlight>
+                  فشار به باتری،{' '}
+                  <span style={{ color: KURZGESAGT_BATTERY_COLORS.textGold }}>
+                    داغ شدن
+                  </span>{' '}
+                  و خرابی زودتر
+                </div>
               </div>
             </div>
-          </PaperCard>
-        )}
-      </div>
-    </SafeStage>
+
+            {/* کارت ۲: کاهش سرعت هوشمند (دمای ایمن + سپر سلامت) */}
+            {showSafeCard ? (
+              <div
+                style={{
+                  width: '100%',
+                  borderRadius: 28,
+                  backgroundColor: KURZGESAGT_BATTERY_COLORS.plateBg,
+                  border: `3.5px solid ${KURZGESAGT_BATTERY_COLORS.mint}`,
+                  boxShadow: `0 10px 0 ${KURZGESAGT_BATTERY_COLORS.plateShadow}, 0 20px 44px rgba(34, 223, 158, 0.28)`,
+                  padding: '20px 26px',
+                  opacity: clamp(safePop * 1.5, 0, 1),
+                  transform: `translate3d(0, ${lerp(34, 0, safePop).toFixed(
+                    1
+                  )}px, 0) scale(${lerp(0.9, 1, clamp(safePop, 0, 1)).toFixed(
+                    4
+                  )})`,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 14,
+                    direction: 'rtl',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: 31,
+                        fontWeight: 900,
+                        color: KURZGESAGT_BATTERY_COLORS.textMint,
+                      }}
+                    >
+                      {SCRIPT.heatSafeTitle}
+                    </div>
+                    <div
+                      style={{
+                        backgroundColor: KURZGESAGT_BATTERY_COLORS.mint,
+                        color: KURZGESAGT_BATTERY_COLORS.plateBg,
+                        borderRadius: 12,
+                        padding: '5px 16px',
+                        fontSize: 21,
+                        fontWeight: 900,
+                      }}
+                    >
+                      ایمن و کنترل‌شده ✓
+                    </div>
+                  </div>
+
+                  {/* ردیف بصری: باتری آرام + دماسنج خنک + سپر محافظ */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 44,
+                      direction: 'ltr',
+                    }}
+                  >
+                    <svg width={144} height={224} viewBox="-145 -220 290 440">
+                      <KurzgesagtBatteryCell
+                        scale={0.95}
+                        percentage={safePercent}
+                        mode="slow"
+                        showThresholdLine={false}
+                        showLightning
+                        showPercentageText={false}
+                      />
+                    </svg>
+
+                    <svg width={104} height={198} viewBox="-64 -108 128 220">
+                      <KurzgesagtThermometer scale={0.98} level={safeTemp} />
+                    </svg>
+
+                    <svg width={150} height={186} viewBox="-90 -96 180 202">
+                      <KurzgesagtHealthShield
+                        scale={1.06}
+                        checkProgress={shieldCheckP}
+                      />
+                    </svg>
+                  </div>
+
+                  <div
+                    style={{
+                      fontSize: 27,
+                      fontWeight: 800,
+                      color: KURZGESAGT_BATTERY_COLORS.textPrimary,
+                      textAlign: 'center',
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    پر شدن ایمن و{' '}
+                    <span style={{ color: KURZGESAGT_BATTERY_COLORS.textMint }}>
+                      حفظ عمر باتری
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </AbsoluteFill>
+      </CameraRig>
+    </AbsoluteFill>
   );
 };

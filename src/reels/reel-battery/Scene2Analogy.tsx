@@ -1,101 +1,119 @@
 import React from 'react';
 import {
+  AbsoluteFill,
+  Easing,
   Sequence,
+  interpolate,
+  spring,
   useCurrentFrame,
   useVideoConfig,
-  spring,
-  interpolate,
-  Easing,
 } from 'remotion';
-import { PALETTE, SCRIPT, TYPOGRAPHY } from './constants';
-import { SafeStage } from './PaperCanvas';
 import {
-  CutoutBadge,
-  MarkerHighlight,
-  PaperCard,
-  WordReveal,
-} from './MotionText';
-import { BatteryVector } from './BatteryVector';
-import { EnergyBoltIcon } from './IconsVector';
-import { StandaloneCar } from './ParkingLotVector';
-import { ParkingEngine } from './ParkingEngine';
+  CameraRig,
+  MOTION_SPRINGS,
+  clamp,
+  lerp,
+  sceneEnvelope,
+} from '../../engine';
+import { SCRIPT, TIMING, TYPOGRAPHY } from './constants';
+import { KURZGESAGT_BATTERY_COLORS } from './kurzgesagtTheme';
+import { BlueprintLabEnvironment } from './props/KurzgesagtBatteryEnvironments';
+import {
+  KurzgesagtBatteryCell,
+  KurzgesagtBoltCore,
+  KurzgesagtIonBuddy,
+} from './props/KurzgesagtBatteryProps';
+import { KurzgesagtParkingEngine } from './props/KurzgesagtParkingEngine';
+import { KurzgesagtStandaloneCar } from './props/KurzgesagtParkingLot';
+import {
+  KurzgesagtBottomPlate,
+  KurzgesagtTitleBanner,
+} from './props/KurzgesagtTypography';
 
-// فریم‌های کلیدی هماهنگ با پاراگراف دوم ویس‌اور
-const MORPH_START = 210;       // شروع تبدیل باتری به پارکینگ
-const PARKING_SEQ_START = 235; // شروع حرکت ۳ ماشین نمونه داخل پارکینگ
-const POWER_CARD_FRAME = 330;  // ورود کارت معادله «برق = ماشین‌ها»
+const MORPH_START = 210;
+const PARKING_SEQ_START = 235;
+const POWER_CARD_FRAME = 330;
+const DURATION = TIMING.scene2Analogy.duration;
 
-interface CrossedMythPillProps {
+const CrossedMythBadge: React.FC<{
+  x: number;
+  y: number;
   label: string;
   enterFrame: number;
   strikeFrame: number;
-}
-
-/** برچسب باور اشتباه که با خط قرمز مورب خط می‌خورد */
-const CrossedMythPill: React.FC<CrossedMythPillProps> = ({
-  label,
-  enterFrame,
-  strikeFrame,
-}) => {
+}> = ({ x, y, label, enterFrame, strikeFrame }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   const pop = spring({
     frame: Math.max(0, frame - enterFrame),
     fps,
-    config: { damping: 13, stiffness: 150 },
+    config: MOTION_SPRINGS.pop,
+  });
+  const strikeP = interpolate(frame, [strikeFrame, strikeFrame + 14], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
   });
 
-  const strikeProgress = interpolate(
-    frame,
-    [strikeFrame, strikeFrame + 14],
-    [0, 1],
-    {
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-      easing: Easing.out(Easing.cubic),
-    }
-  );
+  if (frame < enterFrame) return null;
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: PALETTE.cardBg,
-        border: `4px solid ${PALETTE.ink}`,
-        boxShadow: `7px 7px 0px ${PALETTE.shadowHard}`,
-        borderRadius: 18,
-        padding: '14px 28px',
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: 30,
-        fontWeight: 800,
-        color: PALETTE.inkMuted,
-        direction: 'rtl',
-        transform: `scale(${pop})`,
-        opacity: interpolate(pop, [0, 0.35], [0, 1], {
-          extrapolateRight: 'clamp',
-        }),
-      }}
+    <g
+      transform={`translate(${x} ${y}) scale(${clamp(pop, 0, 1).toFixed(3)})`}
+      opacity={clamp(pop * 1.5, 0, 1)}
     >
-      <span>{label}</span>
-      {/* خط قرمز خط‌زدن از راست به چپ */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 14,
-          right: 14,
-          top: '50%',
-          height: 6,
-          backgroundColor: PALETTE.accentRed,
-          borderRadius: 4,
-          transformOrigin: 'right center',
-          transform: `translateY(-50%) rotate(-5deg) scaleX(${strikeProgress})`,
-        }}
+      <rect
+        x={-136}
+        y={-32}
+        width={272}
+        height={68}
+        rx={20}
+        fill={KURZGESAGT_BATTERY_COLORS.plateShadow}
+        transform="translate(0 7)"
       />
-    </div>
+      <rect
+        x={-136}
+        y={-32}
+        width={272}
+        height={68}
+        rx={20}
+        fill={KURZGESAGT_BATTERY_COLORS.plateBg}
+        stroke={
+          strikeP > 0.2
+            ? KURZGESAGT_BATTERY_COLORS.heatRed
+            : KURZGESAGT_BATTERY_COLORS.violetLight
+        }
+        strokeWidth={3.5}
+      />
+      <text
+        x={0}
+        y={11}
+        textAnchor="middle"
+        fill={
+          strikeP > 0.4
+            ? '#9AA6D1'
+            : KURZGESAGT_BATTERY_COLORS.textPrimary
+        }
+        fontSize={30}
+        fontWeight={900}
+        fontFamily="Vazirmatn, sans-serif"
+      >
+        {label}
+      </text>
+      {/* خط قرمز ضربدر مورب روی باور اشتباه */}
+      {strikeP > 0.01 ? (
+        <line
+          x1={116}
+          y1={-16}
+          x2={lerp(116, -116, strikeP)}
+          y2={lerp(-16, 20, strikeP)}
+          stroke={KURZGESAGT_BATTERY_COLORS.heatRed}
+          strokeWidth={8}
+          strokeLinecap="round"
+        />
+      ) : null}
+    </g>
   );
 };
 
@@ -103,7 +121,8 @@ export const Scene2Analogy: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // ۱. خروج نرم لایه باتری و باورهای اشتباه هنگام تبدیل به پارکینگ
+  const envOpacity = sceneEnvelope(frame, DURATION, 10, 14);
+
   const batteryMorphOut = interpolate(
     frame,
     [MORPH_START, MORPH_START + 22],
@@ -118,233 +137,223 @@ export const Scene2Analogy: React.FC = () => {
   const batteryScale = interpolate(
     frame,
     [MORPH_START, MORPH_START + 22],
-    [1, 1.18],
+    [1.12, 1.38],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     }
   );
 
-  // ۲. ورود فنری نقشه پارکینگ دقیقاً روی جای باتری
   const parkingPop = spring({
     frame: Math.max(0, frame - (MORPH_START + 8)),
     fps,
-    config: { damping: 14, stiffness: 120 },
+    config: MOTION_SPRINGS.pop,
   });
 
-  const parkingScale = interpolate(parkingPop, [0, 1], [0.82, 1]);
-  const parkingOpacity = interpolate(parkingPop, [0, 0.35], [0, 1], {
-    extrapolateRight: 'clamp',
-  });
+  const parkingScale = lerp(0.8, 1, clamp(parkingPop, 0, 1));
+  const parkingOpacity = clamp(parkingPop * 1.8, 0, 1);
+  const morphProgress = clamp((frame - MORPH_START) / 28, 0, 1);
 
-  // ۳. ورود فنری آیکون‌های داخل کارت «برق = ماشین‌ها»
-  const carFloat = Math.sin((frame - POWER_CARD_FRAME) * 0.14) * 5;
   const showParking = frame >= MORPH_START + 6;
-  const showPowerCard = frame >= POWER_CARD_FRAME;
+  const carFloat = Math.sin((frame - POWER_CARD_FRAME) * 0.14) * 5;
 
   return (
-    <SafeStage justifyContent="space-between" gap={20}>
-      {/* بخش بالایی: برچسب و تیتر معرفی استعاره */}
-      <div
-        style={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 16,
-        }}
-      >
-        <CutoutBadge
-          label={SCRIPT.analogyTitle}
-          bgColor={PALETTE.accentGold}
-          textColor={PALETTE.ink}
-          delay={4}
-        />
+    <AbsoluteFill style={{ opacity: envOpacity }}>
+      {/* بنر تیتر بالا */}
+      <KurzgesagtTitleBanner
+        eyebrow={SCRIPT.analogyTitle}
+        text="*باتری گوشی* = یک *پارکینگ بزرگ*"
+        accentColor={
+          frame >= MORPH_START
+            ? KURZGESAGT_BATTERY_COLORS.textMint
+            : KURZGESAGT_BATTERY_COLORS.textGold
+        }
+        fontSize={48}
+        startFrame={3}
+      />
 
-        <WordReveal
-          text={`${SCRIPT.analogyBatteryLabel} = ${SCRIPT.analogyParkingLabel}`}
-          delay={12}
-          stagger={3}
-          fontSize={48}
-          fontWeight={900}
-          lineHeight={1.38}
-        />
-      </div>
-
-      {/* بخش میانی: صحنه تبدیل بصری باتری به پارکینگ */}
-      <div
-        style={{
-          position: 'relative',
-          width: '100%',
-          height: 600,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
+      <CameraRig
+        keyframes={[
+          { frame: 0, zoom: 0.98, panX: 0, panY: 8 },
+          { frame: 40, zoom: 1.0, panX: 0, panY: 0 },
+          { frame: MORPH_START, zoom: 1.05, panX: 0, panY: -6 },
+          { frame: MORPH_START + 30, zoom: 1.0, panX: 0, panY: 0 },
+          { frame: DURATION, zoom: 1.02, panX: 0, panY: -8 },
+        ]}
+        impacts={[{ frame: MORPH_START + 10, intensity: 10, duration: 14 }]}
+        handheld={0.18}
+        handheldSeed={22}
       >
-        {/* لایه الف: باتری + دو باور اشتباه خط‌خورده (فریم ۰ تا ۱۰۰) */}
-        {batteryMorphOut > 0.01 && (
-          <div
+        <AbsoluteFill>
+          {/* لایه محیط کیهانی و فاز الف (باتری + باورهای خط‌خورده) */}
+          <svg
+            viewBox="0 0 1080 1920"
             style={{
               position: 'absolute',
               inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: 28,
-              opacity: batteryMorphOut,
-              transform: `scale(${batteryScale})`,
+              width: '100%',
+              height: '100%',
+              display: 'block',
             }}
           >
+            <BlueprintLabEnvironment morphProgress={morphProgress} />
+
+            {batteryMorphOut > 0.01 ? (
+              <g opacity={batteryMorphOut}>
+                <CrossedMythBadge
+                  x={354}
+                  y={612}
+                  label="خرابی شارژر"
+                  enterFrame={10}
+                  strikeFrame={55}
+                />
+                <CrossedMythBadge
+                  x={678}
+                  y={612}
+                  label="مشکل باتری"
+                  enterFrame={45}
+                  strikeFrame={105}
+                />
+
+                <KurzgesagtBatteryCell
+                  x={516}
+                  y={945}
+                  scale={batteryScale}
+                  percentage={54}
+                  mode="fast"
+                  showThresholdLine={false}
+                  showLightning
+                  showPercentageText={false}
+                />
+
+                <KurzgesagtIonBuddy
+                  x={262}
+                  y={900}
+                  scale={0.95}
+                  mood="confused"
+                />
+                <KurzgesagtIonBuddy
+                  x={772}
+                  y={960}
+                  scale={0.92}
+                  mood="happy"
+                  color={KURZGESAGT_BATTERY_COLORS.gold}
+                />
+              </g>
+            ) : null}
+          </svg>
+
+          {/* لایه ب: نقشه پارکینگ اتمی نئونی با ورود ۳ ماشین نمونه */}
+          {showParking ? (
             <div
               style={{
+                position: 'absolute',
+                top: 505,
+                left: 68,
+                right: 120,
+                height: 675,
                 display: 'flex',
-                flexDirection: 'row',
                 justifyContent: 'center',
                 alignItems: 'center',
-                gap: 22,
-                flexWrap: 'wrap',
+                opacity: parkingOpacity,
+                transform: `scale(${parkingScale.toFixed(4)})`,
               }}
             >
-              <CrossedMythPill
-                label="خرابی شارژر"
-                enterFrame={10}
-                strikeFrame={55}
-              />
-              <CrossedMythPill
-                label="مشکل باتری"
-                enterFrame={45}
-                strikeFrame={105}
-              />
+              <Sequence from={PARKING_SEQ_START} layout="none">
+                <KurzgesagtParkingEngine
+                  mode="preview"
+                  width={635}
+                  showBatteryCap
+                  showLiveHeader={false}
+                  customHeaderLabel="پارکینگ داخل باتری"
+                />
+              </Sequence>
             </div>
+          ) : null}
+        </AbsoluteFill>
+      </CameraRig>
 
-            <BatteryVector
-              percentage={50}
-              width={255}
-              mode="fast"
-              showThresholdLine={false}
-              showLightning
-              showPercentageText={false}
-            />
-          </div>
-        )}
-
-        {/* لایه ب: نقشه دید از بالای پارکینگ با ورود ۳ ماشین نمونه */}
-        {showParking && (
+      {/* کارت معادله پایین: برق = ماشین‌ها */}
+      <KurzgesagtBottomPlate
+        accentColor={KURZGESAGT_BATTERY_COLORS.textGold}
+        startFrame={POWER_CARD_FRAME}
+        padding="20px 28px"
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 20,
+            direction: 'rtl',
+            fontFamily: TYPOGRAPHY.fontFamily,
+          }}
+        >
           <div
             style={{
-              position: 'absolute',
-              inset: 0,
+              flex: 1,
               display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              opacity: parkingOpacity,
-              transform: `scale(${parkingScale})`,
+              flexDirection: 'column',
+              gap: 8,
             }}
-          >
-            <Sequence from={PARKING_SEQ_START} layout="none">
-              <ParkingEngine
-                mode="preview"
-                width={630}
-                showBatteryCap
-                showLiveHeader={false}
-                customHeaderLabel="پارکینگ داخل باتری"
-              />
-            </Sequence>
-          </div>
-        )}
-      </div>
-
-      {/* بخش پایینی: کارت معادله بصری «برق = ماشین‌ها» */}
-      <div style={{ width: '100%', minHeight: 220 }}>
-        {showPowerCard && (
-          <PaperCard
-            delay={POWER_CARD_FRAME}
-            shadowColor={PALETTE.chargeFast}
-            padding="24px 32px"
           >
             <div
               style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 24,
-                direction: 'rtl',
+                fontSize: 38,
+                fontWeight: 900,
+                color: KURZGESAGT_BATTERY_COLORS.textGold,
+                lineHeight: 1.28,
               }}
             >
-              {/* متن توضیحی سمت راست */}
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 38,
-                    fontWeight: 900,
-                    color: PALETTE.ink,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  <MarkerHighlight
-                    delay={POWER_CARD_FRAME + 12}
-                    color={PALETTE.accentGold}
-                  >
-                    {SCRIPT.analogyPowerLabel}
-                  </MarkerHighlight>
-                </div>
-                <div
-                  style={{
-                    fontSize: 28,
-                    fontWeight: 700,
-                    color: PALETTE.inkMuted,
-                    lineHeight: 1.45,
-                  }}
-                >
-                  ماشین‌هایی که میان تا توی جایگاه‌ها پارک کنن
-                </div>
-              </div>
-
-              {/* معادله تصویری: برق = ماشین */}
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 14,
-                  direction: 'ltr',
-                  flexShrink: 0,
-                }}
-              >
-                <EnergyBoltIcon size={92} bgColor={PALETTE.accentGold} />
-                <span
-                  style={{
-                    fontSize: 44,
-                    fontWeight: 900,
-                    color: PALETTE.ink,
-                  }}
-                >
-                  =
-                </span>
-                <div style={{ transform: `translateY(${carFloat}px)` }}>
-                  <StandaloneCar
-                    width={84}
-                    color={PALETTE.chargeFast}
-                    angle={-12}
-                    headlightsOn
-                    showBolt
-                  />
-                </div>
-              </div>
+              {SCRIPT.analogyPowerLabel}
             </div>
-          </PaperCard>
-        )}
-      </div>
-    </SafeStage>
+            <div
+              style={{
+                fontSize: 26,
+                fontWeight: 700,
+                color: KURZGESAGT_BATTERY_COLORS.textSecondary,
+                lineHeight: 1.42,
+              }}
+            >
+              ماشین‌هایی که میان تا توی جایگاه‌ها پارک کنن
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 14,
+              direction: 'ltr',
+              flexShrink: 0,
+            }}
+          >
+            <svg width={94} height={94} viewBox="-62 -62 124 124">
+              <KurzgesagtBoltCore scale={0.96} />
+            </svg>
+            <span
+              style={{
+                fontSize: 44,
+                fontWeight: 900,
+                color: KURZGESAGT_BATTERY_COLORS.textPrimary,
+              }}
+            >
+              =
+            </span>
+            <div style={{ transform: `translateY(${carFloat.toFixed(1)}px)` }}>
+              <KurzgesagtStandaloneCar
+                width={84}
+                color={KURZGESAGT_BATTERY_COLORS.cyan}
+                angle={-12}
+                headlightsOn
+                showBolt
+              />
+            </div>
+          </div>
+        </div>
+      </KurzgesagtBottomPlate>
+    </AbsoluteFill>
   );
 };

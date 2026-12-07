@@ -1,154 +1,189 @@
 import React from 'react';
 import {
+  AbsoluteFill,
+  Easing,
+  interpolate,
+  spring,
   useCurrentFrame,
   useVideoConfig,
-  spring,
-  interpolate,
-  Easing,
 } from 'remotion';
-import { PALETTE, SCRIPT, TYPOGRAPHY } from './constants';
-import { SafeStage } from './PaperCanvas';
 import {
-  CutoutBadge,
-  MarkerHighlight,
-  PaperCard,
-  WordReveal,
-} from './MotionText';
-import { ParkingEngine, getParkingChargePercent } from './ParkingEngine';
-import { SpeedGaugeVector } from './IconsVector';
+  CameraRig,
+  MOTION_SPRINGS,
+  clamp,
+  lerp,
+  sceneEnvelope,
+  toPersianDigits,
+} from '../../engine';
+import { SCRIPT, TIMING, TYPOGRAPHY } from './constants';
+import { KURZGESAGT_BATTERY_COLORS } from './kurzgesagtTheme';
+import { TurboHighwayEnvironment } from './props/KurzgesagtBatteryEnvironments';
+import {
+  KurzgesagtIonBuddy,
+  KurzgesagtSpeedGauge,
+} from './props/KurzgesagtBatteryProps';
+import {
+  KurzgesagtParkingEngine,
+  getParkingChargePercent,
+} from './props/KurzgesagtParkingEngine';
+import {
+  KurzgesagtBottomPlate,
+  KurzgesagtTitleBanner,
+} from './props/KurzgesagtTypography';
 
-/** تبدیل اعداد انگلیسی به فارسی */
-const toPersianDigits = (value: number | string): string => {
-  const digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-  return String(value).replace(/\d/g, (d) => digits[Number(d)]);
-};
+const DURATION = TIMING.scene3EmptyLot.duration;
 
 export const Scene3EmptyLot: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // ۱. درصد زنده هماهنگ با موتور پارکینگ (۰ تا ۸۰ درصد)
+  const envOpacity = sceneEnvelope(frame, DURATION, 10, 14);
+
   const chargePercent = getParkingChargePercent('fast-fill', frame);
   const reached80 = chargePercent >= 80;
 
-  // ۲. ورود فنری نقشه پارکینگ
   const boardEntrance = spring({
     frame,
     fps,
-    config: { damping: 14, stiffness: 130 },
+    config: MOTION_SPRINGS.pop,
   });
 
-  const boardScale = interpolate(boardEntrance, [0, 1], [0.9, 1]);
-  const boardOpacity = interpolate(boardEntrance, [0, 0.35], [0, 1], {
-    extrapolateRight: 'clamp',
-  });
-
-  // ۳. مقدار عقربه سرعت‌سنج (بالا و پرانرژی در طول شارژ سریع)
-  const baseSpeed = interpolate(frame, [0, 22], [0.25, 0.9], {
+  const baseSpeed = interpolate(frame, [0, 22], [0.25, 0.91], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.out(Easing.cubic),
   });
-  // لرزش جزئی و زنده عقربه هنگام شارژ سریع
+
   const liveSpeed = reached80
-    ? 0.85
+    ? 0.86
     : Math.min(0.96, baseSpeed + Math.sin(frame * 0.35) * 0.035);
 
-  // ۴. جهش ظریف عدد درصد هنگام رسیدن به ۸۰٪
   const badgePop = spring({
     frame: reached80 ? Math.max(0, frame - 404) : 0,
     fps,
     config: { damping: 10, stiffness: 180 },
   });
   const percentScale = reached80
-    ? interpolate(badgePop, [0, 0.5, 1], [1, 1.14, 1])
+    ? interpolate(badgePop, [0, 0.5, 1], [1, 1.15, 1])
     : 1;
 
   return (
-    <SafeStage justifyContent="space-between" gap={18}>
-      {/* بخش بالایی: برچسب بازه ۰ تا ۸۰ درصد و تیتر اصلی */}
-      <div
-        style={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 14,
-        }}
+    <AbsoluteFill style={{ opacity: envOpacity }}>
+      {/* بنر تیتر بالا */}
+      <KurzgesagtTitleBanner
+        eyebrow={SCRIPT.emptyBadge}
+        text="پارکینگ *خالیه* — شارژ سریع"
+        accentColor={
+          reached80
+            ? KURZGESAGT_BATTERY_COLORS.textMint
+            : KURZGESAGT_BATTERY_COLORS.textCyan
+        }
+        fontSize={48}
+        startFrame={2}
+      />
+
+      <CameraRig
+        keyframes={[
+          { frame: 0, zoom: 0.97, panX: 0, panY: 8 },
+          { frame: 34, zoom: 1.0, panX: 0, panY: 0 },
+          { frame: 240, zoom: 1.03, panX: 0, panY: -8 },
+          { frame: 404, zoom: 1.05, panX: 0, panY: -4 },
+          { frame: DURATION, zoom: 1.0, panX: 0, panY: 0 },
+        ]}
+        impacts={[{ frame: 404, intensity: 10, duration: 14 }]}
+        handheld={0.16}
+        handheldSeed={33}
       >
-        <CutoutBadge
-          label={SCRIPT.emptyBadge}
-          bgColor={PALETTE.chargeFast}
-          textColor={PALETTE.cardBg}
-          delay={0}
-        />
+        <AbsoluteFill>
+          {/* محیط سرعت و فلش‌های توربو */}
+          <svg
+            viewBox="0 0 1080 1920"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              display: 'block',
+            }}
+          >
+            <TurboHighwayEnvironment reached80={reached80} />
+            <KurzgesagtIonBuddy
+              x={124}
+              y={585}
+              scale={0.85}
+              mood="turbo"
+              color={KURZGESAGT_BATTERY_COLORS.mint}
+            />
+          </svg>
 
-        <WordReveal
-          text={SCRIPT.emptyTitle}
-          delay={6}
-          stagger={3}
-          fontSize={52}
-          fontWeight={900}
-          lineHeight={1.35}
-        />
-      </div>
+          {/* شبیه‌ساز زنده پارکینگ خالی و ورود سریع ۱۶ ماشین اول */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 505,
+              left: 68,
+              right: 120,
+              height: 675,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              transform: `scale(${lerp(0.9, 1, clamp(boardEntrance, 0, 1)).toFixed(
+                4
+              )})`,
+              opacity: clamp(boardEntrance * 1.6, 0, 1),
+            }}
+          >
+            <KurzgesagtParkingEngine
+              mode="fast-fill"
+              width={642}
+              showBatteryCap
+              showLiveHeader
+            />
+          </div>
+        </AbsoluteFill>
+      </CameraRig>
 
-      {/* بخش میانی: شبیه‌ساز زنده پارکینگ خالی و ورود سریع ۱۶ ماشین اول */}
-      <div
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          transform: `scale(${boardScale})`,
-          opacity: boardOpacity,
-        }}
-      >
-        <ParkingEngine
-          mode="fast-fill"
-          width={640}
-          showBatteryCap
-          showLiveHeader
-        />
-      </div>
-
-      {/* بخش پایینی: کارت وضعیت زنده شارژ سریع + نوار درصد + سرعت‌سنج */}
-      <PaperCard
-        delay={14}
-        shadowColor={PALETTE.chargeFast}
-        padding="22px 28px"
+      {/* داشبورد زنده پایین: وضعیت شارژ سریع + سرعت‌سنج + نوار درصد با خط ۸۰٪ */}
+      <KurzgesagtBottomPlate
+        accentColor={
+          reached80
+            ? KURZGESAGT_BATTERY_COLORS.textMint
+            : KURZGESAGT_BATTERY_COLORS.textCyan
+        }
+        startFrame={10}
+        padding="20px 26px"
       >
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: 18,
+            gap: 16,
             direction: 'rtl',
+            fontFamily: TYPOGRAPHY.fontFamily,
           }}
         >
-          {/* ردیف بالا: توضیح کوتاه در راست + سرعت‌سنج و عدد درصد در چپ */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 20,
+              gap: 18,
             }}
           >
             <div
               style={{
                 flex: 1,
-                fontSize: 31,
-                fontWeight: 800,
-                color: PALETTE.ink,
-                lineHeight: 1.48,
+                fontSize: 30,
+                fontWeight: 900,
+                color: KURZGESAGT_BATTERY_COLORS.textPrimary,
+                lineHeight: 1.44,
               }}
             >
               جا زیاده؛ ماشین‌ها{' '}
-              <MarkerHighlight delay={24} color={PALETTE.accentGold}>
+              <span style={{ color: KURZGESAGT_BATTERY_COLORS.textGold }}>
                 سریع
-              </MarkerHighlight>{' '}
+              </span>{' '}
               می‌رن سر جاشون
             </div>
 
@@ -162,22 +197,29 @@ export const Scene3EmptyLot: React.FC = () => {
                 direction: 'ltr',
               }}
             >
-              <SpeedGaugeVector value={liveSpeed} width={126} />
+              <svg width={132} height={84} viewBox="-106 -76 212 122">
+                <KurzgesagtSpeedGauge scale={0.96} value={liveSpeed} />
+              </svg>
               <div
                 style={{
-                  minWidth: 106,
+                  minWidth: 112,
                   backgroundColor: reached80
-                    ? PALETTE.chargeFast
-                    : PALETTE.paperBg,
-                  color: reached80 ? PALETTE.cardBg : PALETTE.chargeFast,
-                  border: `4px solid ${PALETTE.ink}`,
+                    ? KURZGESAGT_BATTERY_COLORS.mint
+                    : '#131C4A',
+                  color: reached80
+                    ? KURZGESAGT_BATTERY_COLORS.plateBg
+                    : KURZGESAGT_BATTERY_COLORS.textCyan,
+                  border: `3.5px solid ${
+                    reached80
+                      ? KURZGESAGT_BATTERY_COLORS.gold
+                      : KURZGESAGT_BATTERY_COLORS.cyan
+                  }`,
                   borderRadius: 16,
                   padding: '8px 14px',
                   textAlign: 'center',
-                  fontSize: 38,
+                  fontSize: 36,
                   fontWeight: 900,
-                  fontFamily: TYPOGRAPHY.fontFamily,
-                  transform: `scale(${percentScale})`,
+                  transform: `scale(${percentScale.toFixed(3)})`,
                 }}
               >
                 {toPersianDigits(chargePercent)}٪
@@ -185,15 +227,15 @@ export const Scene3EmptyLot: React.FC = () => {
             </div>
           </div>
 
-          {/* ردیف پایین: نوار پیشرفت زنده با نشانگر خط ۸۰ درصد */}
+          {/* نوار پیشرفت زنده با نشانگر خط لیزری ۸۰٪ */}
           <div style={{ position: 'relative', width: '100%' }}>
             <div
               style={{
                 width: '100%',
                 height: 28,
-                backgroundColor: '#EAE4D7',
-                borderRadius: 14,
-                border: `3.5px solid ${PALETTE.ink}`,
+                backgroundColor: '#151E4D',
+                borderRadius: 999,
+                border: `3px solid ${KURZGESAGT_BATTERY_COLORS.cyan}`,
                 overflow: 'hidden',
                 direction: 'ltr',
               }}
@@ -202,27 +244,28 @@ export const Scene3EmptyLot: React.FC = () => {
                 style={{
                   width: `${chargePercent}%`,
                   height: '100%',
-                  backgroundColor: PALETTE.chargeFast,
-                  borderRadius: '10px 0 0 10px',
+                  background: `linear-gradient(90deg, ${KURZGESAGT_BATTERY_COLORS.cyanDeep}, ${KURZGESAGT_BATTERY_COLORS.cyan}, ${KURZGESAGT_BATTERY_COLORS.mint})`,
+                  borderRadius: '999px 0 0 999px',
                 }}
               />
             </div>
 
-            {/* نشانگر عمودی مرز ۸۰ درصد روی نوار پیشرفت */}
+            {/* خط مرزی ۸۰ درصد */}
             <div
               style={{
                 position: 'absolute',
                 left: '80%',
-                top: -5,
-                bottom: -5,
-                width: 4,
-                backgroundColor: PALETTE.accentRed,
-                borderRadius: 2,
+                top: -6,
+                bottom: -6,
+                width: 5,
+                backgroundColor: KURZGESAGT_BATTERY_COLORS.heatRed,
+                borderRadius: 3,
+                boxShadow: `0 0 10px ${KURZGESAGT_BATTERY_COLORS.heatRed}`,
               }}
             />
           </div>
         </div>
-      </PaperCard>
-    </SafeStage>
+      </KurzgesagtBottomPlate>
+    </AbsoluteFill>
   );
 };

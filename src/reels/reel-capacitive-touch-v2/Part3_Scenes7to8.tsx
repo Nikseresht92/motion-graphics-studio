@@ -7,6 +7,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {
+  KurzgesagtFace,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -325,7 +326,7 @@ export const Part3_Scenes7to8: React.FC = () => {
         {/* =============================================================== */}
         {s7Op > 0.01 ? (
           <g opacity={s7Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="cyan" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="cyan" theme="storm" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
             {/* Wide glowing disturbance aura expanding behind flooded electrodes */}
@@ -777,7 +778,7 @@ export const Part3_Scenes7to8: React.FC = () => {
         {/* =============================================================== */}
         {s8Op > 0.01 ? (
           <g opacity={s8Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="crimson" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="crimson" theme="storm" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.78} />
 
             {/* Intense crimson/amber overload aura behind chip */}
@@ -985,7 +986,31 @@ export const Part3_Scenes7to8: React.FC = () => {
               })}
 
               {/* ---- BOTTOM SECTION: SCULPTED BORDERLESS 3D OVERLOADED MICROCHIP (MIRROR OF SCENE 6!) ---- */}
-              <g transform={`translate(${540 + s8ChipShakeX}, ${774 + s8ChipShakeY})`}>
+              <g
+                transform={`translate(${540 + s8ChipShakeX}, ${774 + s8ChipShakeY}) scale(${
+                  1 + Math.sin(s8Local * 0.72) * 0.038 * (s8GhostActive * 0.5 + s8PeakActive)
+                }, ${
+                  1 - Math.sin(s8Local * 0.72) * 0.038 * (s8GhostActive * 0.5 + s8PeakActive)
+                })`}
+              >
+                {/* Comedic Flat Kurzgesagt Cartoon Overheat Smoke Puffs rising during peak chaos! */}
+                {s8PeakActive > 0.12 ? (
+                  <g opacity={s8PeakActive * 0.85}>
+                    {[0, 1, 2].map((sp) => {
+                      const rise = ((s8Local * 0.038 + sp * 0.33) % 1);
+                      const px = (sp - 1) * 52 + Math.sin(s8Local * 0.14 + sp * 2.1) * 14;
+                      const py = -152 - rise * 115;
+                      const r = 14 + rise * 22;
+                      const pOp = interpolate(rise, [0, 0.2, 0.75, 1], [0, 0.9, 0.7, 0], clamp);
+                      return (
+                        <g key={`smoke-${sp}`} transform={`translate(${px}, ${py})`} opacity={pOp}>
+                          <circle cx={0} cy={0} r={r} fill="#FFE4E6" />
+                          <circle cx={-r * 0.35} cy={r * 0.15} r={r * 0.65} fill="#FDA4AF" opacity={0.6} />
+                        </g>
+                      );
+                    })}
+                  </g>
+                ) : null}
                 {/* Expanding Crimson/Amber Overload Shockwaves & Spark Shards */}
                 {s8GhostActive > 0.05
                   ? [0, 1].map((w) => {
@@ -1084,10 +1109,10 @@ export const Part3_Scenes7to8: React.FC = () => {
 
                 <text
                   x={0}
-                  y={-22}
+                  y={-107}
                   textAnchor="middle"
                   fill="#FFE4E6"
-                  fontSize={24}
+                  fontSize={19}
                   fontWeight={800}
                   fontFamily="Vazirmatn, sans-serif"
                   direction="rtl"
@@ -1095,13 +1120,23 @@ export const Part3_Scenes7to8: React.FC = () => {
                   {s8GhostActive > 0.2 ? 'تراشه سردرگم' : 'تراشه تاچ'}
                 </text>
 
+                {/* Expressive Kurzgesagt Silicon Chip Face (curious -> panicked -> dizzy!) */}
+                <g transform="translate(0, -24)">
+                  <KurzgesagtFace
+                    mood={s8PeakActive > 0.2 ? 'dizzy' : s8GhostActive > 0.2 ? 'panicked' : 'curious'}
+                    frame={frame}
+                    scale={0.88}
+                    darkSurface
+                  />
+                </g>
+
                 {/* Expressive Editorial Persian Readout: پردازش... -> Conflicting Coords -> تداخل ۵×! */}
                 <text
                   x={0}
-                  y={36}
+                  y={58}
                   textAnchor="middle"
                   fill={s8PeakActive > 0.2 ? '#FACC15' : s8GhostActive > 0.2 ? '#FDA4AF' : '#67E8F9'}
-                  fontSize={s8PeakActive > 0.2 ? 36 : s8GhostActive > 0.2 ? 25 : 30}
+                  fontSize={s8PeakActive > 0.2 ? 34 : s8GhostActive > 0.2 ? 23 : 28}
                   fontWeight={900}
                   fontFamily="Vazirmatn, sans-serif"
                   direction={s8GhostActive > 0.2 && s8PeakActive <= 0.2 ? 'ltr' : 'rtl'}

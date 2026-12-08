@@ -540,7 +540,7 @@ export const Part1_Scenes1to3: React.FC = () => {
         {/* =============================================================== */}
         {s1Op > 0.01 ? (
           <g opacity={s1Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="violet" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="violet" theme="cosmos" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet opacity={0.9} />
 
             {/* Soft luminous cyan screen light spill behind tilted smartphone */}
@@ -1098,7 +1098,7 @@ export const Part1_Scenes1to3: React.FC = () => {
               {/* Animated heavy teardrop hanging from fingertip BEFORE impact (0..27f), detaches into splash! */}
               {s1HangingDropOp > 0.02 ? (
                 <g
-                  transform={`translate(562, 728) scale(1, ${s1HangingDropStretch})`}
+                  transform={`translate(562, 728) scale(${1 / Math.sqrt(Math.max(0.65, s1HangingDropStretch))}, ${s1HangingDropStretch})`}
                   opacity={s1HangingDropOp}
                 >
                   <path
@@ -1117,7 +1117,7 @@ export const Part1_Scenes1to3: React.FC = () => {
         {/* =============================================================== */}
         {s2Op > 0.01 ? (
           <g opacity={s2Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="crimson" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="crimson" theme="workshop" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.8} />
 
             {/* Warm amber-coral backlight aura separating cutaway from deep ruby cosmos */}
@@ -1880,7 +1880,7 @@ export const Part1_Scenes1to3: React.FC = () => {
         {/* =============================================================== */}
         {s3Op > 0.01 ? (
           <g opacity={s3Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="cyan" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="cyan" theme="quantum" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet opacity={0.9} />
 
             {/* Central quantum cyan-gold breathing energy halo */}

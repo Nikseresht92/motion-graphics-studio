@@ -7,6 +7,8 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {
+  KurzgesagtBird,
+  KurzgesagtFace,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -267,7 +269,7 @@ export const Part4_Scenes9to10: React.FC = () => {
         {/* =============================================================== */}
         {s9Op > 0.01 ? (
           <g opacity={s9Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="violet" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="violet" theme="winter" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
             {/* Soft insulated violet aura */}
@@ -383,7 +385,19 @@ export const Part4_Scenes9to10: React.FC = () => {
               })}
 
               {/* ---- 5. CLEAR 5-FINGERED KURZGESAGT KNITTED WINTER GLOVE (SEPARATED FINGERS!) ---- */}
-              <g transform={`translate(${s9GloveDX}, ${s9GloveDY})`}>
+              <g
+                transform={`translate(${s9GloveDX}, ${s9GloveDY}) translate(540, 592) scale(${
+                  1 +
+                  (s9GloveDescend > 0.72
+                    ? Math.sin(Math.min(1, (s9GloveDescend - 0.72) / 0.28) * Math.PI) * 0.045
+                    : 0)
+                }, ${
+                  1 -
+                  (s9GloveDescend > 0.72
+                    ? Math.sin(Math.min(1, (s9GloveDescend - 0.72) / 0.28) * Math.PI) * 0.04
+                    : 0)
+                }) translate(-540, -592)`}
+              >
                 {/* Soft contact shadow directly beneath gloved index fingertip on glass */}
                 <ellipse
                   cx={542}
@@ -827,7 +841,7 @@ export const Part4_Scenes9to10: React.FC = () => {
         {/* =============================================================== */}
         {s10Op > 0.01 ? (
           <g opacity={s10Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="emerald" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="emerald" theme="finale" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet opacity={0.88} />
 
             {/* ---- PHASE A: BORDERLESS 3D SCIENTIFIC VERDICT DUEL (360..492f) ---- */}
@@ -1005,21 +1019,33 @@ export const Part4_Scenes9to10: React.FC = () => {
                     strokeLinecap="round"
                   />
 
-                  {/* Borderless Glowing Golden + Charge Orb */}
-                  <circle cx={0} cy={-56} r={34} fill="#FACC15" opacity={0.26} />
-                  <circle cx={0} cy={-56} r={24} fill="url(#p4IonGold)" />
-                  <text
-                    x={0}
-                    y={-47}
-                    textAnchor="middle"
-                    fill="#422006"
-                    fontSize={29}
-                    fontWeight={900}
-                    direction="ltr"
-                    unicodeBidi="isolate"
-                  >
-                    +
-                  </text>
+                  {/* Borderless Glowing Golden + Charge Hero Orb with Proud Kurzgesagt Face */}
+                  <circle cx={0} cy={-56} r={42} fill="#FACC15" opacity={0.26} />
+                  <circle cx={0} cy={-56} r={30} fill="url(#p4IonGold)" />
+                  <g transform="translate(0, -54)">
+                    <KurzgesagtFace
+                      mood={s10WinProg > 0.35 ? 'proud' : 'happy'}
+                      frame={frame}
+                      scale={0.38}
+                      darkSurface={false}
+                    />
+                  </g>
+                  {/* Crisp tiny golden + emblem orbiting upper-right of hero charge orb */}
+                  <g transform={`translate(34, ${-86 + Math.sin(s10Local * 0.16) * 4})`}>
+                    <circle cx={0} cy={0} r={12} fill="#FEF08A" />
+                    <text
+                      x={0}
+                      y={6}
+                      textAnchor="middle"
+                      fill="#422006"
+                      fontSize={19}
+                      fontWeight={900}
+                      direction="ltr"
+                      unicodeBidi="isolate"
+                    >
+                      +
+                    </text>
+                  </g>
 
                   {/* Sculpted Borderless 3D Emerald Checkmark Seal */}
                   <g transform={`translate(136, -136) scale(${0.5 + 0.5 * s10WinProg})`}>
@@ -1295,6 +1321,11 @@ export const Part4_Scenes9to10: React.FC = () => {
                     >
                       {PAGE_HANDLE}
                     </text>
+
+                    {/* Iconic Animated Kurzgesagt Bird Mascot perched cheerfully on follow banner */}
+                    <g transform="translate(174, 836)">
+                      <KurzgesagtBird frame={frame} scale={0.92} />
+                    </g>
 
                     <text
                       x={676}

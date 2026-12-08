@@ -7,6 +7,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {
+  KurzgesagtFace,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -367,7 +368,7 @@ export const Part2_Scenes4to6: React.FC = () => {
         {/* =============================================================== */}
         {s4Op > 0.01 ? (
           <g opacity={s4Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="emerald" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="emerald" theme="bio" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
             {/* Soft bioluminescent backdrop glow behind cutaway finger */}
@@ -596,7 +597,15 @@ export const Part2_Scenes4to6: React.FC = () => {
                           <circle cx={-24} cy={-20} r={12.5} fill="url(#p2HydrogenGrad)" />
                           <circle cx={24} cy={-20} r={12.5} fill="url(#p2HydrogenGrad)" />
                           <circle cx={0} cy={0} r={21} fill="url(#p2OxygenGrad)" />
-                          <ellipse cx={-7} cy={-7} rx={6.5} ry={3.8} fill="#FFFFFF" opacity={0.88} />
+                          <ellipse cx={-7} cy={-10} rx={5.8} ry={3.2} fill="#FFFFFF" opacity={0.85} />
+                          <g transform="translate(0, 3)">
+                            <KurzgesagtFace
+                              mood={s4FlowActive > 0.2 ? 'happy' : 'curious'}
+                              frame={frame + i * 17}
+                              scale={0.28}
+                              darkSurface={false}
+                            />
+                          </g>
                         </g>
                       );
                     })}
@@ -787,7 +796,7 @@ export const Part2_Scenes4to6: React.FC = () => {
         {/* =============================================================== */}
         {s5Op > 0.01 ? (
           <g opacity={s5Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="violet" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="violet" theme="lab" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
             {/* Golden/Cyan focus aura when dry finger bends central electric field */}
@@ -1180,7 +1189,7 @@ export const Part2_Scenes4to6: React.FC = () => {
         {/* =============================================================== */}
         {s6Op > 0.01 ? (
           <g opacity={s6Op}>
-            <KurzgesagtV2Nebula localFrame={frame} tint="emerald" opacity={0.95} />
+            <KurzgesagtV2Nebula localFrame={frame} tint="emerald" theme="lab" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.82} />
 
             {/* Soft emerald precision backlight aura */}
@@ -1369,7 +1378,13 @@ export const Part2_Scenes4to6: React.FC = () => {
               })}
 
               {/* ---- BOTTOM SECTION: SCULPTED BORDERLESS 3D TOUCH CONTROLLER MICROCHIP ---- */}
-              <g transform="translate(540, 774)">
+              <g
+                transform={`translate(540, 774) scale(${
+                  1 + (s6LockLocal >= 0 ? Math.sin(Math.min(1, s6LockLocal / 18) * Math.PI) * 0.085 : 0)
+                }, ${
+                  1 - (s6LockLocal >= 0 ? Math.sin(Math.min(1, s6LockLocal / 18) * Math.PI) * 0.075 : 0)
+                })`}
+              >
                 {/* Precision Lock Shockwave Rings & Shards at 411f+ */}
                 {s6LockLocal >= 0 ? (
                   <g>
@@ -1469,10 +1484,10 @@ export const Part2_Scenes4to6: React.FC = () => {
 
                 <text
                   x={0}
-                  y={-22}
+                  y={-107}
                   textAnchor="middle"
                   fill="#A7F3D0"
-                  fontSize={24}
+                  fontSize={19}
                   fontWeight={800}
                   fontFamily="Vazirmatn, sans-serif"
                   direction="rtl"
@@ -1480,13 +1495,23 @@ export const Part2_Scenes4to6: React.FC = () => {
                   تراشه تاچ
                 </text>
 
+                {/* Expressive Kurzgesagt Silicon Chip Character Face (curious -> focused -> proud!) */}
+                <g transform="translate(0, -24)">
+                  <KurzgesagtFace
+                    mood={s6LockLocal >= 0 ? 'proud' : s6ChipAwake > 0.1 ? 'focused' : 'curious'}
+                    frame={frame}
+                    scale={0.86}
+                    darkSurface
+                  />
+                </g>
+
                 {/* Warm Editorial Readout (zero cold English HUD jargon) */}
                 <text
                   x={0}
-                  y={36}
+                  y={58}
                   textAnchor="middle"
                   fill={s6LockLocal >= 0 ? '#FACC15' : '#67E8F9'}
-                  fontSize={s6LockLocal >= 0 ? 38 : 30}
+                  fontSize={s6LockLocal >= 0 ? 34 : 28}
                   fontWeight={900}
                   fontFamily="Vazirmatn, sans-serif"
                   direction={s6LockLocal >= 0 || s6ChipAwake > 0.1 ? 'ltr' : 'rtl'}

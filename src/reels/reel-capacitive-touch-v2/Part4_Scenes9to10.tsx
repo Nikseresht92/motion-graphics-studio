@@ -254,11 +254,11 @@ export const Part4_Scenes9to10: React.FC = () => {
             <stop offset="100%" stopColor="#115E59" />
           </linearGradient>
 
-          <clipPath id="p4MittenClip">
-            <path d="M 852 122 L 992 266 L 788 466 C 722 530 618 594 542 594 C 464 594 426 534 452 464 C 472 408 524 348 588 292 L 734 166 Z" />
+          <clipPath id="p4GlovePalmClip">
+            <path d="M 756 172 L 882 246 L 854 334 C 844 366 820 384 786 382 L 702 356 L 648 294 C 658 250 694 206 756 172 Z" />
           </clipPath>
           <clipPath id="p4XrayClip">
-            <circle cx={0} cy={0} r={66} />
+            <circle cx={0} cy={0} r={52} />
           </clipPath>
         </defs>
 
@@ -382,111 +382,228 @@ export const Part4_Scenes9to10: React.FC = () => {
                 );
               })}
 
-              {/* ---- 5. SCULPTED BORDERLESS COZY KNITTED WINTER MITTEN (ZERO STICKER OUTLINES!) ---- */}
+              {/* ---- 5. CLEAR 5-FINGERED KURZGESAGT KNITTED WINTER GLOVE (SEPARATED FINGERS!) ---- */}
               <g transform={`translate(${s9GloveDX}, ${s9GloveDY})`}>
-                {/* Soft contact shadow on glass */}
+                {/* Soft contact shadow directly beneath gloved index fingertip on glass */}
                 <ellipse
                   cx={542}
                   cy={594}
-                  rx={122 * s9GloveDescend}
-                  ry={11 * s9GloveDescend}
+                  rx={62 * s9GloveDescend}
+                  ry={9 * s9GloveDescend}
                   fill="#09041C"
-                  opacity={0.46}
+                  opacity={0.48}
                 />
 
-                {/* Cozy Deep-Indigo Winter Jacket Sleeve tucked seamlessly behind cuff */}
-                <g transform="translate(888, 214) rotate(45)">
-                  <rect x={-106} y={-360} width={212} height={360} rx={22} fill="#2A1F66" />
-                  <rect x={14} y={-360} width={92} height={360} rx={18} fill="#160E42" opacity={0.72} />
-                  <rect x={-94} y={-350} width={16} height={340} rx={8} fill="#818CF8" opacity={0.42} />
+                {/* Cozy Deep-Indigo Winter Jacket Sleeve tucked seamlessly behind wrist cuff */}
+                <g transform="translate(838, 192) rotate(32)">
+                  <rect x={-98} y={-340} width={196} height={340} rx={22} fill="#2A1F66" />
+                  <rect x={12} y={-340} width={86} height={340} rx={18} fill="#160E42" opacity={0.72} />
+                  <rect x={-86} y={-330} width={15} height={320} rx={7.5} fill="#818CF8" opacity={0.42} />
                 </g>
 
-                {/* Distinct Protruding Knitted Thumb (borderless cel-shaded!) */}
-                <path
-                  d="M 656 256 C 584 208 524 192 496 228 C 468 264 502 316 558 348 L 622 382 Z"
-                  fill="url(#p4GloveThumb)"
-                />
-                {/* Thumb underside shadow + soft top rim gleam */}
-                <path
-                  d="M 498 286 C 516 312 544 334 576 352 L 622 382 L 602 332 C 562 318 524 302 498 286 Z"
-                  fill="#831843"
-                  opacity={0.42}
-                />
-                <path
-                  d="M 526 238 Q 558 228 598 256"
-                  fill="none"
-                  stroke="#FBCFE8"
-                  strokeWidth={7}
-                  strokeLinecap="round"
-                  opacity={0.62}
-                />
-
-                {/* Main Plump Borderless Winter Mitten Body */}
-                <path
-                  d="M 852 122 L 992 266 L 788 466 C 722 530 618 594 542 594 C 464 594 426 534 452 464 C 472 408 524 348 588 292 L 734 166 Z"
-                  fill="url(#p4GloveBody)"
-                />
-
-                {/* Clipped Cel-Shading, Scandinavian Knit Band & Tactile Wool Stipple */}
-                <g clipPath="url(#p4MittenClip)">
-                  {/* Warm underside cel shadow */}
+                {/* --- FINGER 5: SEPARATED PINKY FINGER (Back-Right) --- */}
+                <g>
                   <path
-                    d="M 992 266 L 788 466 C 722 530 618 594 542 594 L 502 546 L 916 196 Z"
-                    fill="#4C0519"
-                    opacity={0.38}
+                    d="M 854 328 L 834 410 C 826 436 814 452 796 454 C 776 456 764 438 772 418 L 802 346 Z"
+                    fill="#9D174D"
                   />
-                  {/* Upper peach-pink rim highlight along mitten back */}
+                  {/* Pinky cel highlight & contrasting knit fingertip cap */}
                   <path
-                    d="M 464 472 C 482 418 532 362 594 306 L 742 178"
+                    d="M 796 454 C 776 456 764 438 772 418 L 784 394 C 794 402 812 406 832 412 C 826 436 814 452 796 454 Z"
+                    fill="#F472B6"
+                    opacity={0.72}
+                  />
+                  <path
+                    d="M 812 362 L 792 412"
                     fill="none"
                     stroke="#FBCFE8"
-                    strokeWidth={11}
+                    strokeWidth={5.5}
                     strokeLinecap="round"
-                    opacity={0.46}
+                    opacity={0.45}
                   />
-                  {/* Scandinavian geometric knit zig-zag band cleanly positioned above X-ray window */}
+                </g>
+
+                {/* --- FINGER 4: SEPARATED RING FINGER --- */}
+                <g>
+                  {/* Crisp dark valley shadow separating Ring from Pinky */}
                   <path
-                    d="M 654 226 L 690 236 L 694 274 L 730 284 L 734 322 L 770 332 L 774 370 L 810 380 L 814 418 L 850 428"
-                    fill="none"
-                    stroke="#FDE047"
-                    strokeWidth={10}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={0.86}
+                    d="M 808 352 L 774 446 C 766 472 752 490 732 492 C 710 494 696 476 706 452 L 750 344 Z"
+                    fill="#BE185D"
                   />
+                  {/* Ring underside shade */}
                   <path
-                    d="M 698 184 L 734 194 L 738 232 L 774 242 L 778 280 L 814 290 L 818 328 L 854 338 L 858 376 L 894 386"
-                    fill="none"
-                    stroke="#FBCFE8"
-                    strokeWidth={7.5}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={0.74}
+                    d="M 808 352 L 774 446 C 766 472 752 490 732 492 L 748 450 L 792 348 Z"
+                    fill="#831843"
+                    opacity={0.52}
                   />
-                  {/* Directional Kurzgesagt wool stipple concentrated along bottom shadow */}
-                  <rect
-                    x={420}
-                    y={110}
-                    width={600}
-                    height={500}
-                    fill="url(#p4StippleWarm)"
-                    mask="url(#p4StippleMaskBottom)"
+                  {/* Contrasting rose-pink knitted fingertip cap */}
+                  <path
+                    d="M 732 492 C 710 494 696 476 706 452 L 718 426 C 734 436 752 440 774 446 C 766 472 752 490 732 492 Z"
+                    fill="#F9A8D4"
                     opacity={0.78}
                   />
+                  <path
+                    d="M 754 366 L 724 442"
+                    fill="none"
+                    stroke="#FBCFE8"
+                    strokeWidth={6}
+                    strokeLinecap="round"
+                    opacity={0.5}
+                  />
                 </g>
 
-                {/* Chunky Borderless Ribbed Golden Wool Wrist Cuff */}
-                <g transform="translate(888, 214) rotate(45)">
-                  <rect x={-118} y={-36} width={236} height={84} rx={24} fill="#92400E" />
-                  <rect x={-118} y={-44} width={236} height={84} rx={24} fill="url(#p4GloveCuff)" />
-                  <rect x={-106} y={-38} width={212} height={10} rx={5} fill="#FEF9C3" opacity={0.62} />
-                  {Array.from({ length: 8 }, (_, r) => (
+                {/* --- FINGER 3: SEPARATED MIDDLE FINGER --- */}
+                <g>
+                  <path
+                    d="M 756 346 L 700 476 C 690 500 676 516 656 518 C 632 520 618 500 628 476 L 696 330 Z"
+                    fill="#DB2777"
+                  />
+                  {/* Middle finger underside shadow plane */}
+                  <path
+                    d="M 756 346 L 700 476 C 690 500 676 516 656 518 L 672 474 L 738 340 Z"
+                    fill="#831843"
+                    opacity={0.48}
+                  />
+                  {/* Contrasting rose-pink knitted fingertip cap */}
+                  <path
+                    d="M 656 518 C 632 520 618 500 628 476 L 642 448 C 660 458 680 464 700 472 C 690 498 676 516 656 518 Z"
+                    fill="#F9A8D4"
+                    opacity={0.82}
+                  />
+                  <path
+                    d="M 696 356 L 650 458"
+                    fill="none"
+                    stroke="#FBCFE8"
+                    strokeWidth={6.5}
+                    strokeLinecap="round"
+                    opacity={0.55}
+                  />
+                </g>
+
+                {/* --- FINGER 1: CLEARLY SEPARATED THUMB (Upper-Left) --- */}
+                <g>
+                  <path
+                    d="M 724 226 C 662 214 594 228 548 258 C 522 276 530 316 564 320 C 606 324 654 306 704 302 Z"
+                    fill="url(#p4GloveThumb)"
+                  />
+                  {/* Thumb underside shadow */}
+                  <path
+                    d="M 544 304 C 554 316 566 322 586 320 C 622 316 664 304 704 302 L 694 282 C 646 286 594 300 544 304 Z"
+                    fill="#831843"
+                    opacity={0.44}
+                  />
+                  {/* Contrasting knitted thumb cap */}
+                  <path
+                    d="M 564 320 C 530 316 522 276 548 258 C 562 248 578 242 592 238 C 588 262 592 288 602 314 C 588 318 574 321 564 320 Z"
+                    fill="#F9A8D4"
+                    opacity={0.85}
+                  />
+                  <path
+                    d="M 568 258 Q 622 236 686 244"
+                    fill="none"
+                    stroke="#FCE7F3"
+                    strokeWidth={6.5}
+                    strokeLinecap="round"
+                    opacity={0.65}
+                  />
+                </g>
+
+                {/* --- FINGER 2: EXTENDED INDEX FINGER (Pointing Down to Glass at (540, 592)!) --- */}
+                <g>
+                  <path
+                    d="M 652 286 L 716 328 L 588 552 C 578 576 564 592 540 592 C 512 592 496 566 508 540 L 634 300 Z"
+                    fill="url(#p4GloveBody)"
+                  />
+                  {/* Hard cel-shaded underside shadow along right edge of index finger */}
+                  <path
+                    d="M 716 328 L 588 552 C 578 576 564 592 540 592 L 558 548 L 694 318 Z"
+                    fill="#831843"
+                    opacity={0.42}
+                  />
+                  {/* Thick contrasting knitted wool fingertip pad resting flush on glass! */}
+                  <path
+                    d="M 540 592 C 512 592 496 566 508 540 L 522 516 C 542 528 566 536 592 544 L 588 552 C 578 576 564 592 540 592 Z"
+                    fill="#F9A8D4"
+                    opacity={0.88}
+                  />
+                  {/* Upper highlight along index finger back */}
+                  <path
+                    d="M 638 312 L 522 530"
+                    fill="none"
+                    stroke="#FCE7F3"
+                    strokeWidth={8.5}
+                    strokeLinecap="round"
+                    opacity={0.62}
+                  />
+                </g>
+
+                {/* --- MAIN KNITTED PALM / BACK OF HAND JOINING ALL 5 FINGERS --- */}
+                <g>
+                  <path
+                    d="M 756 172 L 882 246 L 854 334 C 844 366 820 384 786 382 L 702 356 L 648 294 C 658 250 694 206 756 172 Z"
+                    fill="url(#p4GloveBody)"
+                  />
+                  <g clipPath="url(#p4GlovePalmClip)">
+                    {/* Cel-shaded underside palm shadow */}
+                    <path
+                      d="M 882 246 L 854 334 C 844 366 820 384 786 382 L 702 356 L 844 222 Z"
+                      fill="#831843"
+                      opacity={0.34}
+                    />
+                    {/* Scandinavian geometric knit zig-zag band cleanly across back of glove */}
+                    <path
+                      d="M 692 224 L 722 230 L 728 260 L 758 266 L 764 296 L 794 302 L 800 332 L 830 338 L 836 368 L 866 374"
+                      fill="none"
+                      stroke="#FDE047"
+                      strokeWidth={9}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={0.9}
+                    />
+                    <path
+                      d="M 724 192 L 754 198 L 760 228 L 790 234 L 796 264 L 826 270 L 832 300 L 862 306"
+                      fill="none"
+                      stroke="#FBCFE8"
+                      strokeWidth={6.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={0.76}
+                    />
+                    {/* Directional Kurzgesagt wool stipple along palm shadow */}
+                    <rect
+                      x={640}
+                      y={165}
+                      width={260}
+                      height={240}
+                      fill="url(#p4StippleWarm)"
+                      mask="url(#p4StippleMaskBottom)"
+                      opacity={0.75}
+                    />
+                  </g>
+
+                  {/* Crisp knuckle-web separation notches between fingers so every finger reads instantly! */}
+                  <path
+                    d="M 700 334 L 686 362 M 754 348 L 742 376 M 804 352 L 796 376"
+                    fill="none"
+                    stroke="#6B0F39"
+                    strokeWidth={5}
+                    strokeLinecap="round"
+                    opacity={0.82}
+                  />
+                </g>
+
+                {/* Chunky Flat Stepped Ribbed Golden Wool Wrist Cuff */}
+                <g transform="translate(822, 206) rotate(32)">
+                  <rect x={-104} y={-34} width={208} height={74} rx={22} fill="#92400E" />
+                  <rect x={-104} y={-42} width={208} height={74} rx={22} fill="url(#p4GloveCuff)" />
+                  <rect x={-92} y={-36} width={184} height={9} rx={4.5} fill="#FEF9C3" opacity={0.68} />
+                  {Array.from({ length: 7 }, (_, r) => (
                     <line
                       key={`cuff-rib-${r}`}
-                      x1={-90 + r * 26}
-                      y1={-32}
-                      x2={-90 + r * 26}
-                      y2={32}
+                      x1={-78 + r * 26}
+                      y1={-30}
+                      x2={-78 + r * 26}
+                      y2={24}
                       stroke="#92400E"
                       strokeWidth={4.5}
                       strokeLinecap="round"
@@ -495,53 +612,53 @@ export const Part4_Scenes9to10: React.FC = () => {
                   ))}
                 </g>
 
-                {/* Borderless Stepped X-Ray Cutaway Portal showing Fingertip Trapped FAR from Glass! */}
-                <g transform="translate(560, 444)">
-                  <circle cx={4} cy={6} r={76} fill="#3B0764" opacity={0.52} />
-                  <circle cx={0} cy={0} r={74} fill="#C084FC" opacity={0.85} />
-                  <circle cx={0} cy={0} r={66} fill="#1E0B4B" />
+                {/* Compact Stepped X-Ray Portal right on the Index Finger showing Bare Fingertip Trapped inside Wool! */}
+                <g transform="translate(568, 474)">
+                  <circle cx={4} cy={6} r={60} fill="#3B0764" opacity={0.52} />
+                  <circle cx={0} cy={0} r={58} fill="#C084FC" opacity={0.9} />
+                  <circle cx={0} cy={0} r={52} fill="#1B0D48" />
                   <g clipPath="url(#p4XrayClip)">
-                    {/* Continuous warm cel-shaded fingertip extending seamlessly from upper-right rim */}
+                    {/* Bare warm fingertip pointing down-left inside the knitted finger, stopped short of glass! */}
                     <path
-                      d="M 64 -66 L -6 4 C -30 28 -14 54 18 40 L 84 -24 Z"
-                      fill="#FB923C"
+                      d="M 46 -60 L -6 14 C -20 34 2 52 24 34 L 68 -36 Z"
+                      fill="#FF9E64"
                     />
                     <path
-                      d="M -6 36 C 6 42 20 38 34 26 L 84 -24 L 84 6 L 14 52 Z"
-                      fill="#C2410C"
-                      opacity={0.35}
+                      d="M -2 32 C 8 38 18 36 28 26 L 68 -36 L 70 -10 L 22 44 Z"
+                      fill="#C83E4D"
+                      opacity={0.42}
                     />
                     <path
-                      d="M 0 0 L 58 -58"
+                      d="M 2 6 L 44 -54"
                       fill="none"
-                      stroke="#FFEDD5"
-                      strokeWidth={6}
+                      stroke="#FFE8D6"
+                      strokeWidth={5.5}
                       strokeLinecap="round"
-                      opacity={0.62}
+                      opacity={0.68}
                     />
                     {/* Crisp profile fingernail inside X-ray */}
                     <path
-                      d="M -16 14 C -13 4 -2 -4 8 -6 C 12 -2 9 8 2 14 C -5 20 -13 21 -16 14 Z"
+                      d="M -11 16 C -10 6 -2 -3 6 -5 C 10 -2 9 7 4 14 C -2 20 -9 22 -11 16 Z"
                       fill="#FFEAD8"
                     />
-                    {/* Trapped + / - ions unable to reach the glass */}
+                    {/* Trapped + / - ions unable to cross the thick wool layer */}
                     {[
-                      { x: 12, y: 12, s: '+' },
-                      { x: 38, y: -14, s: '−' },
+                      { x: 10, y: 12, s: '+' },
+                      { x: 30, y: -18, s: '−' },
                     ].map((ti, idx) => (
                       <g
                         key={`trapped-${idx}`}
                         transform={`translate(${ti.x}, ${
-                          ti.y + Math.sin(frame * 0.14 + idx * 1.5) * 3.5
+                          ti.y + Math.sin(frame * 0.14 + idx * 1.5) * 3
                         })`}
                       >
-                        <circle cx={0} cy={0} r={12.5} fill={ti.s === '+' ? 'url(#p4IonGold)' : 'url(#p4IonCyan)'} />
+                        <circle cx={0} cy={0} r={11} fill={ti.s === '+' ? 'url(#p4IonGold)' : 'url(#p4IonCyan)'} />
                         <text
                           x={0}
-                          y={5}
+                          y={4.5}
                           textAnchor="middle"
                           fill="#1B1248"
-                          fontSize={16}
+                          fontSize={14.5}
                           fontWeight={900}
                           direction="ltr"
                           unicodeBidi="isolate"
@@ -580,26 +697,37 @@ export const Part4_Scenes9to10: React.FC = () => {
                     strokeLinecap="round"
                   />
 
-                  {/* Crisp vertical double-headed distance dimension (↔) visualizing wool thickness gap */}
+                  {/* Crisp vertical double-headed distance dimension (↔) visualizing wool thickness between X-ray tip & glass */}
                   <g>
+                    {/* Dashed horizontal guide from bare fingertip bottom inside X-ray to dimension bracket */}
+                    <line
+                      x1={474}
+                      y1={518}
+                      x2={554}
+                      y2={518}
+                      stroke="#FDE047"
+                      strokeWidth={3}
+                      strokeDasharray="6 6"
+                      opacity={0.78}
+                    />
                     {/* Soft glow behind dimension shaft */}
                     <line
-                      x1={560}
-                      y1={522}
-                      x2={560}
-                      y2={582}
+                      x1={474}
+                      y1={518}
+                      x2={474}
+                      y2={584}
                       stroke="#C084FC"
-                      strokeWidth={12}
+                      strokeWidth={11}
                       strokeLinecap="round"
                       opacity={0.38}
                     />
                     {/* Top and bottom end caps */}
-                    <line x1={542} y1={522} x2={578} y2={522} stroke="#FDE047" strokeWidth={4} strokeLinecap="round" />
-                    <line x1={542} y1={582} x2={578} y2={582} stroke="#FDE047" strokeWidth={4} strokeLinecap="round" />
+                    <line x1={458} y1={518} x2={490} y2={518} stroke="#FDE047" strokeWidth={4} strokeLinecap="round" />
+                    <line x1={458} y1={584} x2={490} y2={584} stroke="#FDE047" strokeWidth={4} strokeLinecap="round" />
                     {/* Central vertical double-headed measurement arrow */}
-                    <line x1={560} y1={526} x2={560} y2={578} stroke="#FEF08A" strokeWidth={4.5} strokeLinecap="round" />
+                    <line x1={474} y1={522} x2={474} y2={580} stroke="#FEF08A" strokeWidth={4.5} strokeLinecap="round" />
                     <path
-                      d="M 550 536 L 560 524 L 570 536"
+                      d="M 464 532 L 474 520 L 484 532"
                       fill="none"
                       stroke="#FEF08A"
                       strokeWidth={4.5}
@@ -607,7 +735,7 @@ export const Part4_Scenes9to10: React.FC = () => {
                       strokeLinejoin="round"
                     />
                     <path
-                      d="M 550 568 L 560 580 L 570 568"
+                      d="M 464 570 L 474 582 L 484 570"
                       fill="none"
                       stroke="#FEF08A"
                       strokeWidth={4.5}
@@ -661,13 +789,13 @@ export const Part4_Scenes9to10: React.FC = () => {
 
               {/* ---- 7. CLEAN BORDERLESS "0% تغییر میدان" HERO READOUT (264f+) ---- */}
               {s9ZeroLocal >= 0 ? (
-                <g transform={`translate(870, 492) scale(${s9ZeroPop})`}>
+                <g transform={`translate(916, 506) scale(${s9ZeroPop})`}>
                   <text
                     x={0}
                     y={-6}
                     textAnchor="middle"
                     fill="#FACC15"
-                    fontSize={62}
+                    fontSize={60}
                     fontWeight={900}
                     fontFamily="Vazirmatn, sans-serif"
                     direction="ltr"
@@ -675,13 +803,13 @@ export const Part4_Scenes9to10: React.FC = () => {
                   >
                     0%
                   </text>
-                  <rect x={-96} y={10} width={192} height={5} rx={2.5} fill="#FACC15" />
+                  <rect x={-90} y={10} width={180} height={5} rx={2.5} fill="#FACC15" />
                   <text
                     x={0}
                     y={46}
                     textAnchor="middle"
                     fill="#F3E8FF"
-                    fontSize={27}
+                    fontSize={26}
                     fontWeight={900}
                     fontFamily="Vazirmatn, sans-serif"
                     direction="rtl"

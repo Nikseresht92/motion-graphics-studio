@@ -4,6 +4,8 @@ import { ReelBattery } from './reels/reel-battery';
 import { VIDEO_CONFIG as BATTERY_VIDEO_CONFIG } from './reels/reel-battery/constants';
 import { ReelCapacitiveTouch } from './reels/reel-capacitive-touch';
 import { VIDEO_CONFIG as CAPACITIVE_VIDEO_CONFIG } from './reels/reel-capacitive-touch/constants';
+import { ReelCapacitiveTouchV2 } from './reels/reel-capacitive-touch-v2';
+import { VIDEO_CONFIG as CAPACITIVE_V2_VIDEO_CONFIG } from './reels/reel-capacitive-touch-v2/timings';
 import { ReelGPS } from './reels/reel-gps/ReelGPS';
 import { VIDEO_CONFIG as GPS_VIDEO_CONFIG } from './reels/reel-gps/constants';
 import { ReelWirelessCharging } from './reels/reel-wireless-charging';
@@ -37,6 +39,14 @@ export const RemotionRoot: React.FC = () => {
         fps={CAPACITIVE_VIDEO_CONFIG.fps}
         width={CAPACITIVE_VIDEO_CONFIG.width}
         height={CAPACITIVE_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={CAPACITIVE_V2_VIDEO_CONFIG.id}
+        component={ReelCapacitiveTouchV2}
+        durationInFrames={CAPACITIVE_V2_VIDEO_CONFIG.durationInFrames}
+        fps={CAPACITIVE_V2_VIDEO_CONFIG.fps}
+        width={CAPACITIVE_V2_VIDEO_CONFIG.width}
+        height={CAPACITIVE_V2_VIDEO_CONFIG.height}
       />
       <Composition
         id={GPS_VIDEO_CONFIG.id}

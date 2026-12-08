@@ -601,21 +601,29 @@ export const KurzgesagtFace: React.FC<{
 
 /**
  * Iconic Kurzgesagt Flat Geometric Bird Mascot:
- * Round cel-shaded cerulean-teal duck/bird with crisp golden beak, flapping wing,
- * and cheerful blink for the Scene 10 finale CTA!
+ * Round cel-shaded cerulean-teal bird with crisp golden beak, flapping wing,
+ * expressive moods ('happy' | 'surprised' | 'shiver'), and optional winter beanie + scarf!
  */
 export const KurzgesagtBird: React.FC<{
   frame: number;
   scale?: number;
   facingLeft?: boolean;
-}> = ({ frame, scale = 1, facingLeft = false }) => {
-  const bob = Math.sin(frame * 0.14) * 4;
-  const wingFlap = Math.sin(frame * 0.28) * 14;
-  const isBlink = frame % 78 >= 73;
+  mood?: 'happy' | 'surprised' | 'shiver';
+  accessory?: 'none' | 'winter-hat';
+}> = ({ frame, scale = 1, facingLeft = false, mood = 'happy', accessory = 'none' }) => {
+  const shiverX = mood === 'shiver' ? Math.sin(frame * 1.45) * 2.4 : 0;
+  const bob = mood === 'surprised' ? -Math.abs(Math.sin(frame * 0.35)) * 7 : Math.sin(frame * 0.14) * 4;
+  const wingFlap =
+    mood === 'surprised'
+      ? -28 + Math.sin(frame * 0.55) * 18
+      : mood === 'shiver'
+        ? 8 + Math.sin(frame * 1.2) * 5
+        : Math.sin(frame * 0.28) * 14;
+  const isBlink = mood === 'happy' && frame % 78 >= 73;
 
   return (
     <g
-      transform={`translate(0, ${bob}) scale(${facingLeft ? -scale : scale}, ${scale})`}
+      transform={`translate(${shiverX}, ${bob}) scale(${facingLeft ? -scale : scale}, ${scale})`}
     >
       {/* Cute orange stick feet */}
       <line x1={-12} y1={32} x2={-16} y2={48} stroke="#F59E0B" strokeWidth={5.5} strokeLinecap="round" />
@@ -635,19 +643,59 @@ export const KurzgesagtBird: React.FC<{
         <path d="M -16 14 C -6 24 10 18 12 6 C 4 14 -8 16 -16 14 Z" fill="#0EA5E9" />
       </g>
 
+      {/* Cozy striped winter scarf around neck if winter-hat accessory active */}
+      {accessory === 'winter-hat' ? (
+        <g>
+          <rect x={-12} y={-2} width={44} height={13} rx={6.5} fill="#EC4899" />
+          <rect x={-4} y={-2} width={10} height={13} fill="#FACC15" />
+          <rect x={14} y={-2} width={10} height={13} fill="#FACC15" />
+          <path d="M -6 8 L -18 28 L -6 31 L 4 10 Z" fill="#DB2777" />
+          <path d="M -14 20 L -4 23" stroke="#FACC15" strokeWidth={4} strokeLinecap="round" />
+        </g>
+      ) : null}
+
       {/* Round bright sky-blue head */}
       <circle cx={14} cy={-18} r={26} fill="#38BDF8" />
       <path d="M -10 -14 A 26 26 0 0 0 38 -14 A 24 18 0 0 1 -10 -14 Z" fill="#0EA5E9" opacity={0.6} />
-      {/* Top feather tuft */}
-      <path d="M 8 -42 Q 12 -56 22 -48 Q 18 -40 16 -42 Z" fill="#7DD3FC" />
 
-      {/* Crisp flat marigold beak */}
-      <path d="M 36 -22 L 58 -15 L 36 -8 Z" fill="#FACC15" />
-      <path d="M 36 -15 L 54 -15 L 36 -8 Z" fill="#F59E0B" />
+      {/* Top feather tuft (hidden under winter hat) */}
+      {accessory === 'none' ? (
+        <path d="M 8 -42 Q 12 -56 22 -48 Q 18 -40 16 -42 Z" fill="#7DD3FC" />
+      ) : (
+        /* Cute knitted magenta & gold Kurzgesagt winter beanie with fluffy pom-pom */
+        <g>
+          <path d="M -12 -32 C -10 -58 34 -60 36 -32 Z" fill="#EC4899" />
+          <path d="M -6 -44 C 4 -50 22 -50 31 -44 L 33 -37 C 20 -42 4 -42 -9 -37 Z" fill="#FACC15" />
+          <rect x={-14} y={-36} width={52} height={11} rx={5.5} fill="#F472B6" />
+          <rect x={-14} y={-30} width={52} height={5} rx={2.5} fill="#BE185D" opacity={0.45} />
+          <circle cx={12} cy={-60} r={9} fill="#FEF08A" />
+          <circle cx={14} cy={-58} r={5} fill="#FACC15" opacity={0.6} />
+        </g>
+      )}
+
+      {/* Crisp flat marigold beak (opens wide when surprised!) */}
+      {mood === 'surprised' ? (
+        <g>
+          <path d="M 35 -25 L 58 -22 L 36 -15 Z" fill="#FACC15" />
+          <path d="M 35 -14 L 56 -6 L 34 -7 Z" fill="#F59E0B" />
+          <circle cx={41} cy={-15} r={4} fill="#881337" />
+        </g>
+      ) : (
+        <g>
+          <path d="M 36 -22 L 58 -15 L 36 -8 Z" fill="#FACC15" />
+          <path d="M 36 -15 L 54 -15 L 36 -8 Z" fill="#F59E0B" />
+        </g>
+      )}
 
       {/* Big expressive Kurzgesagt eye */}
       {isBlink ? (
         <path d="M 16 -22 Q 22 -28 28 -22" fill="none" stroke="#1E1448" strokeWidth={4} strokeLinecap="round" />
+      ) : mood === 'surprised' ? (
+        <g transform="translate(22, -22)">
+          <circle cx={0} cy={0} r={10.5} fill="#FFFFFF" />
+          <circle cx={2.6} cy={-0.6} r={3.6} fill="#140A3D" />
+          <circle cx={1.4} cy={-2.2} r={1.6} fill="#FFFFFF" />
+        </g>
       ) : (
         <g transform="translate(22, -22)">
           <circle cx={0} cy={0} r={8.5} fill="#FFFFFF" />
@@ -657,6 +705,122 @@ export const KurzgesagtBird: React.FC<{
       )}
       {/* Rosy cheek dot */}
       <circle cx={14} cy={-9} r={4.5} fill="#F472B6" opacity={0.55} />
+
+      {/* Surprised shock ticks above head */}
+      {mood === 'surprised' ? (
+        <g stroke="#FACC15" strokeWidth={4.2} strokeLinecap="round">
+          <line x1={26} y1={-52} x2={34} y2={-66} />
+          <line x1={38} y1={-44} x2={52} y2={-52} />
+          <line x1={12} y1={-55} x2={12} y2={-68} />
+        </g>
+      ) : null}
+
+      {/* Cold frost breath puff when shivering in Scene 9 */}
+      {mood === 'shiver' ? (
+        <g opacity={0.4 + 0.45 * Math.sin(frame * 0.14)}>
+          <circle cx={64 + ((frame * 0.8) % 18)} cy={-16 - ((frame * 0.35) % 8)} r={5.5} fill="#E0F2FE" />
+          <circle cx={75 + ((frame * 0.9) % 20)} cy={-21 - ((frame * 0.4) % 10)} r={7.5} fill="#BAE6FD" opacity={0.7} />
+        </g>
+      ) : null}
+    </g>
+  );
+};
+
+/**
+ * Authentic Flat Stepped Kurzgesagt Concentric Light Halo:
+ * Replaces soft airbrushed radial gradients with 4 razor-sharp flat concentric rings.
+ */
+export const KurzgesagtSteppedHalo: React.FC<{
+  cx: number;
+  cy: number;
+  rx: number;
+  ry?: number;
+  color: string;
+  accentColor?: string;
+  opacity?: number;
+}> = ({ cx, cy, rx, ry, color, accentColor, opacity = 1 }) => {
+  const rY = ry ?? rx;
+  const inner = accentColor ?? color;
+  return (
+    <g opacity={opacity}>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={rY} fill={color} opacity={0.07} />
+      <ellipse cx={cx} cy={cy} rx={rx * 0.74} ry={rY * 0.74} fill={color} opacity={0.11} />
+      <ellipse cx={cx} cy={cy} rx={rx * 0.5} ry={rY * 0.5} fill={inner} opacity={0.14} />
+      <ellipse cx={cx} cy={cy} rx={rx * 0.28} ry={rY * 0.28} fill={inner} opacity={0.17} />
+    </g>
+  );
+};
+
+/**
+ * Iconic Kurzgesagt Geometric Pop-Burst / Action Ticks:
+ * Crisp radiating vector ticks + tiny 4-point sparkles firing on key impact beats.
+ */
+export const KurzgesagtPopBurst: React.FC<{
+  x: number;
+  y: number;
+  localFrame: number;
+  color?: string;
+  secondaryColor?: string;
+  radius?: number;
+  count?: number;
+  duration?: number;
+}> = ({
+  x,
+  y,
+  localFrame,
+  color = '#FACC15',
+  secondaryColor = '#38BDF8',
+  radius = 120,
+  count = 8,
+  duration = 20,
+}) => {
+  if (localFrame < 0 || localFrame > duration) {
+    return null;
+  }
+  const prog = interpolate(localFrame, [0, duration], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.out(Easing.cubic),
+  });
+  const fade = interpolate(localFrame, [0, 3, duration * 0.55, duration], [0, 1, 0.95, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const innerR = radius * (0.24 + prog * 0.68);
+  const outerR = radius * (0.48 + prog * 0.58);
+  const strokeW = Math.max(2, 7.5 * (1 - prog * 0.65));
+
+  return (
+    <g transform={`translate(${x}, ${y})`} opacity={fade}>
+      {Array.from({ length: count }, (_, i) => {
+        const angle = (i / count) * Math.PI * 2 + 0.22;
+        const x1 = Math.cos(angle) * innerR;
+        const y1 = Math.sin(angle) * innerR;
+        const x2 = Math.cos(angle) * outerR;
+        const y2 = Math.sin(angle) * outerR;
+        const isAlt = i % 2 === 1;
+        return (
+          <g key={`pb-${i}`}>
+            <line
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke={isAlt ? secondaryColor : color}
+              strokeWidth={strokeW}
+              strokeLinecap="round"
+            />
+            {isAlt ? (
+              <circle
+                cx={Math.cos(angle + Math.PI / count) * (outerR * 0.88)}
+                cy={Math.sin(angle + Math.PI / count) * (outerR * 0.88)}
+                r={Math.max(1.8, 5.5 * (1 - prog * 0.5))}
+                fill={color}
+              />
+            ) : null}
+          </g>
+        );
+      })}
     </g>
   );
 };
@@ -1001,6 +1165,161 @@ export const KurzgesagtSceneTransition: React.FC<{ frame: number }> = ({ frame }
         <rect x={-300} y={140} width={1680} height={140} fill={active.secondary} />
         <rect x={-300} y={248} width={1680} height={34} fill={active.accent} />
       </g>
+    </svg>
+  );
+};
+
+interface FgParticle {
+  x: number;
+  y: number;
+  r: number;
+  speedY: number;
+  sway: number;
+  phase: number;
+  side: 'left' | 'right';
+}
+
+const FG_EDGE_PARTICLES: FgParticle[] = Array.from({ length: 14 }, (_, i) => {
+  const isLeft = i % 2 === 0;
+  return {
+    x: isLeft
+      ? 24 + seededRandom(3101 + i * 19) * 115
+      : 940 + seededRandom(3167 + i * 23) * 115,
+    y: 260 + seededRandom(3217 + i * 29) * 1400,
+    r: 6 + seededRandom(3259 + i * 17) * 12,
+    speedY: 0.7 + seededRandom(3301 + i * 13) * 1.45,
+    sway: 10 + seededRandom(3343 + i * 11) * 16,
+    phase: seededRandom(3391 + i * 7) * Math.PI * 2,
+    side: isLeft ? 'left' : 'right',
+  };
+});
+
+const fgParallaxStyle: React.CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  pointerEvents: 'none',
+  zIndex: 16,
+};
+
+/**
+ * Layer 3 (Foreground Multiplane Parallax at 1.32x camera velocity):
+ * Keeps elements strictly in left/right edge margins so center hero & captions remain 100% clear,
+ * adapting flat Kurzgesagt motifs per chapter (snowflakes in winter, bio bubbles in dermis, sparks, confetti).
+ */
+export const KurzgesagtForegroundParallax: React.FC<{
+  frame: number;
+  camera: { scale: number; translateX: number; translateY: number; rotate: number };
+}> = ({ frame, camera }) => {
+  const isWinter = frame >= CUES.scene9Start && frame < CUES.scene10Start;
+  const isBio = frame >= CUES.scene4Start && frame < CUES.scene5Start;
+  const isStorm = frame >= CUES.scene7Start && frame < CUES.scene9Start;
+  const isFinale = frame >= CUES.scene10Start;
+
+  const accentA = isWinter
+    ? '#E9D5FF'
+    : isBio
+      ? '#5EEAD4'
+      : isStorm
+        ? frame >= CUES.scene8Start
+          ? '#FB7185'
+          : '#38BDF8'
+        : isFinale
+          ? '#FACC15'
+          : '#7DD3FC';
+
+  const accentB = isWinter
+    ? '#FFFFFF'
+    : isBio
+      ? '#FEF08A'
+      : isStorm
+        ? '#FACC15'
+        : isFinale
+          ? '#5EEAD4'
+          : '#C084FC';
+
+  return (
+    <svg
+      viewBox="0 0 1080 1920"
+      style={{
+        ...fgParallaxStyle,
+        transform: `translate(${camera.translateX * 1.34}px, ${camera.translateY * 1.34}px) scale(${1 + (camera.scale - 1) * 1.28})`,
+        transformOrigin: '540px 960px',
+      }}
+    >
+      {FG_EDGE_PARTICLES.map((p, i) => {
+        const dir = isWinter ? 1 : -1;
+        const py = (((p.y + frame * p.speedY * dir) % 1560) + 1560) % 1560 + 180;
+        const px = p.x + Math.sin(frame * 0.03 + p.phase) * p.sway;
+        const col = i % 2 === 0 ? accentA : accentB;
+        const op = 0.22 + 0.16 * Math.sin(frame * 0.07 + p.phase);
+
+        if (isWinter) {
+          const rot = frame * (i % 2 === 0 ? 0.9 : -0.8) + i * 25;
+          const sr = p.r * 1.15;
+          return (
+            <g key={`fg-${i}`} transform={`translate(${px}, ${py}) rotate(${rot})`} opacity={op + 0.14}>
+              <line x1={-sr} y1={0} x2={sr} y2={0} stroke={col} strokeWidth={3.2} strokeLinecap="round" />
+              <line x1={0} y1={-sr} x2={0} y2={sr} stroke={col} strokeWidth={3.2} strokeLinecap="round" />
+              <line x1={-sr * 0.7} y1={-sr * 0.7} x2={sr * 0.7} y2={sr * 0.7} stroke={col} strokeWidth={2.4} strokeLinecap="round" />
+              <line x1={sr * 0.7} y1={-sr * 0.7} x2={-sr * 0.7} y2={sr * 0.7} stroke={col} strokeWidth={2.4} strokeLinecap="round" />
+              <circle cx={0} cy={0} r={sr * 0.26} fill="#FFFFFF" />
+            </g>
+          );
+        }
+
+        if (isBio) {
+          return (
+            <g key={`fg-${i}`} transform={`translate(${px}, ${py})`} opacity={op + 0.06}>
+              <circle cx={0} cy={0} r={p.r * 1.25} fill={col} opacity={0.55} />
+              <circle cx={-p.r * 0.35} cy={-p.r * 0.35} r={p.r * 0.34} fill="#FFFFFF" opacity={0.8} />
+            </g>
+          );
+        }
+
+        if (isFinale) {
+          const rot = frame * 1.8 + i * 40;
+          return (
+            <rect
+              key={`fg-${i}`}
+              x={-p.r * 0.7}
+              y={-p.r * 0.35}
+              width={p.r * 1.4}
+              height={p.r * 0.7}
+              rx={p.r * 0.25}
+              fill={col}
+              opacity={op + 0.12}
+              transform={`translate(${px}, ${py}) rotate(${rot})`}
+            />
+          );
+        }
+
+        // Crisp 4-point cosmic diamond / water-droplet micro motes for other chapters
+        if (i % 3 === 0) {
+          const d = p.r * 1.2;
+          const m = p.r * 0.3;
+          return (
+            <path
+              key={`fg-${i}`}
+              d={`M ${px} ${py - d} L ${px + m} ${py - m} L ${px + d} ${py} L ${px + m} ${py + m} L ${px} ${py + d} L ${px - m} ${py + m} L ${px - d} ${py} L ${px - m} ${py - m} Z`}
+              fill={col}
+              opacity={op + 0.1}
+            />
+          );
+        }
+
+        return (
+          <circle
+            key={`fg-${i}`}
+            cx={px}
+            cy={py}
+            r={p.r * 0.58}
+            fill={col}
+            opacity={op}
+          />
+        );
+      })}
     </svg>
   );
 };

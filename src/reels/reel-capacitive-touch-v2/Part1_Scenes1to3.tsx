@@ -7,6 +7,9 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {
+  KurzgesagtBird,
+  KurzgesagtPopBurst,
+  KurzgesagtSteppedHalo,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -543,8 +546,8 @@ export const Part1_Scenes1to3: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="violet" theme="cosmos" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet opacity={0.9} />
 
-            {/* Soft luminous cyan screen light spill behind tilted smartphone */}
-            <circle cx={456} cy={518} r={470} fill="url(#p1HookAura)" />
+            {/* Authentic flat stepped concentric light halo behind tilted smartphone */}
+            <KurzgesagtSteppedHalo cx={456} cy={518} rx={455} color="#38BDF8" accentColor="#22D3EE" opacity={0.95} />
 
             {/* Subtle orbital scientific telemetry rings behind phone */}
             <g transform={`translate(456, 518) rotate(${frame * 0.25})`} opacity={0.22}>
@@ -1109,6 +1112,38 @@ export const Part1_Scenes1to3: React.FC = () => {
                 </g>
               ) : null}
             </g>
+
+            {/* Crisp Kurzgesagt geometric pop-bursts on wet touch & screen glitch beats */}
+            <KurzgesagtPopBurst
+              x={507}
+              y={683}
+              localFrame={s1TouchLocal}
+              color="#38BDF8"
+              secondaryColor="#FEF08A"
+              radius={125}
+              count={8}
+            />
+            <KurzgesagtPopBurst
+              x={456}
+              y={420}
+              localFrame={s1GlitchLocal}
+              color="#FF4D6D"
+              secondaryColor="#FACC15"
+              radius={170}
+              count={10}
+            />
+
+            {/* Recurring Kurzgesagt Bird Mascot watching from lower-left — startled when screen glitches! */}
+            <g transform={`translate(118, 796) scale(${0.75 + 0.25 * s1PhonePop})`}>
+              {/* Cute flat floating cosmic cloud perch */}
+              <rect x={-56} y={40} width={116} height={24} rx={12} fill="#312E81" />
+              <rect x={-52} y={34} width={108} height={22} rx={11} fill="#4F46E5" />
+              <KurzgesagtBird
+                frame={frame}
+                scale={0.86}
+                mood={s1GlitchActive > 0.12 ? 'surprised' : 'happy'}
+              />
+            </g>
           </g>
         ) : null}
 
@@ -1120,8 +1155,8 @@ export const Part1_Scenes1to3: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="crimson" theme="workshop" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.8} />
 
-            {/* Warm amber-coral backlight aura separating cutaway from deep ruby cosmos */}
-            <circle cx={540} cy={580} r={490} fill="url(#p2WarmAura)" />
+            {/* Authentic flat stepped concentric light halo behind cutaway */}
+            <KurzgesagtSteppedHalo cx={540} cy={580} rx={475} color="#F59E0B" accentColor="#FB7185" opacity={0.92} />
 
             {/* Subtle rotating scientific rays behind cutaway */}
             <g transform="translate(540, 580)" opacity={0.11}>
@@ -1867,6 +1902,16 @@ export const Part1_Scenes1to3: React.FC = () => {
                       opacity={0.55}
                     />
                   </g>
+                  <KurzgesagtPopBurst
+                    x={0}
+                    y={0}
+                    localFrame={s2CrossLocal}
+                    color="#FACC15"
+                    secondaryColor="#FFE4E6"
+                    radius={240}
+                    count={12}
+                    duration={22}
+                  />
                 </g>
               ) : null}
                 </g>
@@ -1883,13 +1928,24 @@ export const Part1_Scenes1to3: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="cyan" theme="quantum" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet opacity={0.9} />
 
-            {/* Central quantum cyan-gold breathing energy halo */}
-            <ellipse
+            {/* Central quantum flat stepped concentric energy halo */}
+            <KurzgesagtSteppedHalo
               cx={540}
               cy={550}
-              rx={460 + s3PulseActive * 80}
-              ry={340 + s3PulseActive * 65}
-              fill="url(#p1GridAura)"
+              rx={445 + s3PulseActive * 75}
+              ry={330 + s3PulseActive * 60}
+              color="#38BDF8"
+              accentColor="#FACC15"
+              opacity={0.95}
+            />
+            <KurzgesagtPopBurst
+              x={540}
+              y={545}
+              localFrame={s3PulseLocal}
+              color="#22D3EE"
+              secondaryColor="#FACC15"
+              radius={220}
+              count={10}
             />
 
             {/* Subtle scientific orbital rings in deep space */}

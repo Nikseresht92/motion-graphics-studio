@@ -8,6 +8,8 @@ import {
 } from 'remotion';
 import {
   KurzgesagtFace,
+  KurzgesagtPopBurst,
+  KurzgesagtSteppedHalo,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -329,14 +331,15 @@ export const Part3_Scenes7to8: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="cyan" theme="storm" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
-            {/* Wide glowing disturbance aura expanding behind flooded electrodes */}
-            <ellipse
+            {/* Flat stepped concentric disturbance halo expanding behind flooded electrodes */}
+            <KurzgesagtSteppedHalo
               cx={540}
               cy={600}
-              rx={220 + s7SpreadProg * 290}
-              ry={180 + s7SpreadProg * 75}
-              fill="url(#p3WideChaosAura)"
-              opacity={0.22 + s7SpreadProg * 0.78}
+              rx={220 + s7SpreadProg * 280}
+              ry={175 + s7SpreadProg * 75}
+              color="#38BDF8"
+              accentColor="#FF4D6D"
+              opacity={0.35 + s7SpreadProg * 0.65}
             />
 
             {/* ---- MAIN CAMERA GROUP (ENTER -> IMPACT JOLT -> SPREAD FOCUS -> DIVE) ---- */}
@@ -769,6 +772,24 @@ export const Part3_Scenes7to8: React.FC = () => {
                   </g>
                 </g>
               ) : null}
+              <KurzgesagtPopBurst
+                x={540}
+                y={592}
+                localFrame={s7ImpactLocal}
+                color="#7DD3FC"
+                secondaryColor="#FACC15"
+                radius={150}
+                count={10}
+              />
+              <KurzgesagtPopBurst
+                x={540}
+                y={592}
+                localFrame={s7SpreadLocal}
+                color="#FF4D6D"
+                secondaryColor="#38BDF8"
+                radius={235}
+                count={12}
+              />
             </g>
           </g>
         ) : null}
@@ -781,13 +802,14 @@ export const Part3_Scenes7to8: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="crimson" theme="storm" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.78} />
 
-            {/* Intense crimson/amber overload aura behind chip */}
-            <circle
+            {/* Flat stepped concentric crimson/amber overload halo behind chip */}
+            <KurzgesagtSteppedHalo
               cx={540}
               cy={580}
-              r={430 + s8PeakActive * 70}
-              fill="url(#p3ChaosAura)"
-              opacity={0.7 + s8PeakActive * 0.3}
+              rx={425 + s8PeakActive * 65}
+              color="#FF4D6D"
+              accentColor="#FACC15"
+              opacity={0.75 + s8PeakActive * 0.25}
             />
 
             {/* ---- MAIN CAMERA GROUP (ENTER -> GHOST PUSH-IN -> OVERLOAD PEAK) ---- */}
@@ -1050,6 +1072,16 @@ export const Part3_Scenes7to8: React.FC = () => {
                         />
                       );
                     })}
+                    <KurzgesagtPopBurst
+                      x={0}
+                      y={0}
+                      localFrame={s8PeakLocal}
+                      color="#FACC15"
+                      secondaryColor="#FF4D6D"
+                      radius={245}
+                      count={12}
+                      duration={22}
+                    />
                   </g>
                 ) : null}
 

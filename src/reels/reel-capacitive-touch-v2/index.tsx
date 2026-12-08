@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   AbsoluteFill,
+  Easing,
   Sequence,
   interpolate,
   interpolateColors,
@@ -15,7 +16,10 @@ import {
 } from '../../engine';
 import { CaptionOverlay } from './CaptionOverlay';
 import { HeaderProgress } from './HeaderProgress';
-import { KurzgesagtSceneTransition } from './kurzgesagtDefs';
+import {
+  KurzgesagtForegroundParallax,
+  KurzgesagtSceneTransition,
+} from './kurzgesagtDefs';
 import { Part1_Scenes1to3 } from './Part1_Scenes1to3';
 import { Part2_Scenes4to6 } from './Part2_Scenes4to6';
 import { Part3_Scenes7to8 } from './Part3_Scenes7to8';
@@ -104,168 +108,74 @@ const clampOpts = {
 };
 
 /**
- * Continuous breathing Kurzgesagt cinematic camera rig with Match-Cut momentum across all 9 cuts:
+ * Smooth asymmetric Bezier whip-pan / snap curve across a scene cut:
+ * accelerates cleanly INTO cutFrame (cubic ease-in) and brakes softly OUT (cubic ease-out).
+ */
+const whipCurve = (frame: number, cutFrame: number, peak: number): number => {
+  if (frame < cutFrame - 11 || frame > cutFrame + 14) {
+    return 0;
+  }
+  if (frame <= cutFrame) {
+    return interpolate(frame, [cutFrame - 11, cutFrame], [0, peak], {
+      ...clampOpts,
+      easing: Easing.in(Easing.cubic),
+    });
+  }
+  return interpolate(frame, [cutFrame, cutFrame + 14], [peak, 0], {
+    ...clampOpts,
+    easing: Easing.out(Easing.cubic),
+  });
+};
+
+/**
+ * Continuous breathing Kurzgesagt cinematic camera rig with silky Bezier Match-Cut whip-pans across all 9 cuts:
  * - Organic subtle figure-eight camera float throughout every scene
- * - True spatial push-ins, circuit whip-downs, upward water whips, and winter sweeps
+ * - True accelerating push-ins, vertical PCB whip-downs, upward water whips, and winter sweeps
  */
 const getCameraMotion = (
   frame: number
 ): { scale: number; translateX: number; translateY: number; rotate: number } => {
-  // Subtle continuous alive camera float (authentic Kurzgesagt motion warmth)
   let scale = 1 + Math.sin(frame * 0.017) * 0.008;
   let translateX = Math.sin(frame * 0.013) * 7;
   let translateY = Math.cos(frame * 0.019) * 5;
   let rotate = Math.sin(frame * 0.011) * 0.28;
 
   // Scene 1 -> 2: Push-in dive toward phone glass into mechanical cutaway
-  if (frame >= CUES.scene2Start - 11 && frame <= CUES.scene2Start + 14) {
-    scale *= interpolate(
-      frame,
-      [CUES.scene2Start - 11, CUES.scene2Start, CUES.scene2Start + 14],
-      [1, 1.15, 1],
-      clampOpts
-    );
-    translateY += interpolate(
-      frame,
-      [CUES.scene2Start - 11, CUES.scene2Start, CUES.scene2Start + 14],
-      [0, -34, 0],
-      clampOpts
-    );
-  }
+  scale *= 1 + whipCurve(frame, CUES.scene2Start, 0.16);
+  translateY += whipCurve(frame, CUES.scene2Start, -36);
 
   // Scene 2 -> 3: Plunge downward beneath cover glass into exploded capacitive grid
-  if (frame >= CUES.scene3Start - 11 && frame <= CUES.scene3Start + 14) {
-    translateY += interpolate(
-      frame,
-      [CUES.scene3Start - 11, CUES.scene3Start, CUES.scene3Start + 14],
-      [0, 88, 0],
-      clampOpts
-    );
-    scale *= interpolate(
-      frame,
-      [CUES.scene3Start - 11, CUES.scene3Start, CUES.scene3Start + 14],
-      [1, 1.16, 1],
-      clampOpts
-    );
-  }
+  translateY += whipCurve(frame, CUES.scene3Start, 92);
+  scale *= 1 + whipCurve(frame, CUES.scene3Start, 0.17);
 
   // Scene 3 -> 4: Match-Cut microscopic plunge into biological fingertip molecules
-  if (frame >= CUES.scene4Start - 11 && frame <= CUES.scene4Start + 14) {
-    scale *= interpolate(
-      frame,
-      [CUES.scene4Start - 11, CUES.scene4Start, CUES.scene4Start + 14],
-      [1, 1.22, 1],
-      clampOpts
-    );
-    rotate += interpolate(
-      frame,
-      [CUES.scene4Start - 11, CUES.scene4Start, CUES.scene4Start + 14],
-      [0, -1.8, 0],
-      clampOpts
-    );
-  }
+  scale *= 1 + whipCurve(frame, CUES.scene4Start, 0.23);
+  rotate += whipCurve(frame, CUES.scene4Start, -1.9);
 
   // Scene 4 -> 5: Pull-back & diagonal sweep to dry finger cross-section
-  if (frame >= CUES.scene5Start - 11 && frame <= CUES.scene5Start + 14) {
-    translateX += interpolate(
-      frame,
-      [CUES.scene5Start - 11, CUES.scene5Start, CUES.scene5Start + 14],
-      [0, -42, 0],
-      clampOpts
-    );
-    translateY += interpolate(
-      frame,
-      [CUES.scene5Start - 11, CUES.scene5Start, CUES.scene5Start + 14],
-      [0, -56, 0],
-      clampOpts
-    );
-    scale *= interpolate(
-      frame,
-      [CUES.scene5Start - 11, CUES.scene5Start, CUES.scene5Start + 14],
-      [1, 0.91, 1],
-      clampOpts
-    );
-  }
+  translateX += whipCurve(frame, CUES.scene5Start, -46);
+  translateY += whipCurve(frame, CUES.scene5Start, -58);
+  scale *= 1 + whipCurve(frame, CUES.scene5Start, -0.09);
 
   // Scene 5 -> 6: Match-Cut vertical whip-down following electric signal into microchip!
-  if (frame >= CUES.scene6Start - 11 && frame <= CUES.scene6Start + 14) {
-    translateY += interpolate(
-      frame,
-      [CUES.scene6Start - 11, CUES.scene6Start, CUES.scene6Start + 14],
-      [0, -104, 0],
-      clampOpts
-    );
-    scale *= interpolate(
-      frame,
-      [CUES.scene6Start - 11, CUES.scene6Start, CUES.scene6Start + 14],
-      [1, 1.12, 1],
-      clampOpts
-    );
-  }
+  translateY += whipCurve(frame, CUES.scene6Start, -108);
+  scale *= 1 + whipCurve(frame, CUES.scene6Start, 0.13);
 
   // Scene 6 -> 7: Smooth upward whip back to glass surface for water drop impact!
-  if (frame >= CUES.scene7Start - 11 && frame <= CUES.scene7Start + 14) {
-    translateY += interpolate(
-      frame,
-      [CUES.scene7Start - 11, CUES.scene7Start, CUES.scene7Start + 14],
-      [0, 84, 0],
-      clampOpts
-    );
-    scale *= interpolate(
-      frame,
-      [CUES.scene7Start - 11, CUES.scene7Start, CUES.scene7Start + 14],
-      [1, 1.09, 1],
-      clampOpts
-    );
-  }
+  translateY += whipCurve(frame, CUES.scene7Start, 88);
+  scale *= 1 + whipCurve(frame, CUES.scene7Start, 0.1);
 
   // Scene 7 -> 8: Match-Cut high-speed dive from flooded cells into panicking microchip!
-  if (frame >= CUES.scene8Start - 11 && frame <= CUES.scene8Start + 14) {
-    translateY += interpolate(
-      frame,
-      [CUES.scene8Start - 11, CUES.scene8Start, CUES.scene8Start + 14],
-      [0, -96, 0],
-      clampOpts
-    );
-    scale *= interpolate(
-      frame,
-      [CUES.scene8Start - 11, CUES.scene8Start, CUES.scene8Start + 14],
-      [1, 1.15, 1],
-      clampOpts
-    );
-  }
+  translateY += whipCurve(frame, CUES.scene8Start, -100);
+  scale *= 1 + whipCurve(frame, CUES.scene8Start, 0.16);
 
   // Scene 8 -> 9: Sweeping horizontal winter curtain clearing crimson chaos!
-  if (frame >= CUES.scene9Start - 11 && frame <= CUES.scene9Start + 14) {
-    translateX += interpolate(
-      frame,
-      [CUES.scene9Start - 11, CUES.scene9Start, CUES.scene9Start + 14],
-      [0, -76, 0],
-      clampOpts
-    );
-    scale *= interpolate(
-      frame,
-      [CUES.scene9Start - 11, CUES.scene9Start, CUES.scene9Start + 14],
-      [1, 0.93, 1],
-      clampOpts
-    );
-  }
+  translateX += whipCurve(frame, CUES.scene9Start, -80);
+  scale *= 1 + whipCurve(frame, CUES.scene9Start, -0.075);
 
   // Scene 9 -> 10: Celebratory pull-back burst into finale verdict duel
-  if (frame >= CUES.scene10Start - 11 && frame <= CUES.scene10Start + 14) {
-    scale *= interpolate(
-      frame,
-      [CUES.scene10Start - 11, CUES.scene10Start, CUES.scene10Start + 14],
-      [1, 0.89, 1],
-      clampOpts
-    );
-    rotate += interpolate(
-      frame,
-      [CUES.scene10Start - 11, CUES.scene10Start, CUES.scene10Start + 14],
-      [0, 1.4, 0],
-      clampOpts
-    );
-  }
+  scale *= 1 + whipCurve(frame, CUES.scene10Start, -0.11);
+  rotate += whipCurve(frame, CUES.scene10Start, 1.5);
 
   return { scale, translateX, translateY, rotate };
 };
@@ -315,20 +225,11 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         }}
         preserveAspectRatio="none"
       >
-        <defs>
-          <radialGradient id="ctv2AmbientGlow" cx="50%" cy="46%" r="62%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
-            <stop offset="56%" stopColor="#1E1052" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#0D062E" stopOpacity="0.46" />
-          </radialGradient>
-        </defs>
-        <rect
-          x={0}
-          y={0}
-          width={1080}
-          height={1920}
-          fill="url(#ctv2AmbientGlow)"
-        />
+        {/* Authentic Flat Stepped Kurzgesagt Concentric Stage Light Discs (zero soft airbrush) */}
+        <circle cx={540} cy={920} r={980} fill="#0D062E" opacity={0.18} />
+        <circle cx={540} cy={920} r={680} fill="#FFFFFF" opacity={0.045} />
+        <circle cx={540} cy={920} r={460} fill="#FFFFFF" opacity={0.05} />
+        <circle cx={540} cy={920} r={270} fill="#FFFFFF" opacity={0.04} />
 
         {/* Rotating Kurzgesagt concentric dashed geometric rings */}
         <g
@@ -425,6 +326,9 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
           <Part4_Scenes9to10 />
         </Sequence>
       </div>
+
+      {/* Layer 3: Foreground Multiplane Parallax Motifs (1.34x depth velocity) */}
+      <KurzgesagtForegroundParallax frame={frame} camera={camera} />
 
       {/* Signature Kurzgesagt Geometric Iris / Dive / Sweep Transitions */}
       <KurzgesagtSceneTransition frame={frame} />

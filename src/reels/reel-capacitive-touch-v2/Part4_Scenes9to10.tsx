@@ -9,6 +9,8 @@ import {
 import {
   KurzgesagtBird,
   KurzgesagtFace,
+  KurzgesagtPopBurst,
+  KurzgesagtSteppedHalo,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -272,8 +274,8 @@ export const Part4_Scenes9to10: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="violet" theme="winter" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
-            {/* Soft insulated violet aura */}
-            <circle cx={540} cy={520} r={430} fill="url(#p4InsulateAura)" opacity={0.55 + s9BarrierActive * 0.45} />
+            {/* Flat stepped concentric insulated violet halo */}
+            <KurzgesagtSteppedHalo cx={540} cy={520} rx={425} color="#C084FC" accentColor="#FDE047" opacity={0.65 + s9BarrierActive * 0.35} />
 
             {/* ---- MAIN CAMERA GROUP (ENTER -> INSULATION FOCUS -> EXIT) ---- */}
             <g
@@ -832,6 +834,27 @@ export const Part4_Scenes9to10: React.FC = () => {
                   </text>
                 </g>
               ) : null}
+
+              {/* Comedic futile-tap pop ticks when insulated winter glove touches glass */}
+              <KurzgesagtPopBurst
+                x={540}
+                y={592}
+                localFrame={s9BarrierLocal}
+                color="#E9D5FF"
+                secondaryColor="#FACC15"
+                radius={115}
+                count={8}
+              />
+
+              {/* Recurring Kurzgesagt Bird Mascot in knitted winter beanie & scarf shivering on phone edge! */}
+              <g transform={`translate(148, 546) scale(${0.75 + 0.25 * s9Enter})`}>
+                <KurzgesagtBird
+                  frame={frame}
+                  scale={0.86}
+                  mood="shiver"
+                  accessory="winter-hat"
+                />
+              </g>
             </g>
           </g>
         ) : null}
@@ -869,7 +892,14 @@ export const Part4_Scenes9to10: React.FC = () => {
                   ))}
                 </g>
 
-                <circle cx={730} cy={488} r={275 + s10WinProg * 52} fill="url(#p4WinHalo)" />
+                <KurzgesagtSteppedHalo
+                  cx={730}
+                  cy={488}
+                  rx={275 + s10WinProg * 52}
+                  color="#5EEAD4"
+                  accentColor="#FACC15"
+                  opacity={0.95}
+                />
 
                 {/* LEFT MEDALLION: MECHANICAL PRESSURE (LOSER — BORDERLESS 3D!) */}
                 <g
@@ -959,6 +989,16 @@ export const Part4_Scenes9to10: React.FC = () => {
                           />
                         );
                       })}
+                      <KurzgesagtPopBurst
+                        x={0}
+                        y={0}
+                        localFrame={s10WinLocal}
+                        color="#FACC15"
+                        secondaryColor="#5EEAD4"
+                        radius={265}
+                        count={12}
+                        duration={24}
+                      />
                     </g>
                   ) : null}
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { DEFAULT_FONT_FAMILY, clamp } from '../../engine';
-import { LAYOUT_ZONES, getActiveScene } from './timings';
+import { CaptionHighlightSpec, LAYOUT_ZONES, getActiveScene } from './timings';
 
 const containerStyle: React.CSSProperties = {
   position: 'absolute',
@@ -35,7 +35,7 @@ const textWrapStyle: React.CSSProperties = {
 const headlineStyle: React.CSSProperties = {
   margin: 0,
   fontSize: 44,
-  lineHeight: 1.42,
+  lineHeight: 1.46,
   fontWeight: 900,
   color: '#FFFFFF',
   letterSpacing: -0.3,
@@ -45,7 +45,7 @@ const headlineStyle: React.CSSProperties = {
 };
 
 const subCaptionStyle: React.CSSProperties = {
-  margin: '10px 0 0',
+  margin: '12px 0 0',
   fontSize: 28,
   lineHeight: 1.38,
   fontWeight: 700,
@@ -77,8 +77,53 @@ const renderBidiSafeText = (text: string): React.ReactNode => {
   );
 };
 
+const escapeRegex = (s: string): string =>
+  s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const renderHighlightedHeadline = (
+  text: string,
+  highlights?: readonly CaptionHighlightSpec[]
+): React.ReactNode => {
+  if (!highlights || highlights.length === 0) {
+    return renderBidiSafeText(text);
+  }
+  const colorMap = new Map<string, string>();
+  for (const h of highlights) {
+    colorMap.set(h.text, h.color);
+  }
+  const pattern = new RegExp(
+    `(${highlights.map((h) => escapeRegex(h.text)).join('|')})`,
+    'g'
+  );
+  const segments = text.split(pattern);
+
+  return segments.map((seg, idx) => {
+    const col = colorMap.get(seg);
+    if (!col) {
+      return <React.Fragment key={idx}>{renderBidiSafeText(seg)}</React.Fragment>;
+    }
+    const isLtrToken = /^\([A-Za-z0-9,\s:+−-]+\)$/.test(seg);
+    return (
+      <span
+        key={idx}
+        dir={isLtrToken ? 'ltr' : undefined}
+        style={{
+          color: col,
+          borderBottom: `5px solid ${col}`,
+          paddingBottom: 2,
+          unicodeBidi: isLtrToken ? 'isolate' : undefined,
+          display: isLtrToken ? 'inline-block' : 'inline',
+        }}
+      >
+        {seg}
+      </span>
+    );
+  });
+};
+
 /**
- * Editorial Kurzgesagt Persian Caption Overlay (crisp flat hard-offset shadow, hue-shifted base)
+ * Editorial Kurzgesagt Persian Caption Overlay (crisp flat hard-offset shadow, hue-shifted base,
+ * accent keyword highlighting for maximum visual hierarchy).
  * Automatically fades out cleanly when Scene 10 transitions into the 2-Option CTA.
  */
 export const CaptionOverlay: React.FC = () => {
@@ -130,7 +175,9 @@ export const CaptionOverlay: React.FC = () => {
           transform: `translateY(${translateY}px) scale(${scale})`,
         }}
       >
-        <p style={headlineStyle}>{renderBidiSafeText(scene.caption)}</p>
+        <p style={headlineStyle}>
+          {renderHighlightedHeadline(scene.caption, scene.highlightWords)}
+        </p>
         {scene.subCaption ? (
           <p style={subCaptionStyle}>{renderBidiSafeText(scene.subCaption)}</p>
         ) : null}

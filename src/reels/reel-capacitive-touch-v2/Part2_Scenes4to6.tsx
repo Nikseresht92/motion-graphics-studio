@@ -8,6 +8,8 @@ import {
 } from 'remotion';
 import {
   KurzgesagtFace,
+  KurzgesagtPopBurst,
+  KurzgesagtSteppedHalo,
   KurzgesagtV2Nebula,
   KurzgesagtV2Patterns,
   KurzgesagtV2Starfield,
@@ -371,8 +373,8 @@ export const Part2_Scenes4to6: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="emerald" theme="bio" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
-            {/* Soft bioluminescent backdrop glow behind cutaway finger */}
-            <ellipse cx={455} cy={505} rx={420} ry={290} fill="url(#p2BioAura)" opacity={0.88} />
+            {/* Flat stepped concentric bioluminescent halo behind cutaway finger */}
+            <KurzgesagtSteppedHalo cx={455} cy={505} rx={415} ry={285} color="#2DD4BF" accentColor="#FEF08A" opacity={0.9} />
 
             {/* ---- MAIN CAMERA GROUP (SWEEPING ENTER -> FINGERTIP PUSH-IN -> EXIT DIVE) ---- */}
             <g
@@ -717,6 +719,15 @@ export const Part2_Scenes4to6: React.FC = () => {
               {/* Callout 2 (Top-Right): Charged Ions (+ / -) popping at 45f */}
               {s4IonsLocal >= 0 ? (
                 <g opacity={s4IonsPop}>
+                  <KurzgesagtPopBurst
+                    x={462}
+                    y={494}
+                    localFrame={s4IonsLocal}
+                    color="#FACC15"
+                    secondaryColor="#5EEAD4"
+                    radius={195}
+                    count={10}
+                  />
                   <path
                     d="M 622 242 L 622 308 L 520 448"
                     fill="none"
@@ -799,13 +810,14 @@ export const Part2_Scenes4to6: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="violet" theme="lab" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.85} />
 
-            {/* Golden/Cyan focus aura when dry finger bends central electric field */}
-            <circle
+            {/* Flat stepped concentric focus halo when dry finger bends central electric field */}
+            <KurzgesagtSteppedHalo
               cx={540}
               cy={595}
-              r={260 + s5PullProg * 110}
-              fill="url(#p2FocusHalo)"
-              opacity={0.22 + s5PullProg * 0.78}
+              rx={250 + s5PullProg * 110}
+              color="#FACC15"
+              accentColor="#38BDF8"
+              opacity={0.3 + s5PullProg * 0.7}
             />
 
             {/* ---- MAIN CAMERA GROUP (ENTER -> PRECISION FOCUS PUSH-IN -> CHIP DIVE) ---- */}
@@ -1151,6 +1163,15 @@ export const Part2_Scenes4to6: React.FC = () => {
                     strokeWidth={4.5}
                     strokeDasharray="14 10"
                   />
+                  <KurzgesagtPopBurst
+                    x={540}
+                    y={594}
+                    localFrame={s5PullLocal}
+                    color="#FACC15"
+                    secondaryColor="#34D399"
+                    radius={140}
+                    count={8}
+                  />
                   {/* Crisp hairline leader to upper-left clean typographic callout */}
                   <line x1={488} y1={566} x2={376} y2={468} stroke="#34D399" strokeWidth={3} />
                   <circle cx={488} cy={566} r={7} fill="#34D399" />
@@ -1192,8 +1213,8 @@ export const Part2_Scenes4to6: React.FC = () => {
             <KurzgesagtV2Nebula localFrame={frame} tint="emerald" theme="lab" opacity={0.95} />
             <KurzgesagtV2Starfield localFrame={frame} showComet={false} opacity={0.82} />
 
-            {/* Soft emerald precision backlight aura */}
-            <circle cx={540} cy={560} r={440} fill="url(#p2BioAura)" opacity={0.75 + s6ChipAwake * 0.25} />
+            {/* Flat stepped concentric emerald precision halo */}
+            <KurzgesagtSteppedHalo cx={540} cy={560} rx={430} color="#34D399" accentColor="#FACC15" opacity={0.75 + s6ChipAwake * 0.25} />
 
             {/* ---- MAIN CAMERA GROUP (ENTER -> SIGNAL SURGE -> LOCK PUNCH-IN!) ---- */}
             <g
@@ -1425,6 +1446,16 @@ export const Part2_Scenes4to6: React.FC = () => {
                         />
                       );
                     })}
+                    <KurzgesagtPopBurst
+                      x={0}
+                      y={0}
+                      localFrame={s6LockLocal}
+                      color="#FACC15"
+                      secondaryColor="#6EE7B7"
+                      radius={235}
+                      count={12}
+                      duration={22}
+                    />
                   </g>
                 ) : null}
 

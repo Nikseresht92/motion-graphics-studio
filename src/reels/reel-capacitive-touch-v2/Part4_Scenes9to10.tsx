@@ -149,41 +149,46 @@ export const Part4_Scenes9to10: React.FC = () => {
       <svg viewBox="0 0 1080 1075" style={svgFillStyle}>
         <KurzgesagtV2Patterns prefix="p4" />
         <defs>
-          {/* Scene 9 Phone + Winter Glove Gradients (100% matched to Scene 5 & 7!) */}
+          {/* Scene 9 Flat Stepped Kurzgesagt Phone + Winter Glove Gradients */}
           <linearGradient id="p4PhoneBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="52%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#2F2670" />
+            <stop offset="54%" stopColor="#261E60" />
+            <stop offset="54.5%" stopColor="#1E1650" />
+            <stop offset="100%" stopColor="#1E1650" />
           </linearGradient>
 
           <linearGradient id="p4PhoneEdge" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#0284C7" />
-            <stop offset="100%" stopColor="#1E3A8A" />
+            <stop offset="54%" stopColor="#0EA5E9" />
+            <stop offset="54.5%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#1D4ED8" />
           </linearGradient>
 
           <linearGradient id="p4GlassBand" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.44" />
-            <stop offset="48%" stopColor="#38BDF8" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.46" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#0284C7" stopOpacity="0.34" />
           </linearGradient>
 
           <linearGradient id="p4GloveBody" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#F472B6" />
-            <stop offset="46%" stopColor="#DB2777" />
-            <stop offset="100%" stopColor="#831843" />
+            <stop offset="52%" stopColor="#EC4899" />
+            <stop offset="52.5%" stopColor="#DB2777" />
+            <stop offset="100%" stopColor="#9D174D" />
           </linearGradient>
 
           <linearGradient id="p4GloveThumb" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#F9A8D4" />
-            <stop offset="52%" stopColor="#EC4899" />
+            <stop offset="54%" stopColor="#EC4899" />
+            <stop offset="54.5%" stopColor="#BE185D" />
             <stop offset="100%" stopColor="#9D174D" />
           </linearGradient>
 
           <linearGradient id="p4GloveCuff" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="52%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#B45309" />
+            <stop offset="54%" stopColor="#FACC15" />
+            <stop offset="54.5%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
 
           <radialGradient id="p4InsulateAura" cx="50%" cy="50%" r="50%">
@@ -193,52 +198,60 @@ export const Part4_Scenes9to10: React.FC = () => {
           </radialGradient>
 
           <radialGradient id="p4IonGold" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#FEF9C3" />
-            <stop offset="48%" stopColor="#FACC15" />
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="56%" stopColor="#FACC15" />
+            <stop offset="56.5%" stopColor="#EAB308" />
             <stop offset="100%" stopColor="#CA8A04" />
           </radialGradient>
 
           <radialGradient id="p4IonCyan" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#CFFAFE" />
-            <stop offset="48%" stopColor="#22D3EE" />
+            <stop offset="0%" stopColor="#A5F3FC" />
+            <stop offset="56%" stopColor="#22D3EE" />
+            <stop offset="56.5%" stopColor="#0EA5E9" />
             <stop offset="100%" stopColor="#0284C7" />
           </radialGradient>
 
-          {/* Scene 10 Finale & CTA Gradients */}
+          {/* Scene 10 Finale & Flat Stepped Editorial CTA Gradients */}
           <radialGradient id="p4WinHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#5EEAD4" stopOpacity="0.54" />
-            <stop offset="58%" stopColor="#14B8A6" stopOpacity="0.18" />
+            <stop offset="0%" stopColor="#5EEAD4" stopOpacity="0.5" />
+            <stop offset="58%" stopColor="#14B8A6" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#0D6B63" stopOpacity="0" />
           </radialGradient>
 
           <linearGradient id="p4MedalWin" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#5EEAD4" />
-            <stop offset="52%" stopColor="#14B8A6" />
+            <stop offset="54%" stopColor="#14B8A6" />
+            <stop offset="54.5%" stopColor="#0D9488" />
             <stop offset="100%" stopColor="#065F46" />
           </linearGradient>
 
           <linearGradient id="p4MedalLose" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FB7185" />
-            <stop offset="52%" stopColor="#E11D48" />
-            <stop offset="100%" stopColor="#881337" />
+            <stop offset="0%" stopColor="#FF6B8B" />
+            <stop offset="54%" stopColor="#FF4D6D" />
+            <stop offset="54.5%" stopColor="#E11D48" />
+            <stop offset="100%" stopColor="#9F1239" />
           </linearGradient>
 
-          <linearGradient id="p4Card1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0C4A6E" />
-            <stop offset="55%" stopColor="#082F49" />
-            <stop offset="100%" stopColor="#0F172A" />
+          {/* Vibrant Flat Stepped Kurzgesagt Editorial Choice Banners */}
+          <linearGradient id="p4Card1" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#0284C7" />
+            <stop offset="56%" stopColor="#0284C7" />
+            <stop offset="56.5%" stopColor="#0369A1" />
+            <stop offset="100%" stopColor="#0369A1" />
           </linearGradient>
 
-          <linearGradient id="p4Card2" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#312E81" />
-            <stop offset="55%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#0F172A" />
+          <linearGradient id="p4Card2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#4F46E5" />
+            <stop offset="56%" stopColor="#4F46E5" />
+            <stop offset="56.5%" stopColor="#3730A3" />
+            <stop offset="100%" stopColor="#3730A3" />
           </linearGradient>
 
-          <linearGradient id="p4FollowBar" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#065F46" />
-            <stop offset="55%" stopColor="#042F2E" />
-            <stop offset="100%" stopColor="#021D1D" />
+          <linearGradient id="p4FollowBar" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#0F766E" />
+            <stop offset="56%" stopColor="#0F766E" />
+            <stop offset="56.5%" stopColor="#115E59" />
+            <stop offset="100%" stopColor="#115E59" />
           </linearGradient>
 
           <clipPath id="p4MittenClip">
@@ -277,27 +290,26 @@ export const Part4_Scenes9to10: React.FC = () => {
                 height={260}
                 rx={44}
                 fill="url(#p4StippleDark)"
-                opacity={0.5}
+                mask="url(#p4StippleMaskBottom)"
+                opacity={0.72}
               />
 
               {/* Recessed ITO Sensor Bay */}
-              <rect x={58} y={698} width={964} height={96} rx={20} fill="#0B1029" />
+              <rect x={58} y={698} width={964} height={96} rx={20} fill="#120B38" />
               <line x1={74} y1={704} x2={1006} y2={704} stroke="#38BDF8" strokeWidth={2} opacity={0.25} />
 
-              {/* True cause-and-effect bezel text */}
+              {/* Concise editorial bezel readout */}
               <text
                 x={540}
                 y={832}
                 textAnchor="middle"
-                fill={s9BarrierActive > 0.35 ? '#DDD6FE' : '#94A3B8'}
+                fill={s9BarrierActive > 0.35 ? '#DDD6FE' : '#A5B4FC'}
                 fontSize={22}
-                fontWeight={800}
+                fontWeight={900}
                 fontFamily="Vazirmatn, sans-serif"
                 direction="rtl"
               >
-                {s9BarrierActive > 0.35
-                  ? 'هیچ سلولی فعال نشد! میدان الکتریکی کاملاً بی‌تغییر ماند'
-                  : 'برش عرضی شیشه و لایه حسگر خازنی گوشی'}
+                {s9BarrierActive > 0.35 ? '۰٪ تغییر میدان الکتریکی' : 'حسگر خازنی صفحه'}
               </text>
 
               {/* ---- 2. 7 COMPLETELY CALM UNTOUCHED BORDERLESS CEL-SHADED ELECTRODES ---- */}
@@ -384,9 +396,9 @@ export const Part4_Scenes9to10: React.FC = () => {
 
                 {/* Cozy Deep-Indigo Winter Jacket Sleeve tucked seamlessly behind cuff */}
                 <g transform="translate(888, 214) rotate(45)">
-                  <rect x={-106} y={-360} width={212} height={360} rx={22} fill="#1E1B4B" />
-                  <rect x={14} y={-360} width={92} height={360} rx={18} fill="#0F172A" opacity={0.5} />
-                  <rect x={-94} y={-350} width={16} height={340} rx={8} fill="#6366F1" opacity={0.35} />
+                  <rect x={-106} y={-360} width={212} height={360} rx={22} fill="#2A1F66" />
+                  <rect x={14} y={-360} width={92} height={360} rx={18} fill="#160E42" opacity={0.72} />
+                  <rect x={-94} y={-350} width={16} height={340} rx={8} fill="#818CF8" opacity={0.42} />
                 </g>
 
                 {/* Distinct Protruding Knitted Thumb (borderless cel-shaded!) */}
@@ -451,8 +463,16 @@ export const Part4_Scenes9to10: React.FC = () => {
                     strokeLinejoin="round"
                     opacity={0.74}
                   />
-                  {/* Tactile Kurzgesagt wool stipple */}
-                  <rect x={420} y={110} width={600} height={500} fill="url(#p4StippleWarm)" opacity={0.48} />
+                  {/* Directional Kurzgesagt wool stipple concentrated along bottom shadow */}
+                  <rect
+                    x={420}
+                    y={110}
+                    width={600}
+                    height={500}
+                    fill="url(#p4StippleWarm)"
+                    mask="url(#p4StippleMaskBottom)"
+                    opacity={0.78}
+                  />
                 </g>
 
                 {/* Chunky Borderless Ribbed Golden Wool Wrist Cuff */}
@@ -520,7 +540,7 @@ export const Part4_Scenes9to10: React.FC = () => {
                           x={0}
                           y={5}
                           textAnchor="middle"
-                          fill="#0F172A"
+                          fill="#1B1248"
                           fontSize={16}
                           fontWeight={900}
                           direction="ltr"
@@ -714,24 +734,31 @@ export const Part4_Scenes9to10: React.FC = () => {
                   transform={`translate(316, 502) scale(${1 - s10WinProg * 0.12})`}
                   opacity={1 - s10WinProg * 0.44}
                 >
-                  <circle cx={6} cy={14} r={164} fill="#04191A" opacity={0.5} />
+                  <circle cx={6} cy={14} r={164} fill="#0C0728" opacity={0.5} />
                   <circle cx={0} cy={0} r={164} fill="url(#p4MedalLose)" />
-                  <circle cx={0} cy={0} r={146} fill="#1E103C" />
-                  <circle cx={0} cy={0} r={146} fill="url(#p4StippleDark)" opacity={0.55} />
+                  <circle cx={0} cy={0} r={146} fill="#1E1248" />
+                  <circle
+                    cx={0}
+                    cy={0}
+                    r={146}
+                    fill="url(#p4StippleDark)"
+                    mask="url(#p4StippleMaskDiag)"
+                    opacity={0.72}
+                  />
 
                   {/* Mini 3D Cel-Shaded Orange Button & Helical Spring (callback to Scene 2!) */}
-                  <rect x={-52} y={-28} width={104} height={18} rx={7} fill="#9A3412" />
-                  <path d="M -46 -22 L -46 -44 Q -46 -62 0 -62 Q 46 -62 46 -44 L 46 -22 Z" fill="#FB923C" />
+                  <rect x={-52} y={-28} width={104} height={18} rx={7} fill="#9F1239" />
+                  <path d="M -46 -22 L -46 -44 Q -46 -62 0 -62 Q 46 -62 46 -44 L 46 -22 Z" fill="#FB7130" />
                   <path d="M -32 -48 Q -8 -56 26 -54" fill="none" stroke="#FFF7ED" strokeWidth={5} strokeLinecap="round" opacity={0.8} />
                   <path
                     d="M -32 -4 L 32 16 L -32 36 L 32 56"
                     fill="none"
-                    stroke="#CBD5E1"
+                    stroke="#C7D2FE"
                     strokeWidth={11}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  <rect x={-56} y={58} width={112} height={24} rx={10} fill="#475569" />
+                  <rect x={-56} y={58} width={112} height={24} rx={10} fill="#4338CA" />
 
                   {/* Sculpted Borderless 3D Coral X slamming across loser medallion */}
                   <g transform={`scale(${0.7 + 0.3 * s10WinProg})`}>
@@ -794,10 +821,17 @@ export const Part4_Scenes9to10: React.FC = () => {
                   ) : null}
 
                   {/* Borderless 3D Stepped Emerald-Teal Medallion */}
-                  <circle cx={8} cy={16} r={198} fill="#02191A" opacity={0.52} />
+                  <circle cx={8} cy={16} r={198} fill="#07152E" opacity={0.52} />
                   <circle cx={0} cy={0} r={198} fill="url(#p4MedalWin)" />
-                  <circle cx={0} cy={0} r={178} fill="#042F2E" />
-                  <circle cx={0} cy={0} r={178} fill="url(#p4StippleCyan)" opacity={0.42} />
+                  <circle cx={0} cy={0} r={178} fill="#083B3D" />
+                  <circle
+                    cx={0}
+                    cy={0}
+                    r={178}
+                    fill="url(#p4StippleCyan)"
+                    mask="url(#p4StippleMaskDiag)"
+                    opacity={0.68}
+                  />
 
                   {/* 3 Cel-Shaded ITO Pads inside winner medallion */}
                   <rect x={-100} y={62} width={56} height={26} rx={9} fill="#92400E" />
@@ -920,29 +954,38 @@ export const Part4_Scenes9to10: React.FC = () => {
                 </text>
                 <rect x={370} y={198} width={340} height={7} rx={3.5} fill="#5EEAD4" opacity={0.92} />
 
-                {/* ---- OPTION 1 BORDERLESS 3D CARD: FACE ID ---- */}
+                {/* ---- OPTION 1 FLAT STEPPED KURZGESAGT EDITORIAL BANNER: FACE ID ---- */}
                 <g
                   transform={`translate(540, 392) scale(${0.86 + 0.14 * s10Opt1Pop}) translate(-540, -392)`}
                   opacity={s10Opt1Pop}
                 >
-                  {/* Soft ambient shadow + 3D extruded cerulean base lip + borderless ocean card */}
-                  <rect x={92} y={282} width={904} height={240} rx={42} fill="#02191A" opacity={0.48} />
-                  <rect x={86} y={276} width={908} height={240} rx={42} fill="#0284C7" />
+                  {/* Hard cel offset shadow + stepped cerulean base lip + vibrant flat cerulean banner */}
+                  <rect x={92} y={282} width={904} height={240} rx={42} fill="#0A0624" opacity={0.5} />
+                  <rect x={86} y={276} width={908} height={240} rx={42} fill="#075985" />
                   <rect x={86} y={264} width={908} height={240} rx={42} fill="url(#p4Card1)" />
-                  <rect x={86} y={264} width={908} height={240} rx={42} fill="url(#p4StippleCyan)" opacity={0.34} />
-                  {/* Subtle luminous upper rim highlight */}
-                  <line x1={134} y1={270} x2={946} y2={270} stroke="#7DD3FC" strokeWidth={4} strokeLinecap="round" opacity={0.55} />
+                  <rect
+                    x={86}
+                    y={264}
+                    width={908}
+                    height={240}
+                    rx={42}
+                    fill="url(#p4StippleCyan)"
+                    mask="url(#p4StippleMaskBottom)"
+                    opacity={0.52}
+                  />
+                  {/* Crisp flat editorial sky accent bar */}
+                  <rect x={134} y={264} width={812} height={9} rx={4.5} fill="#38BDF8" />
 
-                  {/* Sculpted Borderless 3D Numeral Medallion ۱ */}
+                  {/* Flat Stepped Numeral Medallion ۱ */}
                   <g transform="translate(902, 384)">
-                    <circle cx={0} cy={6} r={48} fill="#0369A1" />
-                    <circle cx={0} cy={0} r={48} fill="#38BDF8" />
-                    <path d="M -28 -22 A 36 36 0 0 1 18 -32" fill="none" stroke="#E0F2FE" strokeWidth={5} strokeLinecap="round" opacity={0.78} />
+                    <circle cx={0} cy={7} r={48} fill="#075985" />
+                    <circle cx={0} cy={0} r={48} fill="#FACC15" />
+                    <path d="M -28 -22 A 36 36 0 0 1 18 -32" fill="none" stroke="#FEF9C3" strokeWidth={5} strokeLinecap="round" opacity={0.82} />
                     <text
                       x={0}
                       y={17}
                       textAnchor="middle"
-                      fill="#041E30"
+                      fill="#1E1448"
                       fontSize={48}
                       fontWeight={900}
                       fontFamily="Vazirmatn, sans-serif"
@@ -951,15 +994,15 @@ export const Part4_Scenes9to10: React.FC = () => {
                     </text>
                   </g>
 
-                  {/* Borderless 3D Face ID Infrared Dot Projector Emblem */}
+                  {/* Flat Stepped Face ID Infrared Dot Projector Emblem */}
                   <g transform="translate(196, 384)">
-                    <circle cx={0} cy={5} r={72} fill="#0369A1" opacity={0.72} />
-                    <circle cx={0} cy={0} r={72} fill="#042F2E" />
+                    <circle cx={0} cy={6} r={72} fill="#075985" />
+                    <circle cx={0} cy={0} r={72} fill="#141046" />
                     <path
                       d="M -40 -21 L -40 -40 L -21 -40 M 21 -40 L 40 -40 L 40 -21 M -40 21 L -40 40 L -21 40 M 21 40 L 40 40 L 40 21"
                       fill="none"
                       stroke="#5EEAD4"
-                      strokeWidth={5}
+                      strokeWidth={5.5}
                       strokeLinecap="round"
                     />
                     {FACE_ID_DOTS.map((d, i) => (
@@ -995,14 +1038,14 @@ export const Part4_Scenes9to10: React.FC = () => {
                   >
                     سنسور فیس‌آیدی (Face ID)
                   </text>
-                  <rect x={302} y={385} width={522} height={3.5} rx={2} fill="#38BDF8" opacity={0.34} />
+                  <rect x={302} y={385} width={522} height={4} rx={2} fill="#7DD3FC" opacity={0.55} />
                   <text
                     x={824}
                     y={432}
                     textAnchor="start"
-                    fill="#BAE6FD"
+                    fill="#E0F2FE"
                     fontSize={27}
-                    fontWeight={700}
+                    fontWeight={800}
                     fontFamily="Vazirmatn, sans-serif"
                     direction="rtl"
                   >
@@ -1010,28 +1053,38 @@ export const Part4_Scenes9to10: React.FC = () => {
                   </text>
                 </g>
 
-                {/* ---- OPTION 2 BORDERLESS 3D CARD: GYROSCOPE ---- */}
+                {/* ---- OPTION 2 FLAT STEPPED KURZGESAGT EDITORIAL BANNER: GYROSCOPE ---- */}
                 <g
                   transform={`translate(540, 676) scale(${0.86 + 0.14 * s10Opt2Pop}) translate(-540, -676)`}
                   opacity={s10Opt2Pop}
                 >
-                  {/* Soft ambient shadow + 3D extruded amber base lip + borderless indigo card */}
-                  <rect x={92} y={566} width={904} height={240} rx={42} fill="#02191A" opacity={0.48} />
-                  <rect x={86} y={560} width={908} height={240} rx={42} fill="#D97706" />
+                  {/* Hard cel offset shadow + deep indigo base lip + vibrant flat royal-indigo banner */}
+                  <rect x={92} y={566} width={904} height={240} rx={42} fill="#0A0624" opacity={0.5} />
+                  <rect x={86} y={560} width={908} height={240} rx={42} fill="#251C6B" />
                   <rect x={86} y={548} width={908} height={240} rx={42} fill="url(#p4Card2)" />
-                  <rect x={86} y={548} width={908} height={240} rx={42} fill="url(#p4StippleWarm)" opacity={0.28} />
-                  <line x1={134} y1={554} x2={946} y2={554} stroke="#FEF08A" strokeWidth={4} strokeLinecap="round" opacity={0.5} />
+                  <rect
+                    x={86}
+                    y={548}
+                    width={908}
+                    height={240}
+                    rx={42}
+                    fill="url(#p4StippleWarm)"
+                    mask="url(#p4StippleMaskBottom)"
+                    opacity={0.44}
+                  />
+                  {/* Crisp flat editorial marigold accent bar */}
+                  <rect x={134} y={548} width={812} height={9} rx={4.5} fill="#FACC15" />
 
-                  {/* Sculpted Borderless 3D Numeral Medallion ۲ */}
+                  {/* Flat Stepped Numeral Medallion ۲ */}
                   <g transform="translate(902, 668)">
-                    <circle cx={0} cy={6} r={48} fill="#B45309" />
+                    <circle cx={0} cy={7} r={48} fill="#B45309" />
                     <circle cx={0} cy={0} r={48} fill="#FACC15" />
                     <path d="M -28 -22 A 36 36 0 0 1 18 -32" fill="none" stroke="#FEF9C3" strokeWidth={5} strokeLinecap="round" opacity={0.82} />
                     <text
                       x={0}
                       y={17}
                       textAnchor="middle"
-                      fill="#422006"
+                      fill="#1E1448"
                       fontSize={48}
                       fontWeight={900}
                       fontFamily="Vazirmatn, sans-serif"
@@ -1040,10 +1093,10 @@ export const Part4_Scenes9to10: React.FC = () => {
                     </text>
                   </g>
 
-                  {/* Borderless 3D Animated Multi-Axis Gyroscope Emblem */}
+                  {/* Flat Stepped Animated Multi-Axis Gyroscope Emblem */}
                   <g transform="translate(196, 668)">
-                    <circle cx={0} cy={5} r={72} fill="#B45309" opacity={0.68} />
-                    <circle cx={0} cy={0} r={72} fill="#15133B" />
+                    <circle cx={0} cy={6} r={72} fill="#251C6B" />
+                    <circle cx={0} cy={0} r={72} fill="#141046" />
                     <g transform={`rotate(${s10Local * 1.4})`}>
                       <ellipse cx={0} cy={0} rx={48} ry={20} fill="none" stroke="#FACC15" strokeWidth={5} />
                     </g>
@@ -1069,14 +1122,14 @@ export const Part4_Scenes9to10: React.FC = () => {
                   >
                     سنسور ژیروسکوپ گوشی
                   </text>
-                  <rect x={302} y={669} width={522} height={3.5} rx={2} fill="#FACC15" opacity={0.34} />
+                  <rect x={302} y={669} width={522} height={4} rx={2} fill="#FACC15" opacity={0.55} />
                   <text
                     x={824}
                     y={716}
                     textAnchor="start"
                     fill="#FEF08A"
                     fontSize={27}
-                    fontWeight={700}
+                    fontWeight={800}
                     fontFamily="Vazirmatn, sans-serif"
                     direction="rtl"
                   >
@@ -1084,7 +1137,7 @@ export const Part4_Scenes9to10: React.FC = () => {
                   </text>
                 </g>
 
-                {/* ---- BOTTOM BORDERLESS 3D HANDLE & FOLLOW BANNER (582f+) ---- */}
+                {/* ---- BOTTOM FLAT STEPPED EDITORIAL FOLLOW BANNER (582f+) ---- */}
                 {s10FollowLocal >= 0 ? (
                   <g
                     transform={`translate(540, 932) scale(${
@@ -1093,19 +1146,19 @@ export const Part4_Scenes9to10: React.FC = () => {
                     }) translate(-540, -932)`}
                     opacity={s10FollowPop}
                   >
-                    <rect x={106} y={886} width={868} height={106} rx={36} fill="#02191A" opacity={0.48} />
-                    <rect x={106} y={880} width={868} height={106} rx={36} fill="#14B8A6" />
+                    <rect x={106} y={888} width={868} height={106} rx={36} fill="#0A0624" opacity={0.52} />
+                    <rect x={106} y={880} width={868} height={106} rx={36} fill="#064E3B" />
                     <rect x={106} y={872} width={868} height={106} rx={36} fill="url(#p4FollowBar)" />
-                    <line x1={146} y1={877} x2={934} y2={877} stroke="#99F6E4" strokeWidth={3.5} strokeLinecap="round" opacity={0.55} />
+                    <rect x={146} y={872} width={788} height={7} rx={3.5} fill="#5EEAD4" />
 
-                    {/* Sculpted Warm Gold Handle Block */}
-                    <rect x={126} y={893} width={254} height={68} rx={24} fill="#B45309" />
+                    {/* Flat Stepped Warm Marigold Handle Block */}
+                    <rect x={126} y={894} width={254} height={68} rx={24} fill="#B45309" />
                     <rect x={126} y={888} width={254} height={68} rx={24} fill="#FACC15" />
                     <text
                       x={253}
                       y={934}
                       textAnchor="middle"
-                      fill="#0F172A"
+                      fill="#1E1448"
                       fontSize={33}
                       fontWeight={900}
                       fontFamily="Vazirmatn, sans-serif"

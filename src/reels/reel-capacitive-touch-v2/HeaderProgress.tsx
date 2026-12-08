@@ -1,6 +1,6 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { DEFAULT_FONT_FAMILY, clamp, withAlpha } from '../../engine';
+import { DEFAULT_FONT_FAMILY, clamp } from '../../engine';
 import { CUES, LAYOUT_ZONES, PROGRESS_NODES, getActiveScene } from './timings';
 
 const headerContainerStyle: React.CSSProperties = {
@@ -23,15 +23,15 @@ const headerContainerStyle: React.CSSProperties = {
   zIndex: 30,
 };
 
+// Authentic flat Kurzgesagt stepped track (zero glassmorphism, zero neon blur!)
 const barCardStyle: React.CSSProperties = {
   width: '100%',
-  maxWidth: 960,
-  padding: '16px 34px',
+  maxWidth: 940,
+  padding: '15px 32px',
   borderRadius: 999,
-  backgroundColor: 'rgba(6, 13, 28, 0.54)',
+  backgroundColor: '#191147',
   border: 'none',
-  boxShadow:
-    'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 36px rgba(2, 6, 23, 0.36)',
+  boxShadow: '0 7px 0 #0C0728',
 };
 
 const nodesRowStyle: React.CSSProperties = {
@@ -49,23 +49,23 @@ const trackBackdropStyle: React.CSSProperties = {
   transform: 'translateY(-50%)',
   right: 21,
   left: 21,
-  height: 8,
+  height: 10,
   borderRadius: 999,
-  backgroundColor: 'rgba(255, 255, 255, 0.16)',
+  backgroundColor: '#2C216B',
   overflow: 'hidden',
 };
 
 const badgeSlotStyle: React.CSSProperties = {
   height: 76,
-  marginTop: 18,
+  marginTop: 20,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
 };
 
 /**
- * Minimalist Kurzgesagt Top 22% Capsule Progress Header (5 dot nodes, zero text labels)
- * + animated contextual Pill Badge for each of the 10 scenes
+ * Editorial Flat Kurzgesagt Top Progress Ribbon (5 geometric dot nodes)
+ * + flat stepped chapter tag (zero translucent glass UI or neon glow)
  */
 export const HeaderProgress: React.FC = () => {
   const frame = useCurrentFrame();
@@ -112,7 +112,7 @@ export const HeaderProgress: React.FC = () => {
     ? {
         text: 'نظرسنجی · ویدیوی بعدی',
         accentColor: '#FACC15',
-        textColor: '#1F1400',
+        textColor: '#1E103C',
       }
     : activeScene?.pillBadge;
 
@@ -156,8 +156,7 @@ export const HeaderProgress: React.FC = () => {
                 bottom: 0,
                 width: `${clamp(progressFraction, 0, 1) * 100}%`,
                 borderRadius: 999,
-                background: `linear-gradient(270deg, #38BDF8 0%, ${activeAccent} 100%)`,
-                boxShadow: `0 0 18px ${withAlpha(activeAccent, 0.75)}`,
+                backgroundColor: activeAccent,
               }}
             />
           </div>
@@ -176,7 +175,7 @@ export const HeaderProgress: React.FC = () => {
               : 0;
 
             const pulseRing = isCurrent
-              ? 1 + 0.16 * Math.sin(sinceTrigger * 0.18)
+              ? 1 + 0.14 * Math.sin(sinceTrigger * 0.18)
               : 1;
 
             const dotScale = isCurrent
@@ -204,7 +203,8 @@ export const HeaderProgress: React.FC = () => {
                       position: 'absolute',
                       inset: -6,
                       borderRadius: '50%',
-                      backgroundColor: withAlpha(node.accentColor, 0.28),
+                      border: `3.5px solid ${node.accentColor}`,
+                      opacity: 0.55,
                       transform: `scale(${pulseRing})`,
                     }}
                   />
@@ -215,19 +215,14 @@ export const HeaderProgress: React.FC = () => {
                     width: 26,
                     height: 26,
                     borderRadius: '50%',
-                    backgroundColor: isReached
-                      ? node.accentColor
-                      : 'rgba(15, 23, 42, 0.92)',
+                    backgroundColor: isReached ? node.accentColor : '#2C216B',
                     border: `4px solid ${
                       isCurrent
                         ? '#FFFFFF'
                         : isReached
-                          ? withAlpha(node.accentColor, 0.9)
-                          : 'rgba(255, 255, 255, 0.34)'
+                          ? '#191147'
+                          : '#4C3B9E'
                     }`,
-                    boxShadow: isCurrent
-                      ? `0 0 22px ${withAlpha(node.accentColor, 0.9)}`
-                      : 'none',
                     transform: `scale(${dotScale})`,
                   }}
                 />
@@ -237,25 +232,36 @@ export const HeaderProgress: React.FC = () => {
         </div>
       </div>
 
+      {/* Crisp Flat Stepped Kurzgesagt Editorial Chapter Tag */}
       <div style={badgeSlotStyle}>
         {badge ? (
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
+              gap: 12,
               justifyContent: 'center',
-              padding: '12px 32px',
-              borderRadius: 999,
+              padding: '10px 30px',
+              borderRadius: 18,
               backgroundColor: badge.accentColor,
               color: badge.textColor ?? '#FFFFFF',
-              fontSize: 30,
+              fontSize: 28,
               fontWeight: 900,
-              letterSpacing: -0.3,
-              boxShadow: `0 10px 28px ${withAlpha(badge.accentColor, 0.45)}, 0 4px 12px rgba(2, 6, 23, 0.45)`,
-              transform: `scale(${interpolate(badgeEnter, [0, 1], [0.65, 1])}) translateY(${interpolate(badgeEnter, [0, 1], [18, 0])}px)`,
+              letterSpacing: -0.2,
+              boxShadow: '0 6px 0 #0D072B',
+              transform: `scale(${interpolate(badgeEnter, [0, 1], [0.72, 1])}) translateY(${interpolate(badgeEnter, [0, 1], [16, 0])}px)`,
               opacity: clamp(badgeEnter * badgeExit, 0, 1),
             }}
           >
+            <span
+              style={{
+                width: 11,
+                height: 11,
+                borderRadius: '50%',
+                backgroundColor: badge.textColor ?? '#FFFFFF',
+                opacity: 0.85,
+              }}
+            />
             <span>{badge.text}</span>
           </div>
         ) : null}

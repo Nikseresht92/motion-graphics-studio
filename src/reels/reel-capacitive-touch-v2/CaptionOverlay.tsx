@@ -8,16 +8,17 @@ const containerStyle: React.CSSProperties = {
   bottom: 0,
   left: 0,
   right: 0,
-  height: LAYOUT_ZONES.bottomHeight + 70,
+  height: LAYOUT_ZONES.bottomHeight + 54,
   display: 'flex',
   alignItems: 'flex-start',
   justifyContent: 'center',
-  paddingTop: 102,
+  paddingTop: 94,
   paddingLeft: 66,
   paddingRight: 66,
   paddingBottom: 120,
+  // Hue-shifted deep cosmic indigo fade instead of neutral dark black vignette
   background:
-    'linear-gradient(to top, rgba(4, 7, 22, 0.88) 0%, rgba(4, 7, 22, 0.62) 52%, rgba(4, 7, 22, 0) 100%)',
+    'linear-gradient(to top, rgba(16, 10, 48, 0.82) 0%, rgba(16, 10, 48, 0.42) 52%, rgba(16, 10, 48, 0) 100%)',
   direction: 'rtl',
   fontFamily: DEFAULT_FONT_FAMILY,
   pointerEvents: 'none',
@@ -25,31 +26,31 @@ const containerStyle: React.CSSProperties = {
 };
 
 const textWrapStyle: React.CSSProperties = {
-  maxWidth: 976,
-  padding: '6px 14px',
+  maxWidth: 960,
+  padding: '4px 12px',
   textAlign: 'center',
 };
 
+// Crisp flat Kurzgesagt editorial typography with hard hue-shifted offset drop shadow (zero muddy glow)
 const headlineStyle: React.CSSProperties = {
   margin: 0,
   fontSize: 44,
-  lineHeight: 1.44,
+  lineHeight: 1.42,
   fontWeight: 900,
   color: '#FFFFFF',
   letterSpacing: -0.3,
-  textShadow:
-    '0 6px 24px rgba(2, 6, 23, 0.98), 0 3px 8px rgba(2, 6, 23, 0.95), 0 0 2px rgba(2, 6, 23, 0.95)',
+  textShadow: '0 5px 0 rgba(14, 8, 46, 0.92), 0 2px 0 rgba(14, 8, 46, 0.85)',
   wordBreak: 'keep-all',
   textWrap: 'balance',
 };
 
 const subCaptionStyle: React.CSSProperties = {
   margin: '10px 0 0',
-  fontSize: 29,
-  lineHeight: 1.4,
+  fontSize: 28,
+  lineHeight: 1.38,
   fontWeight: 700,
-  color: '#BAE6FD',
-  textShadow: '0 4px 16px rgba(2, 6, 23, 0.96)',
+  color: '#E0F2FE',
+  textShadow: '0 3px 0 rgba(14, 8, 46, 0.88)',
   wordBreak: 'keep-all',
   textWrap: 'balance',
 };
@@ -77,7 +78,7 @@ const renderBidiSafeText = (text: string): React.ReactNode => {
 };
 
 /**
- * Floating bold Kurzgesagt Persian Caption Overlay (zero boxed card border)
+ * Editorial Kurzgesagt Persian Caption Overlay (crisp flat hard-offset shadow, hue-shifted base)
  * Automatically fades out cleanly when Scene 10 transitions into the 2-Option CTA.
  */
 export const CaptionOverlay: React.FC = () => {

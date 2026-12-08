@@ -243,101 +243,111 @@ export const Part2_Scenes4to6: React.FC = () => {
             <stop offset="100%" stopColor="#065F46" />
           </linearGradient>
 
-          <radialGradient id="p2OxygenGrad" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#E0F2FE" />
-            <stop offset="45%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#0369A1" />
+          <radialGradient id="p2OxygenGrad" cx="34%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#7DD3FC" />
+            <stop offset="58%" stopColor="#38BDF8" />
+            <stop offset="60%" stopColor="#0284C7" />
+            <stop offset="100%" stopColor="#0284C7" />
           </radialGradient>
 
           <radialGradient id="p2HydrogenGrad" cx="35%" cy="30%" r="70%">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="55%" stopColor="#BAE6FD" />
-            <stop offset="100%" stopColor="#38BDF8" />
+            <stop offset="62%" stopColor="#E0F2FE" />
+            <stop offset="64%" stopColor="#7DD3FC" />
+            <stop offset="100%" stopColor="#7DD3FC" />
           </radialGradient>
 
-          <radialGradient id="p2IonGold" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#FEF9C3" />
-            <stop offset="48%" stopColor="#FACC15" />
-            <stop offset="100%" stopColor="#CA8A04" />
+          <radialGradient id="p2IonGold" cx="34%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="60%" stopColor="#FACC15" />
+            <stop offset="62%" stopColor="#EA580C" />
+            <stop offset="100%" stopColor="#EA580C" />
           </radialGradient>
 
-          <radialGradient id="p2IonCyan" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#CFFAFE" />
-            <stop offset="48%" stopColor="#22D3EE" />
+          <radialGradient id="p2IonCyan" cx="34%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#A5F3FC" />
+            <stop offset="60%" stopColor="#22D3EE" />
+            <stop offset="62%" stopColor="#0284C7" />
             <stop offset="100%" stopColor="#0284C7" />
           </radialGradient>
 
           <radialGradient id="p2TipChargeAura" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FACC15" stopOpacity="0.62" />
-            <stop offset="48%" stopColor="#2DD4BF" stopOpacity="0.28" />
+            <stop offset="0%" stopColor="#FACC15" stopOpacity="0.54" />
+            <stop offset="48%" stopColor="#2DD4BF" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#0D6B63" stopOpacity="0" />
           </radialGradient>
 
           <linearGradient id="p2DermisRim" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#5EEAD4" />
-            <stop offset="48%" stopColor="#14B8A6" />
+            <stop offset="56%" stopColor="#14B8A6" />
+            <stop offset="56.5%" stopColor="#0F766E" />
             <stop offset="100%" stopColor="#0F766E" />
           </linearGradient>
 
-          {/* Scene 5 Gradients (Matching Scene 1 & 2 Kurzgesagt Hand + Phone Family) */}
+          {/* Scene 5 Gradients (Matching Part 1 Flat Stepped Kurzgesagt Family) */}
           <linearGradient id="p2FingerDry" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FED7AA" />
-            <stop offset="52%" stopColor="#FB923C" />
-            <stop offset="100%" stopColor="#EA580C" />
+            <stop offset="0%" stopColor="#FFBC85" />
+            <stop offset="68%" stopColor="#FF9E64" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p2SkinThumb" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFEDD5" />
-            <stop offset="58%" stopColor="#FDBA74" />
-            <stop offset="100%" stopColor="#F97316" />
+            <stop offset="0%" stopColor="#FFD2A6" />
+            <stop offset="72%" stopColor="#FFB076" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p2SkinBack" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#EA580C" />
-            <stop offset="100%" stopColor="#9A3412" />
+            <stop offset="0%" stopColor="#D94E5A" />
+            <stop offset="100%" stopColor="#A62B45" />
           </linearGradient>
 
           <linearGradient id="p2PhoneBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="52%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#2F2670" />
+            <stop offset="56%" stopColor="#261E60" />
+            <stop offset="56.5%" stopColor="#1E1650" />
+            <stop offset="100%" stopColor="#1E1650" />
           </linearGradient>
 
           <linearGradient id="p2PhoneEdge" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#0284C7" />
-            <stop offset="100%" stopColor="#1E3A8A" />
+            <stop offset="58%" stopColor="#0EA5E9" />
+            <stop offset="58.5%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#1D4ED8" />
           </linearGradient>
 
           <linearGradient id="p2GlassBand" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.44" />
-            <stop offset="48%" stopColor="#38BDF8" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.34" />
+            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.46" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.36" />
           </linearGradient>
 
           <radialGradient id="p2FocusHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FACC15" stopOpacity="0.6" />
-            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.22" />
+            <stop offset="0%" stopColor="#FACC15" stopOpacity="0.54" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.18" />
             <stop offset="100%" stopColor="#1E1B5E" stopOpacity="0" />
           </radialGradient>
 
-          {/* Scene 6 Gradients */}
+          {/* Scene 6 Gradients (Hue-shifted Indigo/Plum Microchip — Zero Slate Gray!) */}
           <linearGradient id="p2ChipBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="50%" stopColor="#1E293B" />
-            <stop offset="100%" stopColor="#020617" />
+            <stop offset="0%" stopColor="#342A78" />
+            <stop offset="56%" stopColor="#251C60" />
+            <stop offset="56.5%" stopColor="#191247" />
+            <stop offset="100%" stopColor="#191247" />
           </linearGradient>
 
           <linearGradient id="p2GoldPin" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="50%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#B45309" />
+            <stop offset="54%" stopColor="#FACC15" />
+            <stop offset="54.5%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
 
           <linearGradient id="p2DieCore" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#065F46" />
-            <stop offset="55%" stopColor="#042F2E" />
-            <stop offset="100%" stopColor="#021D1D" />
+            <stop offset="0%" stopColor="#0F766E" />
+            <stop offset="56%" stopColor="#065F46" />
+            <stop offset="56.5%" stopColor="#043B35" />
+            <stop offset="100%" stopColor="#043B35" />
           </linearGradient>
 
           {/* Clip Paths for Borderless Cel-Shading */}
@@ -432,31 +442,39 @@ export const Part2_Scenes4to6: React.FC = () => {
                   fill="url(#p2FingerDry)"
                 />
                 <g clipPath="url(#p2MacroHandClip)">
-                  {/* Warm cel-shaded underside shadow plane */}
+                  {/* Warm hue-shifted berry-coral cel-shaded underside shadow plane */}
                   <path
                     d="M 156 544 C 204 584 278 588 358 580 L 622 556 C 682 612 778 656 894 676 L 1140 724 L 1140 820 L 130 820 Z"
-                    fill="#C2410C"
-                    opacity={0.38}
+                    fill="#C83E4D"
+                    opacity={0.44}
                   />
                   {/* Crisp peach-cream upper rim highlight */}
                   <path
                     d="M 258 416 L 594 370 C 678 358 756 360 828 378"
                     fill="none"
-                    stroke="#FFEDD5"
+                    stroke="#FFE8D6"
                     strokeWidth={11}
                     strokeLinecap="round"
-                    opacity={0.58}
+                    opacity={0.68}
                   />
-                  {/* Tactile Kurzgesagt warm stipple */}
-                  <rect x={140} y={336} width={1000} height={440} fill="url(#p2StippleWarm)" opacity={0.44} />
+                  {/* Directional Kurzgesagt warm stipple along lower shadow */}
+                  <rect
+                    x={140}
+                    y={336}
+                    width={1000}
+                    height={440}
+                    fill="url(#p2StippleWarm)"
+                    mask="url(#p2StippleMaskBottom)"
+                    opacity={0.78}
+                  />
                   {/* Subtle anatomical knuckle lines */}
                   <path
                     d="M 384 388 Q 394 404 392 424 M 566 364 Q 578 384 574 408"
                     fill="none"
-                    stroke="#9A3412"
+                    stroke="#A62B45"
                     strokeWidth={4}
                     strokeLinecap="round"
-                    opacity={0.38}
+                    opacity={0.36}
                   />
                 </g>
 
@@ -649,24 +667,23 @@ export const Part2_Scenes4to6: React.FC = () => {
                 ) : null}
               </g>
 
-              {/* ---- 4. CLEAN BORDERLESS SCIENTIFIC CALLOUTS (ZERO PILLS!) ---- */}
+              {/* ---- 4. MINIMALIST DECLUTTERED KURZGESAGT CALLOUTS ---- */}
               {/* Callout 1 (Top-Left): H2O Water inside finger tissue */}
               <g opacity={s4CutawayOpen}>
                 <path
                   d="M 278 242 L 278 308 L 368 456"
                   fill="none"
                   stroke="#38BDF8"
-                  strokeWidth={3.2}
+                  strokeWidth={3}
+                  strokeDasharray="7 7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   opacity={0.85}
                 />
                 <circle cx={368} cy={456} r={7} fill="#38BDF8" />
-                <circle cx={368} cy={456} r={14} fill="#38BDF8" opacity={0.28} />
 
-                <g transform="translate(106, 178)">
-                  {/* Mini 3D H2O Icon */}
-                  <g transform="translate(26, 10) scale(0.76)">
+                <g transform="translate(106, 206)">
+                  <g transform="translate(26, 8) scale(0.76)">
                     <line x1={0} y1={0} x2={-18} y2={-15} stroke="#7DD3FC" strokeWidth={6} strokeLinecap="round" />
                     <line x1={0} y1={0} x2={18} y2={-15} stroke="#7DD3FC" strokeWidth={6} strokeLinecap="round" />
                     <circle cx={-19} cy={-16} r={10} fill="url(#p2HydrogenGrad)" />
@@ -685,19 +702,6 @@ export const Part2_Scenes4to6: React.FC = () => {
                   >
                     آب بدن (H₂O)
                   </text>
-                  <rect x={4} y={32} width={312} height={4.5} rx={2.5} fill="#38BDF8" opacity={0.92} />
-                  <text
-                    x={314}
-                    y={64}
-                    textAnchor="start"
-                    fill="#BAE6FD"
-                    fontSize={21}
-                    fontWeight={700}
-                    fontFamily="Vazirmatn, sans-serif"
-                    direction="rtl"
-                  >
-                    محیط رسانای بافت پوست
-                  </text>
                 </g>
               </g>
 
@@ -708,16 +712,15 @@ export const Part2_Scenes4to6: React.FC = () => {
                     d="M 622 242 L 622 308 L 520 448"
                     fill="none"
                     stroke="#FACC15"
-                    strokeWidth={3.2}
+                    strokeWidth={3}
+                    strokeDasharray="7 7"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     opacity={0.88}
                   />
                   <circle cx={520} cy={448} r={7} fill="#FACC15" />
-                  <circle cx={520} cy={448} r={14} fill="#FACC15" opacity={0.3} />
 
-                  <g transform="translate(556, 178)">
-                    {/* Mini + Gold & - Cyan Orbs */}
+                  <g transform="translate(556, 206)">
                     <circle cx={18} cy={8} r={15} fill="url(#p2IonGold)" />
                     <text x={18} y={14} textAnchor="middle" fill="#422006" fontSize={19} fontWeight={900} direction="ltr" unicodeBidi="isolate">
                       +
@@ -738,19 +741,6 @@ export const Part2_Scenes4to6: React.FC = () => {
                     >
                       یون‌های باردار
                     </text>
-                    <rect x={2} y={32} width={344} height={4.5} rx={2.5} fill="#FACC15" opacity={0.92} />
-                    <text
-                      x={344}
-                      y={64}
-                      textAnchor="start"
-                      fill="#CCFBF1"
-                      fontSize={21}
-                      fontWeight={700}
-                      fontFamily="Vazirmatn, sans-serif"
-                      direction="rtl"
-                    >
-                      حامل‌های جریان الکتریکی
-                    </text>
                   </g>
                 </g>
               ) : null}
@@ -762,20 +752,19 @@ export const Part2_Scenes4to6: React.FC = () => {
                     d="M 224 764 L 184 590"
                     fill="none"
                     stroke="#5EEAD4"
-                    strokeWidth={3.2}
+                    strokeWidth={3}
+                    strokeDasharray="7 7"
                     strokeLinecap="round"
                   />
                   <circle cx={184} cy={590} r={7} fill="#FACC15" />
-                  <g transform="translate(106, 788)">
-                    {/* Sculpted Golden Electric Charge Medallion */}
-                    <circle cx={22} cy={6} r={22} fill="#FACC15" opacity={0.22} />
-                    <circle cx={22} cy={6} r={16} fill="url(#p2IonGold)" />
+                  <g transform="translate(106, 792)">
+                    <circle cx={22} cy={6} r={18} fill="url(#p2IonGold)" />
                     <path
                       d="M 25 -5 L 15 7 L 22 7 L 19 17 L 29 5 L 22 5 Z"
                       fill="#422006"
                     />
                     <text
-                      x={416}
+                      x={320}
                       y={15}
                       textAnchor="start"
                       fill="#FFFFFF"
@@ -784,9 +773,8 @@ export const Part2_Scenes4to6: React.FC = () => {
                       fontFamily="Vazirmatn, sans-serif"
                       direction="rtl"
                     >
-                      نوک انگشت = رسانای طبیعی
+                      رسانای طبیعی
                     </text>
-                    <rect x={4} y={32} width={414} height={4.5} rx={2.5} fill="#5EEAD4" opacity={0.92} />
                   </g>
                 </g>
               ) : null}
@@ -830,26 +818,27 @@ export const Part2_Scenes4to6: React.FC = () => {
                 height={260}
                 rx={44}
                 fill="url(#p2StippleDark)"
-                opacity={0.5}
+                mask="url(#p2StippleMaskBottom)"
+                opacity={0.72}
               />
 
               {/* Recessed ITO Sensor Bay inside phone */}
-              <rect x={58} y={698} width={964} height={96} rx={20} fill="#0B1029" />
+              <rect x={58} y={698} width={964} height={96} rx={20} fill="#120B38" />
               {/* Subtle precision ticks along sensor bay */}
               <line x1={74} y1={704} x2={1006} y2={704} stroke="#38BDF8" strokeWidth={2} opacity={0.25} />
 
-              {/* Clean Persian Layer Sub-label inside bottom bezel */}
+              {/* Concise minimal bezel label */}
               <text
                 x={540}
                 y={832}
                 textAnchor="middle"
-                fill="#94A3B8"
+                fill="#A5B4FC"
                 fontSize={22}
                 fontWeight={800}
                 fontFamily="Vazirmatn, sans-serif"
                 direction="rtl"
               >
-                برش عرضی شیشه و لایه حسگر خازنی گوشی
+                لایه حسگر خازنی زیر شیشه
               </text>
 
               {/* ---- 2. 7 BORDERLESS CEL-SHADED ITO ELECTRODE CELLS (ONLY 1 CENTER ACTIVATES!) ---- */}
@@ -1041,33 +1030,41 @@ export const Part2_Scenes4to6: React.FC = () => {
                   fill="url(#p2FingerDry)"
                 />
 
-                {/* Clipped Interior Cel-Shading, Rim Light, Stipple & Knuckles */}
+                {/* Clipped Interior Cel-Shading, Rim Light, Directional Stipple & Knuckles */}
                 <g clipPath="url(#p2DryHandClip)">
-                  {/* Warm underside cel-shadow plane */}
+                  {/* Hue-shifted warm berry-coral underside shadow plane */}
                   <path
                     d="M 516 588 C 562 590 608 566 658 516 L 766 410 C 824 432 894 422 968 378 L 1140 322 L 1140 420 L 490 640 Z"
-                    fill="#C2410C"
-                    opacity={0.34}
+                    fill="#C83E4D"
+                    opacity={0.42}
                   />
                   {/* Soft peach upper rim highlight along index finger */}
                   <path
                     d="M 530 526 L 714 348 C 762 296 812 266 870 250"
                     fill="none"
-                    stroke="#FFEDD5"
-                    strokeWidth={10}
+                    stroke="#FFE8D6"
+                    strokeWidth={11}
                     strokeLinecap="round"
-                    opacity={0.55}
+                    opacity={0.68}
                   />
-                  {/* Tactile Kurzgesagt warm stipple */}
-                  <rect x={485} y={160} width={660} height={450} fill="url(#p2StippleWarm)" opacity={0.42} />
+                  {/* Directional Kurzgesagt warm stipple concentrated on underside */}
+                  <rect
+                    x={485}
+                    y={160}
+                    width={660}
+                    height={450}
+                    fill="url(#p2StippleWarm)"
+                    mask="url(#p2StippleMaskBottom)"
+                    opacity={0.76}
+                  />
                   {/* Subtle curved knuckle creases */}
                   <path
                     d="M 610 436 Q 630 448 638 474 M 678 368 Q 698 384 704 412"
                     fill="none"
-                    stroke="#9A3412"
+                    stroke="#A62B45"
                     strokeWidth={3.5}
                     strokeLinecap="round"
-                    opacity={0.38}
+                    opacity={0.36}
                   />
                 </g>
 
@@ -1193,13 +1190,22 @@ export const Part2_Scenes4to6: React.FC = () => {
             <g
               transform={`translate(540, ${550 + s6CamY}) scale(${s6CamScale}) translate(-540, -550)`}
             >
-              {/* ---- TOP SECTION: BORDERLESS 3D COORDINATE SENSOR DECK ---- */}
+              {/* ---- TOP SECTION: BORDERLESS FLAT STEPPED COORDINATE DECK ---- */}
               <g transform="translate(220, 114)">
-                {/* Soft drop shadow + 3D extruded emerald-cerulean base */}
-                <rect x={8} y={18} width={640} height={328} rx={36} fill="#02191A" opacity={0.5} />
+                {/* Soft drop shadow + 3D extruded emerald base + hue-shifted indigo deck */}
+                <rect x={8} y={18} width={640} height={328} rx={36} fill="#081C2E" opacity={0.5} />
                 <rect x={0} y={10} width={640} height={328} rx={36} fill="#0D9488" />
-                <rect x={0} y={0} width={640} height={328} rx={36} fill="#06283D" />
-                <rect x={0} y={0} width={640} height={328} rx={36} fill="url(#p2StippleCyan)" opacity={0.34} />
+                <rect x={0} y={0} width={640} height={328} rx={36} fill="#141852" />
+                <rect
+                  x={0}
+                  y={0}
+                  width={640}
+                  height={328}
+                  rx={36}
+                  fill="url(#p2StippleCyan)"
+                  mask="url(#p2StippleMaskDiag)"
+                  opacity={0.56}
+                />
 
                 {/* 6 x 4 Clean Coordinate Grid */}
                 {Array.from({ length: 6 }, (_, c) => {
@@ -1417,18 +1423,27 @@ export const Part2_Scenes4to6: React.FC = () => {
                   </g>
                 ))}
 
-                {/* Ambient shadow + 3D extruded emerald/cerulean edge + borderless dark IC body */}
-                <rect x={-136} y={-114} width={288} height={268} rx={38} fill="#02191A" opacity={0.55} />
+                {/* Ambient shadow + 3D extruded emerald/cerulean edge + borderless indigo IC body */}
+                <rect x={-136} y={-114} width={288} height={268} rx={38} fill="#0A0624" opacity={0.55} />
                 <rect
                   x={-144}
                   y={-122}
                   width={288}
                   height={266}
                   rx={38}
-                  fill={s6LockLocal >= 0 ? '#10B981' : '#0284C7'}
+                  fill={s6LockLocal >= 0 ? '#10B981' : '#0EA5E9'}
                 />
                 <rect x={-144} y={-134} width={288} height={266} rx={38} fill="url(#p2ChipBody)" />
-                <rect x={-144} y={-134} width={288} height={266} rx={38} fill="url(#p2StippleDark)" opacity={0.55} />
+                <rect
+                  x={-144}
+                  y={-134}
+                  width={288}
+                  height={266}
+                  rx={38}
+                  fill="url(#p2StippleDark)"
+                  mask="url(#p2StippleMaskDiag)"
+                  opacity={0.75}
+                />
 
                 {/* Recessed Glowing Silicon Die Core (lights up as data arrives at 387f!) */}
                 <rect x={-106} y={-96} width={212} height={190} rx={26} fill="url(#p2DieCore)" />
@@ -1465,23 +1480,23 @@ export const Part2_Scenes4to6: React.FC = () => {
                   تراشه تاچ
                 </text>
 
-                {/* True Cause-and-Effect Readout: Scans live before lock -> LOCKS (X: 4, Y: 3) at 411f! */}
+                {/* Warm Editorial Readout (zero cold English HUD jargon) */}
                 <text
                   x={0}
                   y={36}
                   textAnchor="middle"
                   fill={s6LockLocal >= 0 ? '#FACC15' : '#67E8F9'}
-                  fontSize={s6LockLocal >= 0 ? 38 : 32}
+                  fontSize={s6LockLocal >= 0 ? 38 : 30}
                   fontWeight={900}
                   fontFamily="Vazirmatn, sans-serif"
-                  direction="ltr"
+                  direction={s6LockLocal >= 0 || s6ChipAwake > 0.1 ? 'ltr' : 'rtl'}
                   unicodeBidi="isolate"
                 >
                   {s6LockLocal >= 0
                     ? '(X: 4, Y: 3)'
                     : s6ChipAwake > 0.1
                       ? `(X: ${1 + (Math.floor(s6Local / 2) % 6)}, Y: ${1 + (Math.floor(s6Local / 3) % 4)})`
-                      : 'SCAN...'}
+                      : 'پردازش...'}
                 </text>
 
                 {/* Sculpted Borderless 3D Emerald Checkmark Seal popping at 411f! */}

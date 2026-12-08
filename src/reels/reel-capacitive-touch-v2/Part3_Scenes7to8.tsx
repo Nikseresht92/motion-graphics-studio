@@ -215,51 +215,55 @@ export const Part3_Scenes7to8: React.FC = () => {
       <svg viewBox="0 0 1080 1075" style={svgFillStyle}>
         <KurzgesagtV2Patterns prefix="p3" />
         <defs>
-          {/* Scene 7 Gradients (100% matched to Scene 5 phone + hand + water family!) */}
+          {/* Scene 7 Flat Stepped Kurzgesagt Gradients (matched to Scene 5 family) */}
           <radialGradient id="p3DropGrad" cx="34%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#E0F2FE" />
-            <stop offset="44%" stopColor="#38BDF8" />
+            <stop offset="0%" stopColor="#BAE6FD" />
+            <stop offset="56%" stopColor="#38BDF8" />
+            <stop offset="56.5%" stopColor="#0EA5E9" />
             <stop offset="100%" stopColor="#0284C7" />
           </radialGradient>
 
           <linearGradient id="p3FingerWet" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FED7AA" />
-            <stop offset="52%" stopColor="#FB923C" />
-            <stop offset="100%" stopColor="#EA580C" />
+            <stop offset="0%" stopColor="#FFBC85" />
+            <stop offset="68%" stopColor="#FF9E64" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p3SkinThumb" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFEDD5" />
-            <stop offset="58%" stopColor="#FDBA74" />
-            <stop offset="100%" stopColor="#F97316" />
+            <stop offset="0%" stopColor="#FFD2A8" />
+            <stop offset="66%" stopColor="#FFAD78" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p3SkinBack" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#EA580C" />
-            <stop offset="100%" stopColor="#9A3412" />
+            <stop offset="0%" stopColor="#D94E5A" />
+            <stop offset="100%" stopColor="#A62B45" />
           </linearGradient>
 
           <linearGradient id="p3PhoneBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="52%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#2F2670" />
+            <stop offset="54%" stopColor="#261E60" />
+            <stop offset="54.5%" stopColor="#1E1650" />
+            <stop offset="100%" stopColor="#1E1650" />
           </linearGradient>
 
           <linearGradient id="p3PhoneEdge" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#0284C7" />
-            <stop offset="100%" stopColor="#1E3A8A" />
+            <stop offset="54%" stopColor="#0EA5E9" />
+            <stop offset="54.5%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#1D4ED8" />
           </linearGradient>
 
           <linearGradient id="p3PuddleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.92" />
-            <stop offset="42%" stopColor="#0EA5E9" stopOpacity="0.86" />
-            <stop offset="100%" stopColor="#0369A1" stopOpacity="0.94" />
+            <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.94" />
+            <stop offset="44%" stopColor="#22D3EE" stopOpacity="0.88" />
+            <stop offset="44.5%" stopColor="#0EA5E9" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.94" />
           </linearGradient>
 
           <linearGradient id="p3GlassBand" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.44" />
-            <stop offset="48%" stopColor="#38BDF8" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.46" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#0284C7" stopOpacity="0.34" />
           </linearGradient>
 
@@ -270,18 +274,20 @@ export const Part3_Scenes7to8: React.FC = () => {
           </radialGradient>
 
           <radialGradient id="p3IonGold" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#FEF9C3" />
-            <stop offset="48%" stopColor="#FACC15" />
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="56%" stopColor="#FACC15" />
+            <stop offset="56.5%" stopColor="#EAB308" />
             <stop offset="100%" stopColor="#CA8A04" />
           </radialGradient>
 
           <radialGradient id="p3IonCyan" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#CFFAFE" />
-            <stop offset="48%" stopColor="#22D3EE" />
+            <stop offset="0%" stopColor="#A5F3FC" />
+            <stop offset="56%" stopColor="#22D3EE" />
+            <stop offset="56.5%" stopColor="#0EA5E9" />
             <stop offset="100%" stopColor="#0284C7" />
           </radialGradient>
 
-          {/* Scene 8 Gradients (Matched to Scene 6 Chip Family, shifted to Overloaded Crimson!) */}
+          {/* Scene 8 Flat Stepped Chip Gradients (Matched to Scene 6, shifted to Overloaded Berry-Crimson) */}
           <radialGradient id="p3ChaosAura" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#FF4D6D" stopOpacity="0.46" />
             <stop offset="56%" stopColor="#F59E0B" stopOpacity="0.16" />
@@ -289,21 +295,24 @@ export const Part3_Scenes7to8: React.FC = () => {
           </radialGradient>
 
           <linearGradient id="p3ChipChaos" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="50%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#020617" />
+            <stop offset="0%" stopColor="#342A78" />
+            <stop offset="52%" stopColor="#251C60" />
+            <stop offset="52.5%" stopColor="#191247" />
+            <stop offset="100%" stopColor="#191247" />
           </linearGradient>
 
           <linearGradient id="p3DieChaos" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#881337" />
-            <stop offset="55%" stopColor="#4C0519" />
-            <stop offset="100%" stopColor="#1E0511" />
+            <stop offset="0%" stopColor="#9F1239" />
+            <stop offset="54%" stopColor="#6B0F2F" />
+            <stop offset="54.5%" stopColor="#3B0721" />
+            <stop offset="100%" stopColor="#3B0721" />
           </linearGradient>
 
           <linearGradient id="p3GoldPin" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="50%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#B45309" />
+            <stop offset="52%" stopColor="#FACC15" />
+            <stop offset="52.5%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
 
           <clipPath id="p3WetHandClip">
@@ -346,27 +355,26 @@ export const Part3_Scenes7to8: React.FC = () => {
                 height={260}
                 rx={44}
                 fill="url(#p3StippleDark)"
-                opacity={0.5}
+                mask="url(#p3StippleMaskBottom)"
+                opacity={0.72}
               />
 
               {/* Recessed ITO Sensor Bay */}
-              <rect x={58} y={698} width={964} height={96} rx={20} fill="#0B1029" />
+              <rect x={58} y={698} width={964} height={96} rx={20} fill="#120B38" />
               <line x1={74} y1={704} x2={1006} y2={704} stroke="#38BDF8" strokeWidth={2} opacity={0.25} />
 
-              {/* Dynamic cause-and-effect bottom bezel label */}
+              {/* Concise editorial bezel readout */}
               <text
                 x={540}
                 y={832}
                 textAnchor="middle"
-                fill={s7SpreadProg > 0.35 ? '#FDA4AF' : '#94A3B8'}
+                fill={s7SpreadProg > 0.35 ? '#FDA4AF' : '#A5B4FC'}
                 fontSize={22}
                 fontWeight={900}
                 fontFamily="Vazirmatn, sans-serif"
                 direction="rtl"
               >
-                {s7SpreadProg > 0.35
-                  ? '۵ سلول لمسی هم‌زمان تحریک شدند! (مقایسه با ۱ سلول خشک)'
-                  : 'برش عرضی شیشه و لایه حسگر خازنی گوشی'}
+                {s7SpreadProg > 0.35 ? '۵ سلول لمسی هم‌زمان!' : 'حسگر خازنی صفحه'}
               </text>
 
               {/* ---- 2. 7 BORDERLESS CEL-SHADED ITO ELECTRODES (5 CENTRAL FLOODED CORAL-RED vs 2 CALM SLATE-BLUE!) ---- */}
@@ -516,12 +524,13 @@ export const Part3_Scenes7to8: React.FC = () => {
                 />
                 <path
                   d="M 786 456 C 768 478 780 502 812 496 C 842 490 874 468 906 436 L 882 406 Z"
-                  fill="#9A3412"
+                  fill="#9F1239"
+                  opacity={0.78}
                 />
                 <path
                   d="M 754 454 Q 774 440 808 438"
                   fill="none"
-                  stroke="#FB923C"
+                  stroke="#FFBC85"
                   strokeWidth={4.5}
                   strokeLinecap="round"
                   opacity={0.45}
@@ -535,22 +544,30 @@ export const Part3_Scenes7to8: React.FC = () => {
                 <g clipPath="url(#p3WetHandClip)">
                   <path
                     d="M 516 588 C 562 590 608 566 658 516 L 766 410 C 824 432 894 422 968 378 L 1140 322 L 1140 420 L 490 640 Z"
-                    fill="#C2410C"
-                    opacity={0.34}
+                    fill="#C83E4D"
+                    opacity={0.42}
                   />
                   <path
                     d="M 530 526 L 714 348 C 762 296 812 266 870 250"
                     fill="none"
-                    stroke="#FFEDD5"
+                    stroke="#FFE8D6"
                     strokeWidth={10}
                     strokeLinecap="round"
-                    opacity={0.55}
+                    opacity={0.62}
                   />
-                  <rect x={485} y={160} width={660} height={450} fill="url(#p3StippleWarm)" opacity={0.42} />
+                  <rect
+                    x={485}
+                    y={160}
+                    width={660}
+                    height={450}
+                    fill="url(#p3StippleWarm)"
+                    mask="url(#p3StippleMaskBottom)"
+                    opacity={0.76}
+                  />
                   <path
                     d="M 610 436 Q 630 448 638 474 M 678 368 Q 698 384 704 412"
                     fill="none"
-                    stroke="#9A3412"
+                    stroke="#A62B45"
                     strokeWidth={3.5}
                     strokeLinecap="round"
                     opacity={0.38}
@@ -565,7 +582,7 @@ export const Part3_Scenes7to8: React.FC = () => {
                 <path
                   d="M 768 346 C 808 344 854 324 898 318"
                   fill="none"
-                  stroke="#C2410C"
+                  stroke="#A62B45"
                   strokeWidth={4.5}
                   strokeLinecap="round"
                   opacity={0.42}
@@ -788,8 +805,17 @@ export const Part3_Scenes7to8: React.FC = () => {
                   rx={36}
                   fill={s8GhostActive > 0.2 ? '#E11D48' : '#0284C7'}
                 />
-                <rect x={0} y={0} width={640} height={328} rx={36} fill="#160B2E" />
-                <rect x={0} y={0} width={640} height={328} rx={36} fill="url(#p3StippleDark)" opacity={0.48} />
+                <rect x={0} y={0} width={640} height={328} rx={36} fill="#160B36" />
+                <rect
+                  x={0}
+                  y={0}
+                  width={640}
+                  height={328}
+                  rx={36}
+                  fill="url(#p3StippleDark)"
+                  mask="url(#p3StippleMaskDiag)"
+                  opacity={0.68}
+                />
 
                 {/* Same 6 x 4 Coordinate Grid — MULTIPLE conflicting lines fire at once! */}
                 {Array.from({ length: 6 }, (_, c) => {
@@ -813,7 +839,7 @@ export const Part3_Scenes7to8: React.FC = () => {
                         x={gx}
                         y={312}
                         textAnchor="middle"
-                        fill={isActiveCol ? '#FDA4AF' : '#64748B'}
+                        fill={isActiveCol ? '#FDA4AF' : '#7C73B8'}
                         fontSize={18}
                         fontWeight={800}
                         direction="ltr"
@@ -844,7 +870,7 @@ export const Part3_Scenes7to8: React.FC = () => {
                         x={28}
                         y={gy + 6}
                         textAnchor="middle"
-                        fill={isActiveRow ? '#FDE047' : '#64748B'}
+                        fill={isActiveRow ? '#FDE047' : '#7C73B8'}
                         fontSize={18}
                         fontWeight={800}
                         direction="ltr"
@@ -1023,7 +1049,16 @@ export const Part3_Scenes7to8: React.FC = () => {
                   fill={s8GhostActive > 0.2 ? '#E11D48' : '#0284C7'}
                 />
                 <rect x={-144} y={-134} width={288} height={266} rx={38} fill="url(#p3ChipChaos)" />
-                <rect x={-144} y={-134} width={288} height={266} rx={38} fill="url(#p3StippleDark)" opacity={0.55} />
+                <rect
+                  x={-144}
+                  y={-134}
+                  width={288}
+                  height={266}
+                  rx={38}
+                  fill="url(#p3StippleDark)"
+                  mask="url(#p3StippleMaskDiag)"
+                  opacity={0.72}
+                />
 
                 {/* Recessed Overheating Silicon Die Core */}
                 <rect x={-106} y={-96} width={212} height={190} rx={26} fill="url(#p3DieChaos)" />
@@ -1060,23 +1095,23 @@ export const Part3_Scenes7to8: React.FC = () => {
                   {s8GhostActive > 0.2 ? 'تراشه سردرگم' : 'تراشه تاچ'}
                 </text>
 
-                {/* True Cause-and-Effect Readout: SCAN... -> Conflicting Coords -> ERR · 5x! */}
+                {/* Expressive Editorial Persian Readout: پردازش... -> Conflicting Coords -> تداخل ۵×! */}
                 <text
                   x={0}
                   y={36}
                   textAnchor="middle"
                   fill={s8PeakActive > 0.2 ? '#FACC15' : s8GhostActive > 0.2 ? '#FDA4AF' : '#67E8F9'}
-                  fontSize={s8PeakActive > 0.2 ? 37 : s8GhostActive > 0.2 ? 26 : 31}
+                  fontSize={s8PeakActive > 0.2 ? 36 : s8GhostActive > 0.2 ? 25 : 30}
                   fontWeight={900}
                   fontFamily="Vazirmatn, sans-serif"
-                  direction="ltr"
-                  unicodeBidi="isolate"
+                  direction={s8GhostActive > 0.2 && s8PeakActive <= 0.2 ? 'ltr' : 'rtl'}
+                  unicodeBidi={s8GhostActive > 0.2 && s8PeakActive <= 0.2 ? 'isolate' : undefined}
                 >
                   {s8PeakActive > 0.2
-                    ? 'ERR · 5x!'
+                    ? 'تداخل ۵×!'
                     : s8GhostActive > 0.2
                       ? CHAOS_COORD_CYCLE[Math.floor(s8Local / 4) % CHAOS_COORD_CYCLE.length]
-                      : 'SCAN...'}
+                      : 'پردازش...'}
                 </text>
 
                 {/* Sculpted Borderless 3D Coral Alert Seal popping at 369f (direct mirror of Scene 6 green seal!) */}

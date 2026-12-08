@@ -296,13 +296,13 @@ export const Part1_Scenes1to3: React.FC = () => {
       ? -118 + s2PressCycle * 198 + s2NeedleJitter
       : interpolate(s2NeedleDrop, [0, 1], [68, -122]);
   const s2CamScale =
-    interpolate(s2Enter, [0, 1], [0.74, 1.0]) +
-    s2PushIn * 0.055 -
+    interpolate(s2Enter, [0, 1], [0.78, 1.0]) +
+    s2PushIn * 0.05 -
     s2PullBack +
     s2ExitProg * 0.06;
   const s2CamY =
-    interpolate(s2Enter, [0, 1], [110, 0]) - s2PushIn * 10 + s2RecoilY;
-  const s2CamRot = interpolate(s2Enter, [0, 1], [4.5, 0]);
+    interpolate(s2Enter, [0, 1], [95, 0]) - s2PushIn * 8 + s2RecoilY;
+  const s2CamRot = 0;
 
   // =========================================================================
   // SCENE 3: 3-ACT KURZGESAGT EXPLODED PHONE + DIAMOND ITO ELECTRIC FIELD
@@ -375,128 +375,140 @@ export const Part1_Scenes1to3: React.FC = () => {
           </radialGradient>
 
           <linearGradient id="p1PhoneBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="48%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#2F2670" />
+            <stop offset="56%" stopColor="#261E60" />
+            <stop offset="56.5%" stopColor="#1E1650" />
+            <stop offset="100%" stopColor="#1E1650" />
           </linearGradient>
 
           <linearGradient id="p1PhoneEdge" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#0284C7" />
-            <stop offset="100%" stopColor="#1E3A8A" />
+            <stop offset="58%" stopColor="#0EA5E9" />
+            <stop offset="58.5%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#1D4ED8" />
           </linearGradient>
 
           <linearGradient id="p1ScreenLuminous" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#F0F9FF" />
-            <stop offset="55%" stopColor="#E0F2FE" />
-            <stop offset="100%" stopColor="#BAE6FD" />
+            <stop offset="0%" stopColor="#F0F7FF" />
+            <stop offset="100%" stopColor="#DCF0FF" />
           </linearGradient>
 
+          {/* Flat stepped Kurzgesagt warm peach skin (cel shadow planes handle volume) */}
           <linearGradient id="p1SkinMain" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FED7AA" />
-            <stop offset="52%" stopColor="#FB923C" />
-            <stop offset="100%" stopColor="#EA580C" />
+            <stop offset="0%" stopColor="#FFBC85" />
+            <stop offset="68%" stopColor="#FF9E64" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p1SkinThumb" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFEDD5" />
-            <stop offset="58%" stopColor="#FDBA74" />
-            <stop offset="100%" stopColor="#F97316" />
+            <stop offset="0%" stopColor="#FFD2A6" />
+            <stop offset="72%" stopColor="#FFB076" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p1SkinBackFinger" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#EA580C" />
-            <stop offset="100%" stopColor="#9A3412" />
+            <stop offset="0%" stopColor="#D94E5A" />
+            <stop offset="100%" stopColor="#A62B45" />
           </linearGradient>
 
-          <radialGradient id="p1DropGrad" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="28%" stopColor="#7DD3FC" />
-            <stop offset="68%" stopColor="#0EA5E9" />
-            <stop offset="100%" stopColor="#0369A1" />
+          {/* Stepped crisp flat turquoise water drop (zero plastic radial bloom) */}
+          <radialGradient id="p1DropGrad" cx="34%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#7DD3FC" />
+            <stop offset="58%" stopColor="#38BDF8" />
+            <stop offset="60%" stopColor="#0284C7" />
+            <stop offset="100%" stopColor="#0284C7" />
           </radialGradient>
 
           <radialGradient id="p1PuddleFilm" cx="45%" cy="45%" r="55%">
-            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.48" />
-            <stop offset="65%" stopColor="#0EA5E9" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.56" />
+            <stop offset="76%" stopColor="#0EA5E9" stopOpacity="0.46" />
+            <stop offset="78%" stopColor="#0284C7" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.34" />
           </radialGradient>
 
           <linearGradient id="p1ButtonCap" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FDBA74" />
-            <stop offset="48%" stopColor="#F97316" />
-            <stop offset="100%" stopColor="#C2410C" />
+            <stop offset="0%" stopColor="#FFA94D" />
+            <stop offset="60%" stopColor="#FB7130" />
+            <stop offset="60.5%" stopColor="#E1462E" />
+            <stop offset="100%" stopColor="#E1462E" />
           </linearGradient>
 
           <linearGradient id="p1CrossGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FF7597" />
-            <stop offset="52%" stopColor="#FF4D6D" />
+            <stop offset="0%" stopColor="#FF6B8B" />
+            <stop offset="56%" stopColor="#FF4D6D" />
+            <stop offset="56.5%" stopColor="#E11D48" />
             <stop offset="100%" stopColor="#E11D48" />
           </linearGradient>
 
           <radialGradient id="p2WarmAura" cx="50%" cy="54%" r="52%">
-            <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.42" />
-            <stop offset="52%" stopColor="#FB7185" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.36" />
+            <stop offset="52%" stopColor="#FB7185" stopOpacity="0.14" />
             <stop offset="100%" stopColor="#881337" stopOpacity="0" />
           </radialGradient>
 
+          {/* Flat stepped marigold brass ring */}
           <linearGradient id="p2BrassRing" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="42%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#92400E" />
+            <stop offset="0%" stopColor="#FDE047" />
+            <stop offset="52%" stopColor="#F59E0B" />
+            <stop offset="52.5%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#B45309" />
           </linearGradient>
 
           <linearGradient id="p2GlassBar" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#E0F2FE" />
-            <stop offset="48%" stopColor="#38BDF8" />
+            <stop offset="0%" stopColor="#BAE6FD" />
+            <stop offset="46%" stopColor="#38BDF8" />
+            <stop offset="46.5%" stopColor="#0EA5E9" />
             <stop offset="100%" stopColor="#0284C7" />
           </linearGradient>
 
+          {/* Hue-shifted royal indigo cylinder base (replaces cold slate gray) */}
           <linearGradient id="p2SteelBase" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#475569" />
-            <stop offset="55%" stopColor="#1E293B" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#4338CA" />
+            <stop offset="56%" stopColor="#312E81" />
+            <stop offset="56.5%" stopColor="#1E1B4B" />
+            <stop offset="100%" stopColor="#1E1B4B" />
           </linearGradient>
 
           <linearGradient id="p2SkinVert" x1="0%" y1="0%" x2="100%" y2="60%">
-            <stop offset="0%" stopColor="#FED7AA" />
-            <stop offset="52%" stopColor="#FB923C" />
-            <stop offset="100%" stopColor="#EA580C" />
+            <stop offset="0%" stopColor="#FFBC85" />
+            <stop offset="68%" stopColor="#FF9E64" />
+            <stop offset="100%" stopColor="#F9844A" />
           </linearGradient>
 
           <linearGradient id="p1GlassTop" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.46" />
-            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.2" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#0284C7" stopOpacity="0.34" />
           </linearGradient>
 
           <radialGradient id="p1GridAura" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.48" />
-            <stop offset="52%" stopColor="#0EA5E9" stopOpacity="0.18" />
+            <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.42" />
+            <stop offset="52%" stopColor="#0EA5E9" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#04395E" stopOpacity="0" />
           </radialGradient>
 
           <linearGradient id="p3ChassisSkirt" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#0284C7" />
-            <stop offset="50%" stopColor="#1D4ED8" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#0EA5E9" />
+            <stop offset="52%" stopColor="#2563EB" />
+            <stop offset="52.5%" stopColor="#1E1B4B" />
+            <stop offset="100%" stopColor="#1E1B4B" />
           </linearGradient>
 
           <linearGradient id="p3OledFace" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1E293B" />
-            <stop offset="55%" stopColor="#0F172A" />
-            <stop offset="100%" stopColor="#020617" />
+            <stop offset="0%" stopColor="#1E1654" />
+            <stop offset="60%" stopColor="#150E3D" />
+            <stop offset="100%" stopColor="#0D082B" />
           </linearGradient>
 
           <linearGradient id="p3CrystalGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.52" />
-            <stop offset="45%" stopColor="#38BDF8" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#0284C7" stopOpacity="0.38" />
+            <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.54" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.4" />
           </linearGradient>
 
           <linearGradient id="p3FieldArcGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.85" />
-            <stop offset="55%" stopColor="#67E8F9" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.92" />
+            <stop offset="58%" stopColor="#67E8F9" stopOpacity="0.98" />
             <stop offset="100%" stopColor="#FEF08A" stopOpacity="1" />
           </linearGradient>
 
@@ -514,12 +526,12 @@ export const Part1_Scenes1to3: React.FC = () => {
             <path d="M 1140 546 L 912 522 C 856 516 804 526 750 554 L 548 648 C 512 665 504 708 532 726 C 556 742 592 736 634 720 L 758 672 C 776 734 812 802 886 832 L 1140 874 Z" />
           </clipPath>
 
-          {/* Scene 2 cutaway chamber clip & upper-left pressing hand clip */}
+          {/* Scene 2 cutaway chamber clip & vertical-pressing hand clip */}
           <clipPath id="p2CavityClip">
-            <rect x={152} y={404} width={776} height={404} rx={30} />
+            <rect x={136} y={444} width={808} height={376} rx={28} />
           </clipPath>
           <clipPath id="p2HandLeftClip">
-            <path d="M -80 86 L 106 86 C 160 86 206 106 246 144 L 368 272 C 392 298 386 336 356 346 C 330 354 306 340 282 316 L 172 214 C 138 258 84 282 14 282 L -80 282 Z" />
+            <path d="M -90 -30 L 112 22 C 184 40 246 72 288 134 L 386 336 C 398 364 388 396 364 396 C 340 396 322 378 310 348 L 234 188 C 194 218 136 226 68 208 L -110 158 Z" />
           </clipPath>
         </defs>
 
@@ -579,7 +591,8 @@ export const Part1_Scenes1to3: React.FC = () => {
                 height={876}
                 rx={62}
                 fill="url(#p1StippleDark)"
-                opacity={0.55}
+                mask="url(#p1StippleMaskDiag)"
+                opacity={0.72}
               />
               {/* Subtle cyan rim gleam on top-left bezel */}
               <path
@@ -632,14 +645,14 @@ export const Part1_Scenes1to3: React.FC = () => {
                 {/* 2. STRICTLY CLIPPED CHAT MESSAGES VIEWPORT (y=210..458) */}
                 <g clipPath="url(#p1ChatAreaClip)">
                   <g transform={`translate(0, ${chatScrollJitter})`}>
-                    {/* Incoming message bubble (left, white with soft sky shadow) */}
-                    <rect x={264} y={236} width={258} height={70} rx={26} fill="#94A3B8" opacity={0.28} />
+                    {/* Incoming message bubble (left, white with hue-shifted periwinkle shadow) */}
+                    <rect x={264} y={236} width={258} height={70} rx={26} fill="#9AA8D6" opacity={0.44} />
                     <rect x={264} y={230} width={258} height={70} rx={26} fill="#FFFFFF" />
                     <text
                       x={498}
                       y={274}
                       textAnchor="start"
-                      fill="#0F172A"
+                      fill="#1B144A"
                       fontSize={26}
                       fontWeight={800}
                       fontFamily="Vazirmatn, sans-serif"
@@ -715,8 +728,8 @@ export const Part1_Scenes1to3: React.FC = () => {
                   {GIBBERISH_STAGES[typedStageIdx]}
                 </text>
 
-                {/* 4. CHUNKY HIGH-CONTRAST KURZGESAGT KEYBOARD (y=548..922) */}
-                <rect x={244} y={548} width={424} height={374} fill="#CBD5E1" />
+                {/* 4. CHUNKY HIGH-CONTRAST KURZGESAGT KEYBOARD (hue-shifted periwinkle, zero slate gray) */}
+                <rect x={244} y={548} width={424} height={374} fill="#D8E4FF" />
                 {KB_ROWS.map((row, rIdx) => {
                   const keyW = 92;
                   const keyH = 66;
@@ -747,14 +760,14 @@ export const Part1_Scenes1to3: React.FC = () => {
                         : '#CA8A04'
                       : isTargetPressed
                         ? '#0369A1'
-                        : '#94A3B8';
+                        : '#9AA8D6';
                     const textFill = isGhostKey
                       ? (rIdx + cIdx) % 2 === 0
                         ? '#FFFFFF'
                         : '#422006'
                       : isTargetPressed
                         ? '#FFFFFF'
-                        : '#0F172A';
+                        : '#1B144A';
                     const pressY = isGhostKey || isTargetPressed ? 4 : 0;
 
                     return (
@@ -787,13 +800,13 @@ export const Part1_Scenes1to3: React.FC = () => {
                 })}
 
                 {/* Bottom Keyboard Action Row (Backspace / Spacebar / Enter) */}
-                <rect x={257} y={810} width={82} height={54} rx={16} fill="#94A3B8" />
-                <rect x={257} y={805} width={82} height={54} rx={16} fill="#64748B" />
+                <rect x={257} y={810} width={82} height={54} rx={16} fill="#3730A3" />
+                <rect x={257} y={805} width={82} height={54} rx={16} fill="#5C67B8" />
                 <path d="M 310 832 L 288 832 M 297 823 L 288 832 L 297 841" fill="none" stroke="#FFFFFF" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
 
-                <rect x={349} y={810} width={214} height={54} rx={16} fill="#94A3B8" />
+                <rect x={349} y={810} width={214} height={54} rx={16} fill="#9AA8D6" />
                 <rect x={349} y={805} width={214} height={54} rx={16} fill="#FFFFFF" />
-                <text x={456} y={840} textAnchor="middle" fill="#64748B" fontSize={22} fontWeight={800} fontFamily="Vazirmatn, sans-serif" direction="rtl">
+                <text x={456} y={840} textAnchor="middle" fill="#4C5696" fontSize={22} fontWeight={800} fontFamily="Vazirmatn, sans-serif" direction="rtl">
                   فاصله
                 </text>
 
@@ -802,7 +815,7 @@ export const Part1_Scenes1to3: React.FC = () => {
                 <path d="M 604 832 L 626 832 M 617 823 L 626 832 L 617 841" fill="none" stroke="#FFFFFF" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
 
                 {/* Home Indicator Pill */}
-                <rect x={386} y={894} width={140} height={8} rx={4} fill="#64748B" opacity={0.65} />
+                <rect x={386} y={894} width={140} height={8} rx={4} fill="#5C67B8" opacity={0.65} />
 
                 {/* 5. POST-IMPACT SPREADING WATER FILM & DROPLETS (APPEARS ONLY AT 27f!) */}
                 {s1TouchLocal >= 0 ? (
@@ -974,33 +987,41 @@ export const Part1_Scenes1to3: React.FC = () => {
                 fill="url(#p1SkinMain)"
               />
 
-              {/* Clipped Interior Cel-Shading, Rim Light, Stipple & Knuckles */}
+              {/* Clipped Interior Cel-Shading, Rim Light, Directional Stipple & Knuckles */}
               <g clipPath="url(#p1HandMainClip)">
-                {/* Warm diagonal cel-shadow plane along underside of finger & lower palm */}
+                {/* Hue-shifted warm berry-coral cel-shadow plane along underside */}
                 <path
                   d="M 520 712 C 562 716 628 696 764 644 C 796 720 842 786 920 818 L 1140 854 L 1140 900 L 500 900 Z"
-                  fill="#C2410C"
-                  opacity={0.34}
+                  fill="#C83E4D"
+                  opacity={0.42}
                 />
                 {/* Soft peach rim highlight along upper ridge of index finger */}
                 <path
                   d="M 554 654 L 754 562 C 804 538 852 528 906 532"
                   fill="none"
-                  stroke="#FFEDD5"
-                  strokeWidth={10}
+                  stroke="#FFE8D6"
+                  strokeWidth={11}
                   strokeLinecap="round"
-                  opacity={0.55}
+                  opacity={0.68}
                 />
-                {/* Tactile Kurzgesagt warm stipple */}
-                <rect x={500} y={510} width={650} height={380} fill="url(#p1StippleWarm)" opacity={0.44} />
+                {/* Directional Kurzgesagt stipple concentrated strictly along lower shadow edge */}
+                <rect
+                  x={500}
+                  y={510}
+                  width={650}
+                  height={380}
+                  fill="url(#p1StippleWarm)"
+                  mask="url(#p1StippleMaskBottom)"
+                  opacity={0.78}
+                />
                 {/* Subtle curved anatomical knuckle creases */}
                 <path
                   d="M 654 614 Q 666 640 660 666 M 734 584 Q 748 614 742 644"
                   fill="none"
-                  stroke="#9A3412"
+                  stroke="#A62B45"
                   strokeWidth={3.5}
                   strokeLinecap="round"
-                  opacity={0.38}
+                  opacity={0.36}
                 />
               </g>
 
@@ -1114,585 +1135,636 @@ export const Part1_Scenes1to3: React.FC = () => {
               ))}
             </g>
 
-            {/* ---- MAIN CAMERA GROUP (ZOOM-IN -> PUSH-IN -> IMPACT SHAKE -> EXIT) ---- */}
-            <g
-              transform={`translate(${540 + s2RecoilX}, ${580 + s2CamY}) rotate(${s2CamRot}) scale(${s2CamScale}) translate(-540, -580)`}
-            >
-              {/* Soft ground cast shadow under sliced smartphone chassis */}
-              <ellipse
-                cx={540}
-                cy={886}
-                rx={395}
-                ry={28}
-                fill="#1C030D"
-                opacity={0.48 * (1 - s2ExitProg)}
-              />
+            {/* ---- MAIN CAMERA GROUP (LEVEL HORIZONTAL CUTAWAY -> PUSH-IN -> IMPACT SHAKE -> EXIT) ---- */}
+            {(() => {
+              // Single unified vertical stroke (0..40px) locking fingertip, flexing cover glass,
+              // fixed-length push-rod, orange button dome, and coil spring in 1:1 physical contact!
+              const pressTravel = s2PressCycle * 40;
+              const cx = 364;
+              return (
+                <g
+                  transform={`translate(${540 + s2RecoilX}, ${610 + s2CamY}) rotate(${s2CamRot}) scale(${s2CamScale}) translate(-540, -610)`}
+                >
+                  {/* Soft ground cast shadow under horizontal smartphone cross-section */}
+                  <ellipse
+                    cx={540}
+                    cy={892}
+                    rx={430}
+                    ry={24}
+                    fill="#1C030D"
+                    opacity={0.48 * (1 - s2ExitProg)}
+                  />
 
-              {/* ---- 1. RECOGNIZABLE 3D SLICED SMARTPHONE CHASSIS & TOP COVER GLASS ---- */}
-              <g>
-                {/* 3D extruded cerulean-indigo metallic chassis rim */}
-                <rect
-                  x={124}
-                  y={356}
-                  width={856}
-                  height={496}
-                  rx={50}
-                  fill="url(#p1PhoneEdge)"
-                  opacity={1 - s2ExitProg * 0.85}
-                />
-                {/* Outer left hardware volume/power buttons (instant smartphone silhouette!) */}
-                <rect x={102} y={456} width={12} height={58} rx={6} fill="#38BDF8" opacity={1 - s2ExitProg} />
-                <rect x={102} y={530} width={12} height={58} rx={6} fill="#38BDF8" opacity={1 - s2ExitProg} />
-                <rect x={978} y={482} width={12} height={74} rx={6} fill="#7DD3FC" opacity={1 - s2ExitProg} />
+                  {/* ---- 1. TRUE HORIZONTAL SIDE-PROFILE SMARTPHONE CROSS-SECTION ---- */}
+                  <g>
+                    {/* Subtle rear camera module bump on underside-left (instant side-view phone cue!) */}
+                    <rect
+                      x={156}
+                      y={848}
+                      width={134}
+                      height={22}
+                      rx={10}
+                      fill="#191145"
+                      opacity={1 - s2ExitProg * 0.85}
+                    />
+                    <rect
+                      x={172}
+                      y={862}
+                      width={102}
+                      height={6}
+                      rx={3}
+                      fill="#38BDF8"
+                      opacity={0.65 * (1 - s2ExitProg * 0.85)}
+                    />
 
-                {/* Main borderless slate-indigo sliced smartphone body */}
-                <rect
-                  x={112}
-                  y={346}
-                  width={856}
-                  height={496}
-                  rx={50}
-                  fill="url(#p1PhoneBody)"
-                  opacity={1 - s2ExitProg * 0.85}
-                />
-                <rect
-                  x={112}
-                  y={346}
-                  width={856}
-                  height={496}
-                  rx={50}
-                  fill="url(#p1StippleDark)"
-                  opacity={0.5 * (1 - s2ExitProg * 0.85)}
-                />
+                    {/* 3D stepped cerulean-indigo metallic chassis rim */}
+                    <rect
+                      x={96}
+                      y={422}
+                      width={888}
+                      height={442}
+                      rx={46}
+                      fill="url(#p1PhoneEdge)"
+                      opacity={1 - s2ExitProg * 0.85}
+                    />
 
-                {/* Recessed Cutaway Cavity Wall */}
-                <rect
-                  x={152}
-                  y={404}
-                  width={776}
-                  height={404}
-                  rx={30}
-                  fill="#0B1029"
-                  opacity={1 - s2ExitProg}
-                />
+                    {/* Main flat stepped indigo smartphone cross-section body */}
+                    <rect
+                      x={96}
+                      y={410}
+                      width={888}
+                      height={442}
+                      rx={46}
+                      fill="url(#p1PhoneBody)"
+                      opacity={1 - s2ExitProg * 0.85}
+                    />
+                    <rect
+                      x={96}
+                      y={410}
+                      width={888}
+                      height={442}
+                      rx={46}
+                      fill="url(#p1StippleDark)"
+                      mask="url(#p1StippleMaskBottom)"
+                      opacity={0.7 * (1 - s2ExitProg * 0.85)}
+                    />
 
-                {/* ---- INSIDE CUTAWAY CHAMBER: THE MECHANICAL PRESSURE MYTH ---- */}
-                <g clipPath="url(#p2CavityClip)" opacity={1 - s2ExitProg}>
-                  {/* Subtle blueprint grid lines inside cutaway cavity */}
-                  <g opacity={0.13}>
-                    {Array.from({ length: 18 }, (_, i) => (
-                      <line
-                        key={`gx-${i}`}
-                        x1={152 + i * 44}
-                        y1={404}
-                        x2={152 + i * 44}
-                        y2={808}
-                        stroke="#38BDF8"
-                        strokeWidth={1.5}
-                      />
-                    ))}
-                    {Array.from({ length: 10 }, (_, i) => (
-                      <line
-                        key={`gy-${i}`}
-                        x1={152}
-                        y1={404 + i * 44}
-                        x2={928}
-                        y2={404 + i * 44}
-                        stroke="#38BDF8"
-                        strokeWidth={1.5}
-                      />
-                    ))}
-                  </g>
-                  {/* Inner recessed top-lip cast shadow */}
-                  <rect x={152} y={404} width={776} height={18} fill="#040717" opacity={0.68} />
+                    {/* Clean side-profile antenna seam lines on left & right metallic frame walls */}
+                    <rect x={96} y={482} width={16} height={10} rx={3} fill="#38BDF8" opacity={0.55 * (1 - s2ExitProg)} />
+                    <rect x={968} y={482} width={16} height={10} rx={3} fill="#38BDF8" opacity={0.55 * (1 - s2ExitProg)} />
+                    <rect x={96} y={766} width={16} height={10} rx={3} fill="#38BDF8" opacity={0.42 * (1 - s2ExitProg)} />
+                    <rect x={968} y={766} width={16} height={10} rx={3} fill="#38BDF8" opacity={0.42 * (1 - s2ExitProg)} />
 
-                  {/* Mechanical Myth Assembly (tilts & dims cleanly on debunk, ejects on exit) */}
-                  <g
-                    opacity={s2MythDim}
-                    transform={`translate(540, ${600 + s2ExitProg * 190}) rotate(${s2MythTilt}) translate(-540, -600)`}
-                  >
-                    {/* --- A. CURVED BRASS HYDRAULIC PIPE WITH FLANGES & PRESSURE PULSE --- */}
-                    <g>
-                      {/* Pipe cast shadow */}
-                      <path
-                        d="M 488 746 L 680 746 Q 736 746 736 690 L 736 660"
-                        fill="none"
-                        stroke="#050816"
-                        strokeWidth={36}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        opacity={0.45}
-                      />
-                      {/* Outer bronze pipe casing */}
-                      <path
-                        d="M 484 740 L 676 740 Q 730 740 730 686 L 730 656"
-                        fill="none"
-                        stroke="#92400E"
-                        strokeWidth={32}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      {/* Main brass body */}
-                      <path
-                        d="M 484 740 L 676 740 Q 730 740 730 686 L 730 656"
-                        fill="none"
-                        stroke="#F59E0B"
-                        strokeWidth={22}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      {/* Top luminous specular highlight */}
-                      <path
-                        d="M 484 734 L 674 734 Q 724 734 724 686 L 724 656"
-                        fill="none"
-                        stroke="#FEF08A"
-                        strokeWidth={6}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        opacity={0.82}
-                      />
-                      {/* Animated luminous hydraulic pressure pulse racing into gauge! */}
-                      {s2PressCycle > 0.12 ? (
-                        <path
-                          d="M 484 740 L 676 740 Q 730 740 730 686 L 730 656"
-                          fill="none"
-                          stroke="#FFFBEB"
-                          strokeWidth={12}
-                          strokeLinecap="round"
-                          strokeDasharray="46 260"
-                          strokeDashoffset={-s2PressLocal * 18}
-                          opacity={0.9 * s2PressCycle}
-                        />
-                      ) : null}
-                      {/* Metallic Hex Collar Flanges at both pipe joints */}
-                      <rect x={486} y={716} width={22} height={48} rx={6} fill="#D97706" />
-                      <rect x={490} y={720} width={8} height={40} rx={3} fill="#FEF08A" opacity={0.75} />
-                      <rect x={706} y={668} width={48} height={20} rx={6} fill="#D97706" />
-                      <rect x={710} y={671} width={40} height={6} rx={3} fill="#FEF08A" opacity={0.75} />
-                    </g>
+                    {/* Recessed Cutaway Cavity Wall */}
+                    <rect
+                      x={136}
+                      y={444}
+                      width={808}
+                      height={376}
+                      rx={28}
+                      fill="#120B38"
+                      opacity={1 - s2ExitProg}
+                    />
 
-                    {/* --- B. HEAVY HYDRAULIC CYLINDER BASE --- */}
-                    <g>
-                      <rect x={232} y={704} width={264} height={78} rx={22} fill="url(#p2SteelBase)" />
-                      {/* Top cel-shaded bevel edge */}
-                      <rect x={246} y={704} width={236} height={10} rx={5} fill="#64748B" opacity={0.65} />
-                      {/* Recessed glowing pressure fluid window */}
-                      <rect x={302} y={728} width={124} height={32} rx={14} fill="#050816" />
-                      <rect
-                        x={306}
-                        y={732}
-                        width={22 + s2PressCycle * 94}
-                        height={24}
-                        rx={10}
-                        fill={s2PressCycle > 0.7 ? '#FF4D6D' : '#FACC15'}
-                      />
-                      <rect
-                        x={310}
-                        y={735}
-                        width={Math.max(10, 14 + s2PressCycle * 84)}
-                        height={6}
-                        rx={3}
-                        fill="#FFFFFF"
-                        opacity={0.55}
-                      />
-                      {/* Bronze corner rivets (borderless) */}
-                      <circle cx={264} cy={744} r={11} fill="#92400E" />
-                      <circle cx={262} cy={742} r={7} fill="#F59E0B" />
-                      <circle cx={464} cy={744} r={11} fill="#92400E" />
-                      <circle cx={462} cy={742} r={7} fill="#F59E0B" />
-                    </g>
+                    {/* ---- INSIDE CUTAWAY CHAMBER: THE MECHANICAL PRESSURE MYTH ---- */}
+                    <g clipPath="url(#p2CavityClip)" opacity={1 - s2ExitProg}>
+                      {/* Subtle blueprint grid lines inside cutaway cavity */}
+                      <g opacity={0.13}>
+                        {Array.from({ length: 19 }, (_, i) => (
+                          <line
+                            key={`gx-${i}`}
+                            x1={136 + i * 44}
+                            y1={444}
+                            x2={136 + i * 44}
+                            y2={820}
+                            stroke="#38BDF8"
+                            strokeWidth={1.5}
+                          />
+                        ))}
+                        {Array.from({ length: 9 }, (_, i) => (
+                          <line
+                            key={`gy-${i}`}
+                            x1={136}
+                            y1={444 + i * 44}
+                            x2={944}
+                            y2={444 + i * 44}
+                            stroke="#38BDF8"
+                            strokeWidth={1.5}
+                          />
+                        ))}
+                      </g>
+                      {/* Inner recessed top-lip cast shadow */}
+                      <rect x={136} y={444} width={808} height={16} fill="#090424" opacity={0.68} />
 
-                    {/* --- C. TRUE 3D HELICAL COIL SPRING + TELESCOPING GUIDE ROD & GLASS ACTUATOR STEM --- */}
-                    {(() => {
-                      const pressPx = s2PressCycle * 62;
-                      const topY = 508 + pressPx;
-                      const botY = 704;
-                      const turns = 4;
-                      const step = (botY - topY) / turns;
-                      const halfW = 70 * (1 + s2PressCycle * 0.1);
-                      const cx = 364;
-                      return (
+                      {/* Mechanical Myth Assembly (tilts & dims cleanly on debunk, ejects on exit) */}
+                      <g
+                        opacity={s2MythDim}
+                        transform={`translate(540, ${626 + s2ExitProg * 190}) rotate(${s2MythTilt}) translate(-540, -626)`}
+                      >
+                        {/* --- A. CURVED BRASS HYDRAULIC PIPE WITH FLANGES & PRESSURE PULSE --- */}
                         <g>
-                          {/* Physical brushed-steel actuator push-rod linking underside of flexing cover glass directly into orange dome */}
-                          <rect x={cx - 28} y={396} width={56} height={36 + pressPx} rx={10} fill="#475569" />
-                          <rect x={cx - 18} y={396} width={14} height={36 + pressPx} rx={6} fill="#CBD5E1" opacity={0.68} />
-                          <rect x={cx - 46} y={400} width={92} height={16} rx={6} fill="#64748B" />
-                          {s2PressCycle > 0.18 ? (
+                          {/* Pipe cast shadow */}
+                          <path
+                            d="M 488 762 L 686 762 Q 742 762 742 706 L 742 686"
+                            fill="none"
+                            stroke="#090424"
+                            strokeWidth={34}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={0.45}
+                          />
+                          {/* Outer bronze pipe casing */}
+                          <path
+                            d="M 484 756 L 682 756 Q 736 756 736 702 L 736 682"
+                            fill="none"
+                            stroke="#92400E"
+                            strokeWidth={30}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          {/* Main brass body */}
+                          <path
+                            d="M 484 756 L 682 756 Q 736 756 736 702 L 736 682"
+                            fill="none"
+                            stroke="#F59E0B"
+                            strokeWidth={20}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          {/* Top luminous specular highlight */}
+                          <path
+                            d="M 484 750 L 680 750 Q 730 750 730 702 L 730 682"
+                            fill="none"
+                            stroke="#FEF08A"
+                            strokeWidth={5.5}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={0.82}
+                          />
+                          {/* Animated luminous hydraulic pressure pulse racing into gauge! */}
+                          {s2PressCycle > 0.12 ? (
                             <path
-                              d={`M ${cx - 11} ${418 + pressPx * 0.25} L ${cx} ${430 + pressPx * 0.25} L ${cx + 11} ${418 + pressPx * 0.25}`}
+                              d="M 484 756 L 682 756 Q 736 756 736 702 L 736 682"
                               fill="none"
-                              stroke="#FDE047"
-                              strokeWidth={4.5}
+                              stroke="#FFFBEB"
+                              strokeWidth={11}
                               strokeLinecap="round"
-                              strokeLinejoin="round"
-                              opacity={s2PressCycle}
+                              strokeDasharray="46 260"
+                              strokeDashoffset={-s2PressLocal * 18}
+                              opacity={0.9 * s2PressCycle}
                             />
                           ) : null}
+                          {/* Metallic Hex Collar Flanges at both pipe joints */}
+                          <rect x={486} y={732} width={22} height={48} rx={6} fill="#D97706" />
+                          <rect x={490} y={736} width={8} height={40} rx={3} fill="#FEF08A" opacity={0.75} />
+                          <rect x={712} y={692} width={48} height={20} rx={6} fill="#D97706" />
+                          <rect x={716} y={695} width={40} height={6} rx={3} fill="#FEF08A" opacity={0.75} />
+                        </g>
 
-                          {/* Pass 1: Dark Back Helix Coils (behind guide rod) */}
-                          {Array.from({ length: turns }, (_, i) => {
-                            const y1 = topY + i * step + step * 0.45;
-                            const y2 = topY + (i + 1) * step;
+                        {/* --- B. HEAVY HYDRAULIC CYLINDER BASE --- */}
+                        <g>
+                          <rect x={232} y={720} width={264} height={74} rx={20} fill="url(#p2SteelBase)" />
+                          {/* Top cel-shaded bevel edge (vibrant periwinkle) */}
+                          <rect x={246} y={720} width={236} height={9} rx={4.5} fill="#818CF8" opacity={0.72} />
+                          {/* Recessed glowing pressure fluid window */}
+                          <rect x={302} y={742} width={124} height={30} rx={13} fill="#120933" />
+                          <rect
+                            x={306}
+                            y={746}
+                            width={22 + s2PressCycle * 94}
+                            height={22}
+                            rx={9}
+                            fill={s2PressCycle > 0.7 ? '#FF4D6D' : '#FACC15'}
+                          />
+                          <rect
+                            x={310}
+                            y={749}
+                            width={Math.max(10, 14 + s2PressCycle * 84)}
+                            height={5.5}
+                            rx={3}
+                            fill="#FFFFFF"
+                            opacity={0.55}
+                          />
+                          {/* Warm marigold corner rivets */}
+                          <circle cx={264} cy={757} r={10.5} fill="#B45309" />
+                          <circle cx={262} cy={755} r={6.5} fill="#FACC15" />
+                          <circle cx={464} cy={757} r={10.5} fill="#B45309" />
+                          <circle cx={462} cy={755} r={6.5} fill="#FACC15" />
+                        </g>
+
+                        {/* --- C. HELICAL COIL SPRING + FIXED-LENGTH ACTUATOR ROD + PLUNGER (1:1 LOCK!) --- */}
+                        {(() => {
+                          const topY = 556 + pressTravel;
+                          const botY = 720;
+                          const turns = 4;
+                          const step = (botY - topY) / turns;
+                          const halfW = 68 * (1 + s2PressCycle * 0.09);
+                          return (
+                            <g>
+                              {/* Pass 1: Deep Indigo Back Helix Coils */}
+                              {Array.from({ length: turns }, (_, i) => {
+                                const y1 = topY + i * step + step * 0.45;
+                                const y2 = topY + (i + 1) * step;
+                                return (
+                                  <path
+                                    key={`back-coil-${i}`}
+                                    d={`M ${cx - halfW} ${y1} L ${cx + halfW} ${y2}`}
+                                    fill="none"
+                                    stroke="#3730A3"
+                                    strokeWidth={20}
+                                    strokeLinecap="round"
+                                  />
+                                );
+                              })}
+
+                              {/* Pass 2: Center Telescoping Cobalt Guide Rod */}
+                              <rect x={cx - 14} y={topY - 12} width={28} height={botY - topY + 20} fill="#4F46E5" />
+                              <rect x={cx - 9} y={topY - 12} width={8} height={botY - topY + 20} fill="#A5B4FC" opacity={0.82} />
+
+                              {/* Pass 3: Bright Periwinkle Front Helix Coils (pure flat stepped shading) */}
+                              {Array.from({ length: turns }, (_, i) => {
+                                const y1 = topY + i * step;
+                                const y2 = topY + i * step + step * 0.5;
+                                return (
+                                  <g key={`front-coil-${i}`}>
+                                    <path
+                                      d={`M ${cx + halfW} ${y1 + 3} L ${cx - halfW} ${y2 + 3}`}
+                                      fill="none"
+                                      stroke="#4F46E5"
+                                      strokeWidth={22}
+                                      strokeLinecap="round"
+                                    />
+                                    <path
+                                      d={`M ${cx + halfW} ${y1} L ${cx - halfW} ${y2}`}
+                                      fill="none"
+                                      stroke="#C7D2FE"
+                                      strokeWidth={18}
+                                      strokeLinecap="round"
+                                    />
+                                    <path
+                                      d={`M ${cx + halfW - 6} ${y1 - 3} L ${cx - halfW + 6} ${y2 - 3}`}
+                                      fill="none"
+                                      stroke="#FFFFFF"
+                                      strokeWidth={5.5}
+                                      strokeLinecap="round"
+                                      opacity={0.9}
+                                    />
+                                  </g>
+                                );
+                              })}
+
+                              {/* --- D. RIGID FIXED-LENGTH PUSH-ROD + MECHANICAL BUTTON PLUNGER (MOVES 1:1 WITH GLASS!) --- */}
+                              <g transform={`translate(0, ${pressTravel})`}>
+                                {/* Fixed-length cobalt actuator push-rod seated flush under OLED glass */}
+                                <rect x={cx - 48} y={436} width={96} height={14} rx={6} fill="#6366F1" />
+                                <rect x={cx - 26} y={442} width={52} height={38} rx={8} fill="#4338CA" />
+                                <rect x={cx - 17} y={444} width={13} height={34} rx={5} fill="#C7D2FE" opacity={0.82} />
+                                {s2PressCycle > 0.18 ? (
+                                  <path
+                                    d={`M ${cx - 10} 454 L ${cx} 465 L ${cx + 10} 454`}
+                                    fill="none"
+                                    stroke="#FDE047"
+                                    strokeWidth={4.5}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    opacity={s2PressCycle}
+                                  />
+                                ) : null}
+
+                                {/* Lower berry-crimson plunger collar */}
+                                <rect x={242} y={530} width={244} height={30} rx={13} fill="#9F1239" />
+                                <rect x={250} y={530} width={228} height={8} rx={4} fill="#FB7130" />
+                                {/* Domed chunky coral-orange button cap */}
+                                <path
+                                  d="M 258 534 L 258 498 Q 258 470 364 470 Q 470 470 470 498 L 470 534 Z"
+                                  fill="url(#p1ButtonCap)"
+                                />
+                                <path
+                                  d="M 258 534 L 258 498 Q 258 470 364 470 Q 470 470 470 498 L 470 534 Z"
+                                  fill="url(#p1StippleWarm)"
+                                  mask="url(#p1StippleMaskBottom)"
+                                  opacity={0.75}
+                                />
+                                {/* Top bronze socket ring receiving the fixed push-rod */}
+                                <rect x={326} y={468} width={76} height={12} rx={6} fill="#9A3412" />
+                                {/* Soft bottom shade lip on dome */}
+                                <rect x={258} y={522} width={212} height={12} fill="#9A3412" opacity={0.35} />
+                                {/* Crisp top curved specular gleam */}
+                                <path
+                                  d="M 286 496 Q 314 482 396 482"
+                                  fill="none"
+                                  stroke="#FFF7ED"
+                                  strokeWidth={8.5}
+                                  strokeLinecap="round"
+                                  opacity={0.85}
+                                />
+                              </g>
+                            </g>
+                          );
+                        })()}
+
+                        {/* --- E. COLLECTIBLE BORDERLESS ANALOG PRESSURE GAUGE --- */}
+                        <g transform="translate(736, 584)">
+                          {/* Brass Over-Pressure Relief Valve Nub (upper-right) */}
+                          <g transform="rotate(42)">
+                            <rect x={-15} y={-144} width={30} height={24} rx={6} fill="#B45309" />
+                            <rect x={-20} y={-152} width={40} height={13} rx={5} fill="#F59E0B" />
+                          </g>
+
+                          {/* Soft drop shadow beneath gauge housing */}
+                          <circle cx={6} cy={10} r={126} fill="#090424" opacity={0.55} />
+                          {/* Borderless 3D Stepped Brass Housing */}
+                          <circle cx={0} cy={0} r={124} fill="url(#p2BrassRing)" />
+                          <circle cx={0} cy={0} r={108} fill="#1E1B4B" />
+                          <circle cx={0} cy={0} r={100} fill="#0F0933" />
+
+                          {/* Tri-Color Segmented Gauge Arc */}
+                          <path d="M -78 44 A 88 88 0 0 1 -25 -84" fill="none" stroke="#2DD4BF" strokeWidth={16} strokeLinecap="round" />
+                          <path d="M -12 -86 A 88 88 0 0 1 56 -68" fill="none" stroke="#FACC15" strokeWidth={16} strokeLinecap="round" />
+                          <path d="M 66 -58 A 88 88 0 0 1 78 44" fill="none" stroke="#FF4D6D" strokeWidth={16} strokeLinecap="round" />
+
+                          {/* Crisp Radial Tick Marks */}
+                          {Array.from({ length: 9 }, (_, i) => {
+                            const ang = (-210 + i * 30) * (Math.PI / 180);
                             return (
-                              <path
-                                key={`back-coil-${i}`}
-                                d={`M ${cx - halfW} ${y1} L ${cx + halfW} ${y2}`}
-                                fill="none"
-                                stroke="#334155"
-                                strokeWidth={22}
+                              <line
+                                key={`s2tick-${i}`}
+                                x1={Math.cos(ang) * 66}
+                                y1={Math.sin(ang) * 66}
+                                x2={Math.cos(ang) * 77}
+                                y2={Math.sin(ang) * 77}
+                                stroke="#E0E7FF"
+                                strokeWidth={3.5}
                                 strokeLinecap="round"
                               />
                             );
                           })}
 
-                          {/* Pass 2: Center Telescoping Brushed-Steel Guide Rod */}
-                          <rect x={cx - 15} y={topY - 12} width={30} height={botY - topY + 20} fill="#475569" />
-                          <rect x={cx - 10} y={topY - 12} width={9} height={botY - topY + 20} fill="#94A3B8" opacity={0.75} />
+                          {/* Clean Persian & PSI Dial Typography */}
+                          <text
+                            x={0}
+                            y={48}
+                            textAnchor="middle"
+                            fill="#FDE68A"
+                            fontSize={25}
+                            fontWeight={900}
+                            fontFamily="Vazirmatn, sans-serif"
+                            direction="rtl"
+                          >
+                            فشار
+                          </text>
+                          <text
+                            x={0}
+                            y={74}
+                            textAnchor="middle"
+                            fill="#A5B4FC"
+                            fontSize={18}
+                            fontWeight={800}
+                            fontFamily="Vazirmatn, sans-serif"
+                            direction="ltr"
+                            unicodeBidi="isolate"
+                          >
+                            PSI
+                          </text>
 
-                          {/* Pass 3: Luminous Front Helix Coils (with crisp metallic speculars) */}
-                          {Array.from({ length: turns }, (_, i) => {
-                            const y1 = topY + i * step;
-                            const y2 = topY + i * step + step * 0.5;
-                            return (
-                              <g key={`front-coil-${i}`}>
-                                <path
-                                  d={`M ${cx + halfW} ${y1 + 3} L ${cx - halfW} ${y2 + 3}`}
-                                  fill="none"
-                                  stroke="#475569"
-                                  strokeWidth={24}
-                                  strokeLinecap="round"
-                                />
-                                <path
-                                  d={`M ${cx + halfW} ${y1} L ${cx - halfW} ${y2}`}
-                                  fill="none"
-                                  stroke="#CBD5E1"
-                                  strokeWidth={20}
-                                  strokeLinecap="round"
-                                />
-                                <path
-                                  d={`M ${cx + halfW - 6} ${y1 - 3} L ${cx - halfW + 6} ${y2 - 3}`}
-                                  fill="none"
-                                  stroke="#FFFFFF"
-                                  strokeWidth={6}
-                                  strokeLinecap="round"
-                                  opacity={0.9}
-                                />
-                              </g>
-                            );
-                          })}
-
-                          {/* --- D. BORDERLESS CEL-SHADED MECHANICAL BUTTON PLUNGER --- */}
-                          <g transform={`translate(0, ${pressPx})`}>
-                            {/* Lower burnt-sienna plunger collar */}
-                            <rect x={238} y={482} width={252} height={32} rx={14} fill="#9A3412" />
-                            <rect x={246} y={482} width={236} height={8} rx={4} fill="#EA580C" />
-                            {/* Domed chunky orange button cap (zero white sticker outline!) */}
-                            <path
-                              d="M 254 486 L 254 446 Q 254 414 364 414 Q 474 414 474 446 L 474 486 Z"
-                              fill="url(#p1ButtonCap)"
-                            />
-                            <path
-                              d="M 254 486 L 254 446 Q 254 414 364 414 Q 474 414 474 446 L 474 486 Z"
-                              fill="url(#p1StippleWarm)"
-                              opacity={0.45}
-                            />
-                            {/* Top bronze socket ring receiving the glass push-rod */}
-                            <rect x={324} y={412} width={80} height={12} rx={6} fill="#9A3412" />
-                            {/* Soft bottom shade lip on dome */}
-                            <rect x={254} y={474} width={220} height={12} fill="#9A3412" opacity={0.35} />
-                            {/* Crisp top curved specular gleam */}
-                            <path
-                              d="M 284 442 Q 312 426 396 426"
-                              fill="none"
-                              stroke="#FFF7ED"
-                              strokeWidth={9}
-                              strokeLinecap="round"
-                              opacity={0.85}
-                            />
+                          {/* Dynamic Needle (spikes to redline with jitter, drops dead to zero on debunk!) */}
+                          <g transform={`rotate(${s2NeedleAngle})`}>
+                            <polygon points="-7.5,16 7.5,16 2.5,-78 -2.5,-78" fill="#FF4D6D" />
+                            <polygon points="0,16 7.5,16 2.5,-78 0,-78" fill="#BE123C" opacity={0.45} />
+                            <circle cx={0} cy={0} r={16} fill="#F59E0B" />
+                            <circle cx={-3} cy={-3} r={6.5} fill="#FEF08A" />
                           </g>
+
+                          {/* Curved Glass Reflection Arc */}
+                          <path
+                            d="M -70 -50 A 86 86 0 0 1 32 -78"
+                            fill="none"
+                            stroke="#FFFFFF"
+                            strokeWidth={6.5}
+                            strokeLinecap="round"
+                            opacity={0.22}
+                          />
+                        </g>
+                      </g>
+                    </g>
+
+                    {/* ---- 2. HORIZONTAL SMARTPHONE COVER GLASS SLAB (1:1 FLEX MATCHING FINGER & ROD!) ---- */}
+                    {(() => {
+                      // Quadratic bezier midpoint at t=0.5 is y0 + 0.5 * ctrlOffset -> ctrlOffset = pressTravel * 2
+                      const ctrlOffset = pressTravel * 2;
+                      return (
+                        <g>
+                          {/* Thin glowing cyan OLED display strip directly beneath cover glass */}
+                          <path
+                            d={`M 134 424 L 224 424 Q ${cx} ${424 + ctrlOffset} 504 424 L 946 424 L 946 438 L 504 438 Q ${cx} ${438 + ctrlOffset} 224 438 L 134 438 Z`}
+                            fill="#0EA5E9"
+                          />
+                          {/* Flat stepped Cover Glass Slab flush on top of horizontal smartphone body */}
+                          <path
+                            d={`M 134 396 L 224 396 Q ${cx} ${396 + ctrlOffset} 504 396 L 946 396 Q 964 396 964 410 L 964 416 Q 964 426 946 426 L 504 426 Q ${cx} ${426 + ctrlOffset} 224 426 L 134 426 Q 116 426 116 416 L 116 410 Q 116 396 134 396 Z`}
+                            fill="url(#p2GlassBar)"
+                          />
+                          {/* Bright white glass top rim specular gleam */}
+                          <path
+                            d={`M 142 403 L 224 403 Q ${cx} ${403 + ctrlOffset} 504 403 L 938 403`}
+                            fill="none"
+                            stroke="#FFFFFF"
+                            strokeWidth={4.5}
+                            strokeLinecap="round"
+                            opacity={0.86}
+                          />
+                          {/* Tactile golden pressure ripple centered right under fingertip contact */}
+                          {s2PressCycle > 0.15 ? (
+                            <ellipse
+                              cx={cx}
+                              cy={398 + pressTravel}
+                              rx={38 + s2PressCycle * 58}
+                              ry={9 + s2PressCycle * 5}
+                              fill="none"
+                              stroke="#FDE047"
+                              strokeWidth={4}
+                              opacity={0.85 * s2PressCycle}
+                            />
+                          ) : null}
                         </g>
                       );
                     })()}
 
-                    {/* --- E. COLLECTIBLE BORDERLESS ANALOG PRESSURE GAUGE --- */}
-                    <g transform="translate(730, 548)">
-                      {/* Brass Over-Pressure Relief Valve Nub (upper-right) */}
-                      <g transform="rotate(42)">
-                        <rect x={-16} y={-158} width={32} height={26} rx={6} fill="#B45309" />
-                        <rect x={-22} y={-166} width={44} height={14} rx={5} fill="#F59E0B" />
+                    {/* Unclipped Kurzgesagt Steam Puffs rising playfully above gauge valve at redline! */}
+                    {s2PressCycle > 0.72 && s2CrossLocal < 0 ? (
+                      <g transform="translate(836, 466)">
+                        {GAUGE_STEAM_PUFFS.map((puff, idx) => {
+                          const pPhase = ((s2PressLocal + puff.delay) % 24) / 24;
+                          const px = puff.dx * pPhase;
+                          const py = puff.dy * pPhase;
+                          const pr = puff.r * (0.45 + pPhase * 0.9);
+                          const pop = interpolate(pPhase, [0, 0.22, 1], [0, 0.95, 0], clamp);
+                          return (
+                            <g key={`puff-${idx}`} opacity={pop}>
+                              <circle cx={px} cy={py} r={pr} fill="#FFF7ED" />
+                              <circle cx={px - pr * 0.48} cy={py + pr * 0.24} r={pr * 0.68} fill="#FEF3C7" />
+                              <circle cx={px + pr * 0.36} cy={py + pr * 0.18} r={pr * 0.52} fill="#FFFFFF" opacity={0.85} />
+                            </g>
+                          );
+                        })}
                       </g>
-
-                      {/* Soft drop shadow beneath gauge housing */}
-                      <circle cx={6} cy={12} r={140} fill="#040717" opacity={0.55} />
-                      {/* Borderless 3D Stepped Brass Housing */}
-                      <circle cx={0} cy={0} r={138} fill="url(#p2BrassRing)" />
-                      <circle cx={0} cy={0} r={120} fill="#1E1B4B" />
-                      <circle cx={0} cy={0} r={112} fill="#0B112B" />
-
-                      {/* Tri-Color Segmented Gauge Arc */}
-                      <path d="M -86 48 A 98 98 0 0 1 -28 -93" fill="none" stroke="#2DD4BF" strokeWidth={18} strokeLinecap="round" />
-                      <path d="M -14 -96 A 98 98 0 0 1 62 -76" fill="none" stroke="#FACC15" strokeWidth={18} strokeLinecap="round" />
-                      <path d="M 74 -64 A 98 98 0 0 1 86 48" fill="none" stroke="#FF4D6D" strokeWidth={18} strokeLinecap="round" />
-
-                      {/* Crisp Radial Tick Marks */}
-                      {Array.from({ length: 9 }, (_, i) => {
-                        const ang = (-210 + i * 30) * (Math.PI / 180);
-                        return (
-                          <line
-                            key={`s2tick-${i}`}
-                            x1={Math.cos(ang) * 74}
-                            y1={Math.sin(ang) * 74}
-                            x2={Math.cos(ang) * 86}
-                            y2={Math.sin(ang) * 86}
-                            stroke="#E2E8F0"
-                            strokeWidth={3.5}
-                            strokeLinecap="round"
-                          />
-                        );
-                      })}
-
-                      {/* Clean Persian & PSI Dial Typography */}
-                      <text
-                        x={0}
-                        y={52}
-                        textAnchor="middle"
-                        fill="#FDE68A"
-                        fontSize={27}
-                        fontWeight={900}
-                        fontFamily="Vazirmatn, sans-serif"
-                        direction="rtl"
-                      >
-                        فشار
-                      </text>
-                      <text
-                        x={0}
-                        y={80}
-                        textAnchor="middle"
-                        fill="#94A3B8"
-                        fontSize={19}
-                        fontWeight={800}
-                        fontFamily="Vazirmatn, sans-serif"
-                        direction="ltr"
-                        unicodeBidi="isolate"
-                      >
-                        PSI
-                      </text>
-
-                      {/* Dynamic Needle (spikes to redline with jitter, drops dead to zero on debunk!) */}
-                      <g transform={`rotate(${s2NeedleAngle})`}>
-                        <polygon points="-8,18 8,18 2.5,-88 -2.5,-88" fill="#FF4D6D" />
-                        <polygon points="0,18 8,18 2.5,-88 0,-88" fill="#BE123C" opacity={0.45} />
-                        <circle cx={0} cy={0} r={17} fill="#F59E0B" />
-                        <circle cx={-3} cy={-3} r={7} fill="#FEF08A" />
-                      </g>
-
-                      {/* Curved Glass Reflection Arc */}
-                      <path
-                        d="M -78 -56 A 96 96 0 0 1 36 -88"
-                        fill="none"
-                        stroke="#FFFFFF"
-                        strokeWidth={7}
-                        strokeLinecap="round"
-                        opacity={0.22}
-                      />
-                    </g>
+                    ) : null}
                   </g>
-                </g>
 
-                {/* ---- 2. TOP GLOSSY SMARTPHONE COVER GLASS SLAB (FLUSH BEVEL, FLEXES ON PRESS!) ---- */}
-                {(() => {
-                  const dip = s2PressCycle * 18;
-                  return (
-                    <g>
-                      {/* Thin glowing cyan OLED display strip directly beneath cover glass */}
-                      <path
-                        d={`M 148 374 L 244 374 Q 364 ${374 + dip * 1.15} 484 374 L 932 374 L 932 390 L 484 390 Q 364 ${390 + dip * 1.15} 244 390 L 148 390 Z`}
-                        fill="#0EA5E9"
-                      />
-                      {/* Translucent Cyan Phone Cover Glass Slab cleanly seated on chassis */}
-                      <path
-                        d={`M 148 340 L 244 340 Q 364 ${340 + dip} 484 340 L 932 340 Q 950 340 950 356 L 950 366 Q 950 378 932 378 L 484 378 Q 364 ${378 + dip} 244 378 L 148 378 Q 130 378 130 366 L 130 356 Q 130 340 148 340 Z`}
-                        fill="url(#p2GlassBar)"
-                      />
-                      {/* Bright white glass top rim specular gleam */}
-                      <path
-                        d={`M 156 347 L 244 347 Q 364 ${347 + dip} 484 347 L 924 347`}
-                        fill="none"
-                        stroke="#FFFFFF"
-                        strokeWidth={5}
-                        strokeLinecap="round"
-                        opacity={0.86}
-                      />
-                      {/* Tactile golden pressure ripple on glass surface under fingertip */}
-                      {s2PressCycle > 0.15 ? (
+                  {/* ---- 3. VERTICAL-PRESSING KURZGESAGT HAND (EXACT 1:1 CONTACT AT (364, 396 + pressTravel)!) ---- */}
+                  {(() => {
+                    const handX =
+                      interpolate(s2FingerApproach, [0, 1], [-86, 0]) -
+                      s2FingerRecoil * 140;
+                    const handY =
+                      interpolate(s2FingerApproach, [0, 1], [-220, 0]) +
+                      pressTravel -
+                      s2FingerRecoil * 220;
+                    const handOp = 1 - s2FingerRecoil * 0.95;
+                    if (handOp <= 0.02) return null;
+                    return (
+                      <g transform={`translate(${handX}, ${handY})`} opacity={handOp}>
+                        {/* Crisp contact shadow sitting flush under fingertip pad on glass */}
                         <ellipse
                           cx={364}
-                          cy={344 + dip * 0.6}
-                          rx={36 + s2PressCycle * 56}
-                          ry={10 + s2PressCycle * 5}
-                          fill="none"
-                          stroke="#FDE047"
-                          strokeWidth={4}
-                          opacity={0.82 * s2PressCycle}
+                          cy={398}
+                          rx={38 + s2PressCycle * 10}
+                          ry={8}
+                          fill="#0C0728"
+                          opacity={0.28 + s2PressCycle * 0.22}
                         />
-                      ) : null}
-                    </g>
-                  );
-                })()}
 
-                {/* Unclipped Kurzgesagt Steam Puffs rising playfully above gauge valve at redline! */}
-                {s2PressCycle > 0.72 && s2CrossLocal < 0 ? (
-                  <g transform="translate(838, 424)">
-                    {GAUGE_STEAM_PUFFS.map((puff, idx) => {
-                      const pPhase = ((s2PressLocal + puff.delay) % 24) / 24;
-                      const px = puff.dx * pPhase;
-                      const py = puff.dy * pPhase;
-                      const pr = puff.r * (0.45 + pPhase * 0.9);
-                      const pop = interpolate(pPhase, [0, 0.22, 1], [0, 0.95, 0], clamp);
-                      return (
-                        <g key={`puff-${idx}`} opacity={pop}>
-                          <circle cx={px} cy={py} r={pr} fill="#FFF7ED" />
-                          <circle cx={px - pr * 0.48} cy={py + pr * 0.24} r={pr * 0.68} fill="#FEF3C7" />
-                          <circle cx={px + pr * 0.36} cy={py + pr * 0.18} r={pr * 0.52} fill="#FFFFFF" opacity={0.85} />
+                        {/* Layer 1: Anatomically Tucked Curled Fingers beneath Palm (well clear of glass!) */}
+                        <path
+                          d="M 244 176 C 288 196 286 242 246 254 L 154 242 L 154 166 Z"
+                          fill="url(#p1SkinBackFinger)"
+                        />
+                        <path
+                          d="M 218 222 C 254 240 248 278 210 286 L 122 272 L 122 214 Z"
+                          fill="#9F1239"
+                          opacity={0.78}
+                        />
+                        <path
+                          d="M 260 206 Q 242 192 204 196"
+                          fill="none"
+                          stroke="#FFBC85"
+                          strokeWidth={4.5}
+                          strokeLinecap="round"
+                          opacity={0.45}
+                        />
+
+                        {/* Layer 2: Continuous Borderless Palm & Steeply Downward-Angled Index Finger */}
+                        <path
+                          d="M -90 -30 L 112 22 C 184 40 246 72 288 134 L 386 336 C 398 364 388 396 364 396 C 340 396 322 378 310 348 L 234 188 C 194 218 136 226 68 208 L -110 158 Z"
+                          fill="url(#p1SkinMain)"
+                        />
+
+                        {/* Clipped Interior Cel-Shading, Peach Rim Light, Directional Stipple & Knuckles */}
+                        <g clipPath="url(#p2HandLeftClip)">
+                          {/* Warm berry-coral underside shadow plane */}
+                          <path
+                            d="M -110 118 L 76 172 C 138 188 192 180 232 152 L 324 342 C 338 372 356 382 384 374 L 398 412 L -110 260 Z"
+                            fill="#C83E4D"
+                            opacity={0.42}
+                          />
+                          {/* Soft peach upper rim highlight along index finger */}
+                          <path
+                            d="M 18 14 L 112 36 C 176 52 232 82 274 140 L 368 334"
+                            fill="none"
+                            stroke="#FFE8D6"
+                            strokeWidth={11}
+                            strokeLinecap="round"
+                            opacity={0.68}
+                          />
+                          {/* Directional Kurzgesagt warm stipple concentrated along bottom shadow */}
+                          <rect
+                            x={-110}
+                            y={-40}
+                            width={520}
+                            height={450}
+                            fill="url(#p1StippleWarm)"
+                            mask="url(#p1StippleMaskBottom)"
+                            opacity={0.76}
+                          />
+                          {/* Subtle curved anatomical knuckle creases */}
+                          <path
+                            d="M 326 244 Q 302 254 284 268 M 288 174 Q 264 186 248 202"
+                            fill="none"
+                            stroke="#A62B45"
+                            strokeWidth={3.5}
+                            strokeLinecap="round"
+                            opacity={0.38}
+                          />
                         </g>
-                      );
-                    })}
-                  </g>
-                ) : null}
-              </g>
 
-              {/* ---- 3. REAL BORDERLESS KURZGESAGT POINTING HAND FROM TOP-LEFT (ZERO FLOATING PENCIL!) ---- */}
-              {(() => {
-                const handX =
-                  interpolate(s2FingerApproach, [0, 1], [-180, 0]) +
-                  s2PressCycle * 8 -
-                  s2FingerRecoil * 240;
-                const handY =
-                  interpolate(s2FingerApproach, [0, 1], [-135, 0]) +
-                  s2PressCycle * 14 -
-                  s2FingerRecoil * 190;
-                const handOp = 1 - s2FingerRecoil * 0.95;
-                if (handOp <= 0.02) return null;
-                return (
-                  <g
-                    transform={`translate(${handX}, ${handY}) rotate(${s2PressCycle * 2.2} 140 180)`}
-                    opacity={handOp}
-                  >
-                    {/* Soft ambient cast shadow under hand & fingertip onto glass */}
-                    <ellipse
-                      cx={356}
-                      cy={352}
-                      rx={44}
-                      ry={11}
-                      fill="#07051A"
-                      opacity={0.2 + s2PressCycle * 0.24}
-                    />
-                    <path
-                      d="M -80 102 L 106 102 C 160 102 206 122 246 160 L 364 286 C 386 312 378 348 348 356 C 322 364 298 350 274 326 L 166 226 C 132 270 78 294 10 294 L -80 294 Z"
-                      fill="#1C030D"
-                      opacity={0.28}
-                    />
+                        {/* Layer 3: Natural Tapered Thumb resting smoothly beside index knuckle */}
+                        <path
+                          d="M 118 76 C 166 78 214 102 236 138 C 248 158 232 184 206 180 C 172 174 134 152 94 144 C 66 138 60 110 78 88 C 90 74 104 75 118 76 Z"
+                          fill="url(#p1SkinThumb)"
+                        />
+                        <path
+                          d="M 210 176 C 176 172 138 152 100 144"
+                          fill="none"
+                          stroke="#A62B45"
+                          strokeWidth={4.5}
+                          strokeLinecap="round"
+                          opacity={0.42}
+                        />
+                        <path
+                          d="M 232 146 C 230 136 220 126 208 126 C 202 132 206 144 216 150 C 224 154 232 154 232 146 Z"
+                          fill="#FFEAD8"
+                          opacity={0.6}
+                        />
 
-                    {/* Layer 1: Anatomically Tucked Curled Fingers beneath Palm */}
-                    <path
-                      d="M 176 204 C 222 228 218 274 174 282 L 72 278 L 72 196 Z"
-                      fill="url(#p1SkinBackFinger)"
-                    />
-                    <path
-                      d="M 148 250 C 184 270 176 308 136 314 L 40 306 L 40 242 Z"
-                      fill="#9A3412"
-                    />
-                    <path
-                      d="M 194 234 Q 178 218 138 222"
-                      fill="none"
-                      stroke="#FB923C"
-                      strokeWidth={5}
-                      strokeLinecap="round"
-                      opacity={0.45}
-                    />
+                        {/* Layer 4: Crisp Side-Profile Index Fingernail on upper-right edge of fingertip */}
+                        <path
+                          d="M 374 330 C 388 338 392 356 384 368 C 374 370 364 358 358 344 C 356 334 364 324 374 330 Z"
+                          fill="#FFEAD8"
+                        />
+                        <path
+                          d="M 374 338 Q 382 348 380 360"
+                          fill="none"
+                          stroke="#FFFFFF"
+                          strokeWidth={3}
+                          strokeLinecap="round"
+                          opacity={0.85}
+                        />
 
-                    {/* Layer 2: Continuous Borderless Palm & Extended Index Finger */}
-                    <path
-                      d="M -80 86 L 106 86 C 160 86 206 106 246 144 L 368 272 C 392 298 386 336 356 346 C 330 354 306 340 282 316 L 172 214 C 138 258 84 282 14 282 L -80 282 Z"
-                      fill="url(#p1SkinMain)"
-                    />
+                        {/* Layer 5: Matching Borderless Kurzgesagt Teal Sleeve Cuff angled off upper-left */}
+                        <path d="M -160 -74 L 18 -24 L -32 198 L -160 162 Z" fill="#0F766E" />
+                        <path d="M -160 52 L -6 96 L -32 198 L -160 162 Z" fill="#064E3B" opacity={0.55} />
+                        <path d="M -2 -30 L 28 -21 L -22 201 L -52 192 Z" fill="#2DD4BF" />
+                        <path d="M -26 90 L 4 99 L -22 201 L -52 192 Z" fill="#0D9488" opacity={0.55} />
 
-                    {/* Clipped Interior Cel-Shading, Peach Rim Light, Warm Stipple & Knuckles */}
-                    <g clipPath="url(#p2HandLeftClip)">
-                      {/* Warm underside shadow plane */}
-                      <path
-                        d="M -80 236 L 26 242 C 92 242 142 218 178 186 L 296 296 C 324 322 350 330 374 320 L 380 370 L -80 370 Z"
-                        fill="#C2410C"
-                        opacity={0.34}
-                      />
-                      {/* Soft peach upper rim highlight along index finger */}
-                      <path
-                        d="M 24 96 L 108 96 C 156 96 198 114 236 150 L 352 272"
-                        fill="none"
-                        stroke="#FFEDD5"
-                        strokeWidth={10}
-                        strokeLinecap="round"
-                        opacity={0.56}
-                      />
-                      {/* Tactile Kurzgesagt warm stipple */}
-                      <rect x={-80} y={80} width={480} height={280} fill="url(#p1StippleWarm)" opacity={0.42} />
-                      {/* Subtle curved anatomical knuckle creases */}
-                      <path
-                        d="M 272 206 Q 254 226 246 248 M 214 152 Q 194 174 186 198"
-                        fill="none"
-                        stroke="#9A3412"
-                        strokeWidth={3.5}
-                        strokeLinecap="round"
-                        opacity={0.36}
-                      />
-                    </g>
-
-                    {/* Layer 3: Natural Tapered Thumb resting smoothly beside index knuckle */}
-                    <path
-                      d="M 74 114 C 122 104 176 114 208 142 C 226 158 216 186 188 188 C 152 190 108 178 66 182 C 36 184 22 158 36 132 C 46 116 60 116 74 114 Z"
-                      fill="url(#p1SkinThumb)"
-                    />
-                    <path
-                      d="M 192 184 C 156 190 112 178 72 182"
-                      fill="none"
-                      stroke="#C2410C"
-                      strokeWidth={4.5}
-                      strokeLinecap="round"
-                      opacity={0.42}
-                    />
-                    <path
-                      d="M 206 152 C 202 142 188 134 176 136 C 172 144 180 156 192 160 C 200 162 206 160 206 152 Z"
-                      fill="#FFF7ED"
-                      opacity={0.55}
-                    />
-
-                    {/* Layer 4: Crisp Side-Profile Index Fingernail */}
-                    <path
-                      d="M 362 276 C 378 286 384 304 378 318 C 368 320 356 310 348 296 C 344 286 350 274 362 276 Z"
-                      fill="#FFEAD8"
-                    />
-                    <path
-                      d="M 360 284 Q 370 294 372 308"
-                      fill="none"
-                      stroke="#FFFFFF"
-                      strokeWidth={3}
-                      strokeLinecap="round"
-                      opacity={0.85}
-                    />
-
-                    {/* Layer 5: Matching Borderless Kurzgesagt Teal Sleeve Cuff off left edge */}
-                    <path d="M -140 62 L 22 68 L 4 306 L -140 302 Z" fill="#0F766E" />
-                    <path d="M -140 198 L 12 204 L 4 306 L -140 302 Z" fill="#064E3B" opacity={0.55} />
-                    <path d="M -2 67 L 28 69 L 10 307 L -20 305 Z" fill="#2DD4BF" />
-                    <path d="M -12 203 L 18 205 L 10 307 L -20 305 Z" fill="#0D9488" opacity={0.55} />
-                  </g>
-                );
-              })()}
+                        {/* Vertical Downward Force Chevrons reinforcing crisp perpendicular press direction */}
+                        {s2PressCycle > 0.15 ? (
+                          <g opacity={s2PressCycle * 0.92}>
+                            <path
+                              d="M 418 308 L 434 324 L 450 308"
+                              fill="none"
+                              stroke="#FDE047"
+                              strokeWidth={6}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            <path
+                              d="M 418 332 L 434 348 L 450 332"
+                              fill="none"
+                              stroke="#FACC15"
+                              strokeWidth={6}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </g>
+                        ) : null}
+                      </g>
+                    );
+                  })()}
 
               {/* ---- 4. DYNAMIC DEBUNK: FLYING BOLTS + BORDERLESS 3D CORAL X (231f+) ---- */}
               {s2CrossLocal >= 0 ? (
                 <g
-                  transform={`translate(540, ${602 + s2ExitProg * 210})`}
+                  transform={`translate(540, ${626 + s2ExitProg * 210})`}
                   opacity={1 - s2ExitProg}
                 >
                   {/* Expanding golden shockwave ring */}
@@ -1744,13 +1816,13 @@ export const Part1_Scenes1to3: React.FC = () => {
                           <g>
                             <polygon
                               points={`${-b.size},0 ${-b.size * 0.5},${-b.size * 0.86} ${b.size * 0.5},${-b.size * 0.86} ${b.size},0 ${b.size * 0.5},${b.size * 0.86} ${-b.size * 0.5},${b.size * 0.86}`}
-                              fill="#E2E8F0"
+                              fill="#E0E7FF"
                             />
-                            <circle cx={0} cy={0} r={b.size * 0.42} fill="#1E293B" />
+                            <circle cx={0} cy={0} r={b.size * 0.42} fill="#1E1B4B" />
                           </g>
                         ) : (
                           <g>
-                            <rect x={-b.size * 0.35} y={-b.size * 0.9} width={b.size * 0.7} height={b.size * 1.8} rx={4} fill="#CBD5E1" />
+                            <rect x={-b.size * 0.35} y={-b.size * 0.9} width={b.size * 0.7} height={b.size * 1.8} rx={4} fill="#C7D2FE" />
                             <rect x={-b.size * 0.8} y={-b.size * 1.05} width={b.size * 1.6} height={b.size * 0.65} rx={4} fill="#F59E0B" />
                           </g>
                         )}
@@ -1797,7 +1869,9 @@ export const Part1_Scenes1to3: React.FC = () => {
                   </g>
                 </g>
               ) : null}
-            </g>
+                </g>
+              );
+            })()}
           </g>
         ) : null}
 
@@ -1863,7 +1937,8 @@ export const Part1_Scenes1to3: React.FC = () => {
                     <path
                       d={isoRoundedPhonePath(540, yBot, sc, 0.12)}
                       fill="url(#p1StippleDark)"
-                      opacity={0.42}
+                      mask="url(#p1StippleMaskDiag)"
+                      opacity={0.68}
                     />
                     {/* Crisp cyan machined edge gleam cleanly inset inside rounded front-bottom bezels */}
                     {(() => {
@@ -1992,7 +2067,8 @@ export const Part1_Scenes1to3: React.FC = () => {
                       <path
                         d={isoRoundedPhonePath(540, yMid, sc, 0.11)}
                         fill="url(#p1StippleCyan)"
-                        opacity={0.48}
+                        mask="url(#p1StippleMaskDiag)"
+                        opacity={0.68}
                       />
 
                       {/* Sleek Gold (TX) & Cyan (RX) interconnecting bus lines */}
@@ -2217,7 +2293,7 @@ export const Part1_Scenes1to3: React.FC = () => {
                 );
               })()}
 
-              {/* ---- CLEAN BORDERLESS KURZGESAGT TYPOGRAPHIC CALLOUTS (ZERO PILL CLUTTER!) ---- */}
+              {/* ---- MINIMALIST KURZGESAGT EDITORIAL CALLOUTS (AIRY, DECLUTTERED) ---- */}
               {s3PeelProg > 0.35 ? (
                 <g
                   opacity={
@@ -2225,62 +2301,53 @@ export const Part1_Scenes1to3: React.FC = () => {
                     interpolate(s3FocusZoom, [0, 0.35], [1, 0], clamp)
                   }
                 >
-                  {/* 1. Top Cover Glass Callout (Top-Right clear margin) */}
-                  <line x1={748} y1={274} x2={822} y2={208} stroke="#BAE6FD" strokeWidth={2.5} />
-                  <circle cx={748} cy={274} r={6} fill="#E0F2FE" />
-                  <g transform="translate(830, 204)">
-                    <text
-                      x={155}
-                      y={-4}
-                      textAnchor="start"
-                      fill="#FFFFFF"
-                      fontSize={27}
-                      fontWeight={900}
-                      fontFamily="Vazirmatn, sans-serif"
-                      direction="rtl"
-                    >
-                      شیشه محافظ
-                    </text>
-                    <rect x={-4} y={8} width={162} height={4} rx={2} fill="#7DD3FC" />
-                  </g>
+                  {/* 1. Top Cover Glass Callout */}
+                  <line x1={748} y1={274} x2={822} y2={212} stroke="#BAE6FD" strokeWidth={2.5} strokeDasharray="6 6" />
+                  <circle cx={748} cy={274} r={6.5} fill="#E0F2FE" />
+                  <text
+                    x={985}
+                    y={202}
+                    textAnchor="start"
+                    fill="#FFFFFF"
+                    fontSize={26}
+                    fontWeight={900}
+                    fontFamily="Vazirmatn, sans-serif"
+                    direction="rtl"
+                  >
+                    شیشه محافظ
+                  </text>
 
-                  {/* 2. Middle Capacitive ITO Matrix Callout (Left clear margin, touches grid edge!) */}
-                  <line x1={276} y1={542} x2={220} y2={492} stroke="#FACC15" strokeWidth={2.5} />
-                  <circle cx={276} cy={542} r={6.5} fill="#FACC15" />
-                  <g transform="translate(52, 488)">
-                    <text
-                      x={168}
-                      y={-4}
-                      textAnchor="start"
-                      fill="#FEF08A"
-                      fontSize={27}
-                      fontWeight={900}
-                      fontFamily="Vazirmatn, sans-serif"
-                      direction="rtl"
-                    >
-                      شبکه خازنی
-                    </text>
-                    <rect x={4} y={8} width={166} height={4} rx={2} fill="#FACC15" />
-                  </g>
+                  {/* 2. Middle Capacitive Matrix Callout */}
+                  <line x1={276} y1={542} x2={220} y2={492} stroke="#FACC15" strokeWidth={2.5} strokeDasharray="6 6" />
+                  <circle cx={276} cy={542} r={7} fill="#FACC15" />
+                  <text
+                    x={220}
+                    y={484}
+                    textAnchor="start"
+                    fill="#FEF08A"
+                    fontSize={26}
+                    fontWeight={900}
+                    fontFamily="Vazirmatn, sans-serif"
+                    direction="rtl"
+                  >
+                    شبکه خازنی
+                  </text>
 
-                  {/* 3. Bottom Smartphone Display Callout (Bottom-Right clear margin) */}
-                  <line x1={752} y1={792} x2={816} y2={850} stroke="#38BDF8" strokeWidth={2.5} />
-                  <circle cx={752} cy={792} r={6} fill="#38BDF8" />
-                  <g transform="translate(822, 856)">
-                    <text
-                      x={176}
-                      y={-4}
-                      textAnchor="start"
-                      fill="#BAE6FD"
-                      fontSize={26}
-                      fontWeight={900}
-                      fontFamily="Vazirmatn, sans-serif"
-                      direction="rtl"
-                    >
-                      بدنه و نمایشگر
-                    </text>
-                    <rect x={-2} y={8} width={180} height={4} rx={2} fill="#38BDF8" />
-                  </g>
+                  {/* 3. Bottom Display Callout */}
+                  <line x1={752} y1={792} x2={816} y2={848} stroke="#38BDF8" strokeWidth={2.5} strokeDasharray="6 6" />
+                  <circle cx={752} cy={792} r={6.5} fill="#38BDF8" />
+                  <text
+                    x={990}
+                    y={856}
+                    textAnchor="start"
+                    fill="#BAE6FD"
+                    fontSize={25}
+                    fontWeight={900}
+                    fontFamily="Vazirmatn, sans-serif"
+                    direction="rtl"
+                  >
+                    نمایشگر گوشی
+                  </text>
                 </g>
               ) : null}
             </g>

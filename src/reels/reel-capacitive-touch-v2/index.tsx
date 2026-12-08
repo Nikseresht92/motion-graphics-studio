@@ -15,6 +15,7 @@ import {
 } from '../../engine';
 import { CaptionOverlay } from './CaptionOverlay';
 import { HeaderProgress } from './HeaderProgress';
+import { KurzgesagtSceneTransition } from './kurzgesagtDefs';
 import { Part1_Scenes1to3 } from './Part1_Scenes1to3';
 import { Part2_Scenes4to6 } from './Part2_Scenes4to6';
 import { Part3_Scenes7to8 } from './Part3_Scenes7to8';
@@ -44,7 +45,7 @@ const CAPACITIVE_V2_THEME = createTheme('cosmicIndigo', {
   bgTop: BG_PHASE_COLORS.hook,
   bgMid: BG_PHASE_COLORS.grid,
   bgBottom: BG_PHASE_COLORS.glove,
-  bgDeepest: '#07061C',
+  bgDeepest: '#120A38',
   primary: '#38BDF8',
   primarySoft: '#BAE6FD',
   secondary: '#FACC15',
@@ -53,8 +54,8 @@ const CAPACITIVE_V2_THEME = createTheme('cosmicIndigo', {
   alert: '#FF4D6D',
   success: '#34D399',
   textPrimary: '#FFFFFF',
-  textSecondary: '#E2E8F0',
-  textMuted: '#94A3B8',
+  textSecondary: '#E0E7FF',
+  textMuted: '#A5B4FC',
   grainOpacity: 0,
 });
 
@@ -93,7 +94,7 @@ const grainOverlayStyle: React.CSSProperties = {
   height: '100%',
   pointerEvents: 'none',
   mixBlendMode: 'overlay',
-  opacity: 0.08,
+  opacity: 0.085,
   zIndex: 24,
 };
 
@@ -103,7 +104,7 @@ const clampOpts = {
 };
 
 /**
- * Subtle Kurzgesagt-style continuous camera motion across key scene transitions
+ * Expressive Kurzgesagt spatial camera motion synced with geometric iris/dive/sweep transitions
  */
 const getCameraMotion = (
   frame: number
@@ -111,70 +112,96 @@ const getCameraMotion = (
   let scale = 1;
   let translateY = 0;
 
-  // Scene 2 -> 3: Dive beneath glass into exploded capacitive grid (292..314f)
-  if (frame >= CUES.scene3Start - 8 && frame <= CUES.scene3Start + 14) {
+  // Scene 1 -> 2: Anticipation punch into mechanical myth
+  if (frame >= CUES.scene2Start - 10 && frame <= CUES.scene2Start + 14) {
+    scale *= interpolate(
+      frame,
+      [CUES.scene2Start - 10, CUES.scene2Start, CUES.scene2Start + 14],
+      [1, 1.09, 1],
+      clampOpts
+    );
+  }
+
+  // Scene 2 -> 3: Dive beneath glass into exploded capacitive grid
+  if (frame >= CUES.scene3Start - 10 && frame <= CUES.scene3Start + 14) {
     translateY += interpolate(
       frame,
-      [CUES.scene3Start - 8, CUES.scene3Start, CUES.scene3Start + 14],
-      [0, 34, 0],
+      [CUES.scene3Start - 10, CUES.scene3Start, CUES.scene3Start + 14],
+      [0, 62, 0],
       clampOpts
     );
     scale *= interpolate(
       frame,
-      [CUES.scene3Start - 8, CUES.scene3Start, CUES.scene3Start + 14],
-      [1, 1.045, 1],
+      [CUES.scene3Start - 10, CUES.scene3Start, CUES.scene3Start + 14],
+      [1, 1.12, 1],
       clampOpts
     );
   }
 
-  // Scene 3 -> 4: Zoom into microscopic biological fingertip ions (502..524f)
-  if (frame >= CUES.scene4Start - 8 && frame <= CUES.scene4Start + 14) {
+  // Scene 3 -> 4: Microscopic plunge into biological fingertip ions
+  if (frame >= CUES.scene4Start - 10 && frame <= CUES.scene4Start + 14) {
     scale *= interpolate(
       frame,
-      [CUES.scene4Start - 8, CUES.scene4Start, CUES.scene4Start + 14],
-      [1, 1.055, 1],
+      [CUES.scene4Start - 10, CUES.scene4Start, CUES.scene4Start + 14],
+      [1, 1.14, 1],
       clampOpts
     );
   }
 
-  // Scene 5 -> 6: Crisp whip-down from fingertip touch to controller chip (862..884f)
-  if (frame >= CUES.scene6Start - 8 && frame <= CUES.scene6Start + 14) {
+  // Scene 4 -> 5: Pull-back & sweep to dry finger cross-section
+  if (frame >= CUES.scene5Start - 10 && frame <= CUES.scene5Start + 14) {
     translateY += interpolate(
       frame,
-      [CUES.scene6Start - 8, CUES.scene6Start, CUES.scene6Start + 14],
-      [0, -32, 0],
+      [CUES.scene5Start - 10, CUES.scene5Start, CUES.scene5Start + 14],
+      [0, -48, 0],
       clampOpts
     );
     scale *= interpolate(
       frame,
-      [CUES.scene6Start - 8, CUES.scene6Start, CUES.scene6Start + 14],
-      [1, 1.04, 1],
+      [CUES.scene5Start - 10, CUES.scene5Start, CUES.scene5Start + 14],
+      [1, 0.94, 1],
       clampOpts
     );
   }
 
-  // Scene 7 -> 8: Dramatic push-in into ghost-touch chip chaos (1162..1184f)
-  if (frame >= CUES.scene8Start - 8 && frame <= CUES.scene8Start + 14) {
+  // Scene 5 -> 6: Crisp whip-down from fingertip touch to controller chip
+  if (frame >= CUES.scene6Start - 10 && frame <= CUES.scene6Start + 14) {
     translateY += interpolate(
       frame,
-      [CUES.scene8Start - 8, CUES.scene8Start, CUES.scene8Start + 14],
-      [0, 36, 0],
+      [CUES.scene6Start - 10, CUES.scene6Start, CUES.scene6Start + 14],
+      [0, -68, 0],
       clampOpts
     );
     scale *= interpolate(
       frame,
-      [CUES.scene8Start - 8, CUES.scene8Start, CUES.scene8Start + 14],
-      [1, 1.05, 1],
+      [CUES.scene6Start - 10, CUES.scene6Start, CUES.scene6Start + 14],
+      [1, 1.09, 1],
       clampOpts
     );
   }
 
-  // Scene 9 -> 10: Clean punchline pop into finale duel (1792..1814f)
-  if (frame >= CUES.scene10Start - 8 && frame <= CUES.scene10Start + 14) {
+  // Scene 7 -> 8: Dramatic push-in into ghost-touch chip chaos
+  if (frame >= CUES.scene8Start - 10 && frame <= CUES.scene8Start + 14) {
+    translateY += interpolate(
+      frame,
+      [CUES.scene8Start - 10, CUES.scene8Start, CUES.scene8Start + 14],
+      [0, 66, 0],
+      clampOpts
+    );
     scale *= interpolate(
       frame,
-      [CUES.scene10Start - 8, CUES.scene10Start, CUES.scene10Start + 14],
-      [1, 0.965, 1],
+      [CUES.scene8Start - 10, CUES.scene8Start, CUES.scene8Start + 14],
+      [1, 1.11, 1],
+      clampOpts
+    );
+  }
+
+  // Scene 9 -> 10: Clean punchline pop into finale duel
+  if (frame >= CUES.scene10Start - 10 && frame <= CUES.scene10Start + 14) {
+    scale *= interpolate(
+      frame,
+      [CUES.scene10Start - 10, CUES.scene10Start, CUES.scene10Start + 14],
+      [1, 0.92, 1],
       clampOpts
     );
   }
@@ -217,17 +244,17 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
 
   return (
     <AbsoluteFill style={{ backgroundColor, overflow: 'hidden' }}>
-      {/* Atmospheric Kurzgesagt Backdrop: Radial Depth, Rotating Orbit Rings & Parallax Dust */}
+      {/* Atmospheric Kurzgesagt Backdrop: Hue-Shifted Indigo Depth, Flat Rings & Parallax Dust */}
       <svg
         viewBox="0 0 1080 1920"
         style={ambientSvgStyle}
         preserveAspectRatio="none"
       >
         <defs>
-          <radialGradient id="ctv2AmbientGlow" cx="50%" cy="46%" r="60%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.17" />
-            <stop offset="58%" stopColor="#000000" stopOpacity="0.03" />
-            <stop offset="100%" stopColor="#020617" stopOpacity="0.52" />
+          <radialGradient id="ctv2AmbientGlow" cx="50%" cy="46%" r="62%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+            <stop offset="56%" stopColor="#1E1052" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#0D062E" stopOpacity="0.46" />
           </radialGradient>
         </defs>
         <rect
@@ -241,7 +268,7 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         {/* Rotating Kurzgesagt concentric dashed geometric rings */}
         <g
           transform={`translate(540, 960) rotate(${ambientRingRot})`}
-          opacity={0.075}
+          opacity={0.09}
         >
           <circle
             cx={0}
@@ -249,7 +276,7 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
             r={340}
             fill="none"
             stroke="#FFFFFF"
-            strokeWidth={2}
+            strokeWidth={2.5}
             strokeDasharray="18 28"
           />
           <circle
@@ -258,7 +285,7 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
             r={540}
             fill="none"
             stroke="#FFFFFF"
-            strokeWidth={2}
+            strokeWidth={2.5}
             strokeDasharray="8 24"
           />
           <circle
@@ -267,7 +294,7 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
             r={760}
             fill="none"
             stroke="#FFFFFF"
-            strokeWidth={1.5}
+            strokeWidth={2}
             strokeDasharray="24 44"
           />
         </g>
@@ -297,7 +324,7 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         muted={muted}
       />
 
-      {/* Middle 56% Stage Anchor with Full-Bleed Overflow + Smooth Camera Motion */}
+      {/* Middle 56% Stage Anchor with Full-Bleed Overflow + Spatial Camera Motion */}
       <div
         style={{
           ...middleStageStyle,
@@ -334,6 +361,9 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         </Sequence>
       </div>
 
+      {/* Signature Kurzgesagt Geometric Iris / Dive / Sweep Transitions */}
+      <KurzgesagtSceneTransition frame={frame} />
+
       {/* Signature Kurzgesagt Tactile Paper Grain Finish (Static seed -> zero flicker) */}
       <svg
         viewBox="0 0 1080 1920"
@@ -361,10 +391,10 @@ const CapacitiveTouchV2Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         />
       </svg>
 
-      {/* Top 22%: Minimalist 5-dot Capsule Progress Bar + Contextual Pill Badges */}
+      {/* Top 22%: Flat Editorial Kurzgesagt Progress Ribbon + Chapter Tag */}
       <HeaderProgress />
 
-      {/* Bottom 22%: Floating High-Contrast Persian Captions (auto-fades before CTA) */}
+      {/* Bottom 22%: Editorial High-Contrast Persian Captions (auto-fades before CTA) */}
       <CaptionOverlay />
     </AbsoluteFill>
   );

@@ -83,11 +83,6 @@ export const VIDEO_CONFIG = {
   durationInFrames: TOTAL_DURATION_FRAMES,
 } as const;
 
-export interface CaptionHighlightSpec {
-  text: string;
-  color: string;
-}
-
 export interface SceneBeatSpec {
   id: number;
   start: number;
@@ -95,7 +90,6 @@ export interface SceneBeatSpec {
   duration: number;
   caption: string;
   subCaption?: string;
-  highlightWords?: readonly CaptionHighlightSpec[];
   hideCaptionAfterLocalFrame?: number;
   pillBadge: {
     text: string;
@@ -111,10 +105,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     end: CUES.scene2Start,
     duration: CUES.scene2Start - CUES.scene1Start,
     caption: 'چرا با انگشت خیس تاچ گوشی قاطی می‌کنه؟',
-    highlightWords: [
-      { text: 'انگشت خیس', color: '#38BDF8' },
-      { text: 'قاطی می‌کنه', color: '#FF4D6D' },
-    ],
     pillBadge: {
       text: 'سوال علمی · لمس خیس',
       accentColor: '#38BDF8',
@@ -128,10 +118,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene3Start - CUES.scene2Start,
     caption: 'نه دکمه مکانیکی، نه فشارسنج!',
     subCaption: 'صفحه لمسی اصلاً به فشار دست واکنش نمی‌ده',
-    highlightWords: [
-      { text: 'دکمه مکانیکی', color: '#FACC15' },
-      { text: 'فشارسنج', color: '#FDA4AF' },
-    ],
     pillBadge: {
       text: 'باور اشتباه · بدون فشارسنج',
       accentColor: '#FB7185',
@@ -145,10 +131,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene4Start - CUES.scene3Start,
     caption: 'زیر شیشه یه شبکه نامرئی از بار الکتریکیه',
     subCaption: 'ماتریس خازنی منتظر کوچک‌ترین تغییر میدان',
-    highlightWords: [
-      { text: 'شبکه نامرئی', color: '#22D3EE' },
-      { text: 'بار الکتریکیه', color: '#FACC15' },
-    ],
     pillBadge: {
       text: 'ماتریس خازنی نامرئی',
       accentColor: '#22D3EE',
@@ -162,10 +144,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene5Start - CUES.scene4Start,
     caption: 'بدن انسان رسانای طبیعی بار الکتریکیه',
     subCaption: 'آب و یون‌های باردار داخل نوک انگشت',
-    highlightWords: [
-      { text: 'رسانای طبیعی', color: '#5EEAD4' },
-      { text: 'بار الکتریکیه', color: '#FACC15' },
-    ],
     pillBadge: {
       text: 'راز رسانایی پوست',
       accentColor: '#2DD4BF',
@@ -179,10 +157,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene6Start - CUES.scene5Start,
     caption: 'انگشت خشک میدان رو فقط توی یک نقطه می‌کشه',
     subCaption: 'تغییر ظرفیت دقیق و متمرکز زیر نوک انگشت',
-    highlightWords: [
-      { text: 'انگشت خشک', color: '#FACC15' },
-      { text: 'یک نقطه', color: '#5EEAD4' },
-    ],
     pillBadge: {
       text: 'لمس سالم · کشش نقطه‌ای',
       accentColor: '#FACC15',
@@ -195,10 +169,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     end: CUES.scene7Start,
     duration: CUES.scene7Start - CUES.scene6Start,
     caption: 'تراشه فوری مختصات دقیق (X, Y) رو قفل می‌کنه',
-    highlightWords: [
-      { text: '(X, Y)', color: '#FACC15' },
-      { text: 'قفل می‌کنه', color: '#34D399' },
-    ],
     pillBadge: {
       text: 'پردازش فوری · قفل مختصات',
       accentColor: '#34D399',
@@ -212,10 +182,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene8Start - CUES.scene7Start,
     caption: 'اما آب رسانا روی شیشه پخش می‌شه!',
     subCaption: 'تغییر میدان به سلول‌های کناری هم کشیده می‌شه',
-    highlightWords: [
-      { text: 'آب رسانا', color: '#7DD3FC' },
-      { text: 'پخش می‌شه', color: '#FACC15' },
-    ],
     pillBadge: {
       text: 'تداخل رسانا · پخش قطره آب',
       accentColor: '#38BDF8',
@@ -229,10 +195,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene9Start - CUES.scene8Start,
     caption: 'تراشه چند لمسِ پراکنده و جابه‌جا می‌بینه!',
     subCaption: 'سیگنال‌های هم‌زمان و اشتباه روی صفحه خیس',
-    highlightWords: [
-      { text: 'چند لمسِ پراکنده', color: '#FDA4AF' },
-      { text: 'جابه‌جا', color: '#FACC15' },
-    ],
     pillBadge: {
       text: 'خطای چندلمسی · سیگنال‌های آشفته',
       accentColor: '#FF4D6D',
@@ -245,10 +207,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     duration: CUES.scene10Start - CUES.scene9Start,
     caption: 'دستکش ضخیم و نارسانا مانع کشش بار می‌شه',
     subCaption: 'میدان الکتریکی دست‌نخورده و بدون تغییر می‌مونه',
-    highlightWords: [
-      { text: 'دستکش ضخیم و نارسانا', color: '#E9D5FF' },
-      { text: 'مانع کشش بار', color: '#FACC15' },
-    ],
     pillBadge: {
       text: 'عایق الکتریکی · بدون لمس',
       accentColor: '#C084FC',
@@ -261,10 +219,6 @@ export const SCENES: readonly SceneBeatSpec[] = [
     end: CUES.videoEnd,
     duration: CUES.videoEnd - CUES.scene10Start,
     caption: 'تاچ گوشی یعنی میدان الکتریکی، نه فشار!',
-    highlightWords: [
-      { text: 'میدان الکتریکی', color: '#5EEAD4' },
-      { text: 'نه فشار!', color: '#FF4D6D' },
-    ],
     hideCaptionAfterLocalFrame: CUES.ctaReveal - CUES.scene10Start - 8,
     pillBadge: {
       text: 'جمع‌بندی · میدان الکتریکی',

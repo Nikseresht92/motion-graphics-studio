@@ -1,179 +1,235 @@
 import React from 'react';
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { DEFAULT_FONT_FAMILY, clamp, seededRandom } from '../../../engine';
-import { HybridPlateLayer, PopBurst, clampOpts, overlaySvgStyle } from '../shared';
-import { CUES, PLATES } from '../timings';
+import {
+  PopBurst,
+  PuppetActor,
+  VibrantKurzgesagtWorld,
+  clampOpts,
+  overlaySvgStyle,
+  squashFromSpring,
+} from '../shared';
+import { CUES, SPRITES } from '../timings';
 
-const LASER_SPARKS = Array.from({ length: 20 }, (_, i) => ({
-  ang: -Math.PI + seededRandom(401 + i * 11) * Math.PI * 2,
-  dist: 55 + seededRandom(433 + i * 17) * 165,
-  r: 3.5 + seededRandom(461 + i * 7) * 5,
-  color: i % 2 === 0 ? '#38BDF8' : '#FEF08A',
-}));
-
-const STRAND_GLINTS = [
-  { x: 648, y: 650, phase: 0.2 },
-  { x: 716, y: 642, phase: 1.4 },
-  { x: 782, y: 660, phase: 2.6 },
-  { x: 695, y: 694, phase: 3.8 },
-  { x: 768, y: 716, phase: 4.9 },
-  { x: 825, y: 734, phase: 5.7 },
+// Clean 4-3-2-1 pyramid fan of 10 front-facing coins (no colliding vertical totem pole!)
+const COIN_PYRAMID = [
+  // Bottom row (4 coins)
+  { dx: -108, y: 830, delay: 16 },
+  { dx: -36, y: 830, delay: 20 },
+  { dx: 36, y: 830, delay: 24 },
+  { dx: 108, y: 830, delay: 28 },
+  // Second row (3 coins)
+  { dx: -72, y: 762, delay: 33 },
+  { dx: 0, y: 762, delay: 37 },
+  { dx: 72, y: 762, delay: 41 },
+  // Third row (2 coins)
+  { dx: -36, y: 694, delay: 46 },
+  { dx: 36, y: 694, delay: 51 },
+  // Top crown coin (10th coin!)
+  { dx: 0, y: 626, delay: 57 },
 ];
 
-/**
- * Richly shaded Kurzgesagt 3D Golden Coin with metallic specular sheen
- */
-const ShadedGoldCoin: React.FC<{ x: number; y: number; scale?: number }> = ({
-  x,
-  y,
-  scale = 1,
-}) => (
-  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    <ellipse cx={0} cy={12} rx={48} ry={16} fill="#92400E" />
-    <rect x={-48} y={0} width={96} height={12} fill="url(#cc2a1CoinEdge)" />
-    <ellipse cx={0} cy={0} rx={48} ry={16} fill="url(#cc2a1CoinTop)" />
-    <ellipse cx={0} cy={0} rx={36} ry={11} fill="none" stroke="#FEF9C3" strokeWidth={2.5} opacity={0.85} />
-    <ellipse cx={-15} cy={-4} rx={12} ry={4} fill="#FFFFFF" opacity={0.65} />
-  </g>
-);
+const LASER_SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  ang: -Math.PI + seededRandom(401 + i * 11) * Math.PI * 2,
+  dist: 55 + seededRandom(433 + i * 17) * 145,
+  r: 5 + seededRandom(461 + i * 7) * 5.5,
+  color: i % 2 === 0 ? '#38BDF8' : '#FEF08A',
+  side: i % 2 === 0 ? 315 : 735,
+}));
+
+const IMPURITY_BLIPS = [
+  { x: 465, y: 878, phase: 0.3 },
+  { x: 560, y: 855, phase: 1.5 },
+  { x: 645, y: 902, phase: 2.7 },
+  { x: 740, y: 868, phase: 3.9 },
+  { x: 805, y: 928, phase: 5.1 },
+];
+
+const PALETTE_ACT1_HOOK = {
+  top: '#0D3B8E',
+  mid: '#0096C7',
+  bottom: '#023E8A',
+  halo: '#90E0EF',
+  sunbeam: '#FEF08A',
+  floor: '#1B1464',
+  floorRim: '#FFD166',
+  moteColor: '#FEF08A',
+};
+
+const PALETTE_ACT1_CUTAWAY = {
+  top: '#2E1065',
+  mid: '#5B21B6',
+  bottom: '#1E1B4B',
+  halo: '#C084FC',
+  sunbeam: '#38BDF8',
+  moteColor: '#7DD3FC',
+};
 
 /**
- * Scenes 1 & 2 (0..240f) continuously staged on cc_hero_two_cables (zero cut!)
- * - S1 (0..150f): 1x vs 10x glowing golden coin stacks & crisp ? above the real illustrated cables
- * - S2 (150..240f): Coins fade smoothly, twin luminous cyan/silver highlight scan & '=' equality arc bridge the two real plugs
+ * Scenes 1 & 2 (0..240f): Grounded Bouncing Cable Puppets & 1x vs 10x Pyramid Coin Cluster -> Floating Mirror Equality!
  */
-const World1TwoCables: React.FC<{ frame: number; fps: number }> = ({ frame, fps }) => {
-  const camScale = interpolate(frame, [0, CUES.s3Start], [1.01, 1.11], {
-    ...clampOpts,
-    easing: Easing.inOut(Easing.quad),
-  });
-  const camY = interpolate(frame, [0, CUES.s3Start], [8, -28], clampOpts);
+const World1TwoCablePuppets: React.FC<{ frame: number; fps: number }> = ({ frame, fps }) => {
+  const s2Start = CUES.s2Start; // 150f
+  const s2Local = Math.max(0, frame - s2Start);
 
-  // Scene 1 elements fade smoothly out as Scene 2 starts (frame 146..162)
-  const s1Fade = interpolate(frame, [CUES.s2Start - 4, CUES.s2Start + 12], [1, 0], clampOpts);
-  const s2Fade = interpolate(frame, [CUES.s2Start, CUES.s2Start + 16], [0, 1], clampOpts);
+  const leftDrop = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 10, stiffness: 155 } });
+  const rightDrop = spring({ frame: Math.max(0, frame - 12), fps, config: { damping: 10, stiffness: 155 } });
+  const leftSq = squashFromSpring(leftDrop, 0.28);
+  const rightSq = squashFromSpring(rightDrop, 0.28);
 
-  const leftCoinPop = spring({ frame: Math.max(0, frame - 10), fps, config: { damping: 12, stiffness: 180 } });
-  const qPop = spring({ frame: Math.max(0, frame - 24), fps, config: { damping: 11, stiffness: 170 } });
-  const qBob = Math.sin(frame * 0.1) * 10;
-  const tag10Pop = spring({ frame: Math.max(0, frame - 68), fps, config: { damping: 11, stiffness: 195 } });
+  const liftP = spring({ frame: s2Local, fps, config: { damping: 12, stiffness: 140 } });
+  const s1Fade = interpolate(frame, [s2Start - 4, s2Start + 10], [1, 0], clampOpts);
+  const s2Fade = interpolate(frame, [s2Start, s2Start + 14], [0, 1], clampOpts);
 
-  const s2Local = Math.max(0, frame - CUES.s2Start);
-  const eqPop = spring({ frame: Math.max(0, s2Local - 6), fps, config: { damping: 12, stiffness: 190 } });
-  const scanY = interpolate(s2Local, [0, 75], [880, 1460], {
-    ...clampOpts,
-    easing: Easing.inOut(Easing.quad),
-  });
-  const scanOp = interpolate(s2Local, [0, 12, 62, 82], [0, 0.8, 0.8, 0], clampOpts);
+  // Grounded neatly on tabletop floor (floorY=1260), lifting smoothly to y=895 in S2
+  const leftY = interpolate(leftDrop, [0, 1], [620, 1085]) - liftP * 190 + Math.sin(frame * 0.11) * (5 + liftP * 9);
+  const rightY = interpolate(rightDrop, [0, 1], [620, 1085]) - liftP * 190 + Math.cos(frame * 0.11) * (5 + liftP * 9);
+  const leftX = 270 + liftP * 20;
+  const rightX = 770 - liftP * 20;
+  const mirrorSway = Math.sin(s2Local * 0.18) * 10 * liftP;
+
+  // Celebratory micro-bounce of premium cable when the 10th crown coin lands at frame 62!
+  const coinLandBounce =
+    frame >= 61 && frame <= 76 ? Math.sin(((frame - 61) / 15) * Math.PI) * 0.085 : 0;
+
+  const qPop = spring({ frame: Math.max(0, frame - 24), fps, config: { damping: 9, stiffness: 175 } });
+  const qBob = Math.sin(frame * 0.12) * 10;
+  const tag10Pop = spring({ frame: Math.max(0, frame - 62), fps, config: { damping: 9, stiffness: 205 } });
+  const eqPop = spring({ frame: Math.max(0, s2Local - 8), fps, config: { damping: 10, stiffness: 195 } });
+
+  const camScale = interpolate(frame, [0, CUES.s3Start], [1, 1.06], clampOpts);
 
   return (
-    <HybridPlateLayer
-      src={PLATES.twoCables}
-      scale={camScale}
-      translateY={camY}
-      origin="540px 1150px"
-      vignetteOpacity={0.18}
+    <VibrantKurzgesagtWorld
+      palette={PALETTE_ACT1_HOOK}
+      frame={frame}
+      cameraScale={camScale}
+      showClouds
+      showSunbeams
+      floorY={1255}
     >
-      <svg viewBox="0 0 1080 1920" style={overlaySvgStyle}>
-        <defs>
-          <linearGradient id="cc2a1CoinTop" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="55%" stopColor="#FACC15" />
-            <stop offset="100%" stopColor="#D97706" />
-          </linearGradient>
-          <linearGradient id="cc2a1CoinEdge" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#B45309" />
-            <stop offset="50%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#78350F" />
-          </linearGradient>
-          <radialGradient id="cc2a1GoldAura" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FACC15" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#FACC15" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="cc2a1ScanLine" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0" />
-            <stop offset="50%" stopColor="#7DD3FC" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
-          </linearGradient>
-        </defs>
+      {/* Grounded Contact Shadows sitting cleanly on the tabletop surface */}
+      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 4 }}>
+        <ellipse
+          cx={leftX}
+          cy={1272}
+          rx={155 * clamp(leftDrop, 0, 1) * (1 - liftP * 0.38)}
+          ry={26 * (1 - liftP * 0.38)}
+          fill="#0C0A3E"
+          opacity={0.44 * (1 - liftP * 0.45)}
+        />
+        <ellipse
+          cx={rightX}
+          cy={1272}
+          rx={160 * clamp(rightDrop, 0, 1) * (1 - liftP * 0.38)}
+          ry={26 * (1 - liftP * 0.38)}
+          fill="#0C0A3E"
+          opacity={0.44 * (1 - liftP * 0.45)}
+        />
+      </svg>
 
-        {/* SCENE 1 OVERLAY: 1x Coin vs 10x Golden Coin Stack hovering cleanly above the real cables */}
-        {s1Fade > 0.01 ? (
-          <g opacity={s1Fade}>
-            {/* Soft Warm Studio Halo behind the 10-coin tower */}
-            <circle cx={785} cy={705} r={225} fill="url(#cc2a1GoldAura)" style={{ mixBlendMode: 'screen' }} />
+      {/* LEFT PUPPET: Live Bouncing Cheap Gray Cable */}
+      <PuppetActor
+        src={SPRITES.cableCheap}
+        x={leftX}
+        y={leftY}
+        size={405}
+        scaleX={leftSq.sx}
+        scaleY={leftSq.sy}
+        rotate={-2 + mirrorSway}
+        zIndex={10}
+      />
 
-            {/* Left Cable (x=285): 1 Single Coin + subtle "۱×" */}
-            <g transform={`translate(285, 815) scale(${clamp(leftCoinPop, 0, 1.05)})`}>
-              <ellipse cx={0} cy={22} rx={62} ry={16} fill="#05071A" opacity={0.42} />
-              <ShadedGoldCoin x={0} y={0} scale={1.05} />
-              <text
-                x={0}
-                y={-52}
-                textAnchor="middle"
-                fontFamily={DEFAULT_FONT_FAMILY}
-                fontSize={48}
-                fontWeight={900}
-                fill="#E2E8F0"
-                style={{ filter: 'drop-shadow(0 4px 0 rgba(9, 7, 34, 0.85))' }}
-              >
-                ۱×
-              </text>
-            </g>
+      {/* RIGHT PUPPET: Live Bouncing Premium Braided Cable */}
+      <PuppetActor
+        src={SPRITES.cablePremium}
+        x={rightX}
+        y={rightY}
+        size={415}
+        scaleX={rightSq.sx * (1 + coinLandBounce)}
+        scaleY={rightSq.sy * (1 - coinLandBounce)}
+        rotate={2 - mirrorSway}
+        glowColor="rgba(250, 204, 21, 0.34)"
+        zIndex={10}
+      />
 
-            {/* Right Cable (x=785): 10 Golden Coins stacking rapidly with crisp spring bounce */}
-            <ellipse cx={785} cy={836} rx={64} ry={18} fill="#05071A" opacity={0.45} />
-            {Array.from({ length: 10 }, (_, idx) => {
-              const coinStart = 18 + idx * 5;
-              const cSpring = spring({
-                frame: Math.max(0, frame - coinStart),
-                fps,
-                config: { damping: 11, stiffness: 225 },
-              });
-              const dropY = interpolate(cSpring, [0, 1], [-185, 0]);
-              const targetY = 815 - idx * 20;
-              const targetX = 785 + Math.sin(idx * 1.4) * 3;
-              return frame >= coinStart ? (
-                <g key={`coin-${idx}`} opacity={clamp(cSpring * 1.5, 0, 1)}>
-                  <ShadedGoldCoin x={targetX} y={targetY + dropY} scale={1.05} />
-                </g>
-              ) : null;
-            })}
+      {/* SCENE 1: Clean 1x Coin vs Staggered 10-Coin Pyramid Cluster (zero text/cable overlap!) */}
+      {s1Fade > 0.01 ? (
+        <div style={{ position: 'absolute', inset: 0, opacity: s1Fade, zIndex: 12 }}>
+          <PuppetActor
+            src={SPRITES.goldCoin}
+            x={leftX}
+            y={825 - (1 - clamp(leftDrop, 0, 1)) * 120 + Math.sin(frame * 0.14) * 5}
+            size={96}
+            scaleX={clamp(leftDrop, 0, 1)}
+            scaleY={clamp(leftDrop, 0, 1)}
+            rotate={Math.sin(frame * 0.1) * 5}
+            shadowOffsetY={9}
+          />
 
-            {/* Bold Luminous "۱۰×" directly above the 10th coin */}
-            <g transform={`translate(785, 560) scale(${clamp(tag10Pop, 0, 1.12)})`}>
+          {COIN_PYRAMID.map((c, idx) => {
+            const cSpr = spring({
+              frame: Math.max(0, frame - c.delay),
+              fps,
+              config: { damping: 10, stiffness: 225 },
+            });
+            const cSq = squashFromSpring(cSpr, 0.24);
+            const dropY = interpolate(cSpr, [0, 1], [-200, 0]);
+            const bob = Math.sin(frame * 0.13 + idx * 0.7) * 3.5;
+            return frame >= c.delay ? (
+              <PuppetActor
+                key={`gc-${idx}`}
+                src={SPRITES.goldCoin}
+                x={rightX + c.dx}
+                y={c.y + dropY + bob}
+                size={88}
+                scaleX={cSq.sx}
+                scaleY={cSq.sy}
+                rotate={Math.sin(idx * 1.9) * 5}
+                shadowOffsetY={7}
+                zIndex={12 + idx}
+              />
+            ) : null;
+          })}
+
+          <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 26 }}>
+            <text
+              x={leftX}
+              y={730}
+              textAnchor="middle"
+              fontFamily={DEFAULT_FONT_FAMILY}
+              fontSize={58}
+              fontWeight={900}
+              fill="#FFFFFF"
+              style={{ filter: 'drop-shadow(0 5px 0 rgba(14, 10, 56, 0.85))' }}
+            >
+              ۱×
+            </text>
+
+            <g transform={`translate(${rightX}, 530) scale(${clamp(tag10Pop, 0, 1.15)})`}>
               <text
                 x={0}
                 y={0}
                 textAnchor="middle"
                 fontFamily={DEFAULT_FONT_FAMILY}
-                fontSize={64}
+                fontSize={76}
                 fontWeight={900}
-                fill="#FACC15"
-                style={{ filter: 'drop-shadow(0 5px 0 rgba(12, 8, 36, 0.9))' }}
+                fill="#FEF08A"
+                style={{ filter: 'drop-shadow(0 6px 0 rgba(15, 10, 54, 0.9))' }}
               >
                 ۱۰×
               </text>
             </g>
 
-            {/* Clean Floating Question Mark centered in upper midnight backdrop */}
-            <g transform={`translate(540, ${445 + qBob}) scale(${clamp(qPop, 0, 1.1)})`}>
-              <circle
-                cx={0}
-                cy={0}
-                r={92}
-                fill="#141342"
-                fillOpacity={0.55}
-                stroke="#FACC15"
-                strokeWidth={5}
-                strokeDasharray="18 14"
-              />
+            {/* Giant Playful Kurzgesagt Question Mark */}
+            <g transform={`translate(520, ${450 + qBob}) scale(${clamp(qPop, 0, 1.12)})`}>
+              <circle cx={0} cy={0} r={90} fill="#1B1464" fillOpacity={0.86} stroke="#FFD166" strokeWidth={8} />
               <text
                 x={0}
                 y={40}
                 textAnchor="middle"
                 fontFamily={DEFAULT_FONT_FAMILY}
-                fontSize={122}
+                fontSize={126}
                 fontWeight={900}
                 fill="#FEF08A"
               >
@@ -181,125 +237,186 @@ const World1TwoCables: React.FC<{ frame: number; fps: number }> = ({ frame, fps 
               </text>
             </g>
 
-            <PopBurst x={785} y={625} localFrame={frame - 66} color="#FACC15" secondary="#38BDF8" radius={140} />
+            <PopBurst x={rightX} y={626} localFrame={frame - 62} color="#FEF08A" secondary="#38BDF8" radius={155} />
+          </svg>
+        </div>
+      ) : null}
+
+      {/* SCENE 2: Playful Equality Sign between the Mirror-Floating Cables */}
+      {s2Fade > 0.01 ? (
+        <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, opacity: s2Fade, zIndex: 20 }}>
+          <g transform={`translate(520, 895) scale(${clamp(eqPop, 0, 1.12)})`}>
+            <circle cx={0} cy={0} r={76} fill="#1B1464" stroke="#FFD166" strokeWidth={8} />
+            <rect x={-35} y={-20} width={70} height={15} rx={7.5} fill="#FEF08A" />
+            <rect x={-35} y={8} width={70} height={15} rx={7.5} fill="#FEF08A" />
           </g>
-        ) : null}
-
-        {/* SCENE 2 OVERLAY: Luminous scan shimmer & clean '=' equality connecting the two real cables */}
-        {s2Fade > 0.01 ? (
-          <g opacity={s2Fade}>
-            {/* Horizontal Optical Scan Beam sweeping down both cables */}
-            {scanOp > 0.01 ? (
-              <g opacity={scanOp} style={{ mixBlendMode: 'screen' }}>
-                <rect x={80} y={scanY - 4} width={920} height={8} rx={4} fill="url(#cc2a1ScanLine)" />
-                <rect x={80} y={scanY - 34} width={920} height={34} fill="#38BDF8" opacity={0.1} />
-              </g>
-            ) : null}
-
-            {/* Delicate Luminous Arc Bridging the Two Standing USB-C Plugs (x=448 -> x=952) */}
-            <path
-              d="M 448 890 Q 700 735 952 890"
-              fill="none"
-              stroke="#38BDF8"
-              strokeWidth={4.5}
-              strokeDasharray="14 14"
-              strokeDashoffset={-s2Local * 3}
-              opacity={0.78}
-            />
-            <circle cx={448} cy={890} r={9} fill="#E2E8F0" />
-            <circle cx={952} cy={890} r={9} fill="#FACC15" />
-
-            {/* Clean Glowing Equality Symbol (=) Centered Above the Bridge */}
-            <g transform={`translate(540, 695) scale(${clamp(eqPop, 0, 1.1)})`}>
-              <circle cx={0} cy={0} r={66} fill="#12143C" fillOpacity={0.78} stroke="#7DD3FC" strokeWidth={5} />
-              <rect x={-30} y={-18} width={60} height={13} rx={6.5} fill="#FFFFFF" />
-              <rect x={-30} y={7} width={60} height={13} rx={6.5} fill="#FFFFFF" />
-            </g>
-          </g>
-        ) : null}
-      </svg>
-    </HybridPlateLayer>
+          <PopBurst x={520} y={895} localFrame={s2Local - 8} color="#FFD166" secondary="#FFFFFF" radius={140} />
+        </svg>
+      ) : null}
+    </VibrantKurzgesagtWorld>
   );
 };
 
 /**
- * Scenes 3 & 4 (240..570f) continuously staged on cc_hero_cable_cutaway (zero cut!)
- * - S3 (local 0..180f): Diagonal cyan laser slice reveals cutaway + coral ring accents the thick gray plastic wall
- * - S4 (local 180..330f): Smooth macro zoom straight into the top cheap cable's 4 thin gray impure strands
+ * Scenes 3 & 4 (240..570f): Royal Violet Workshop!
+ * - Horizontal cyan laser literally slices THROUGH both cables at y=860
+ * - Both cutaways anchor flush with the LEFT screen edge (zero floating cut borders!)
+ * - In S4, thin impure wire strands emerge directly from INSIDE the hollow cheap-plastic core!
  */
-const World2CableCutaway: React.FC<{ localFrame: number; fps: number }> = ({ localFrame, fps }) => {
-  const s4Offset = CUES.s4Start - CUES.s3Start; // 180f
+const World2CutawayWorkshop: React.FC<{ localFrame: number; fps: number }> = ({
+  localFrame,
+  fps,
+}) => {
+  const s4Start = CUES.s4Start - CUES.s3Start; // 180f
+  const s4Local = Math.max(0, localFrame - s4Start);
 
-  // Smooth continuous zoom: wide framing in S3 -> deep macro zoom right onto the 4 thin gray strands (655, 675) in S4!
-  const zoomP = interpolate(localFrame, [s4Offset - 8, s4Offset + 58], [0, 1], {
+  // Phase 1 (0..38f): Horizontal cyan laser slices directly ACROSS both cables at y=860!
+  const laserX = interpolate(localFrame, [3, 24], [75, 975], {
     ...clampOpts,
     easing: Easing.inOut(Easing.cubic),
   });
-  const camScale = interpolate(zoomP, [0, 1], [1.03, 1.72]) + interpolate(localFrame, [0, 330], [0, 0.06], clampOpts);
-  const camX = interpolate(zoomP, [0, 1], [0, -145]);
-  const camY = interpolate(zoomP, [0, 1], [0, 210]);
-
-  // S3 Phase A: Crisp diagonal cyan laser slicing along the cutaway face (frames 4..34)
-  const laserP = interpolate(localFrame, [4, 34], [0, 1], {
+  const laserOp = interpolate(localFrame, [2, 6, 22, 34], [0, 1, 1, 0], clampOpts);
+  const splitKick = interpolate(localFrame, [18, 40], [0, 1], {
     ...clampOpts,
-    easing: Easing.inOut(Easing.cubic),
+    easing: Easing.out(Easing.cubic),
   });
-  const laserX = interpolate(laserP, [0, 1], [670, 520]);
-  const laserY = interpolate(laserP, [0, 1], [270, 1610]);
-  const laserOp = interpolate(localFrame, [2, 8, 30, 42], [0, 1, 1, 0], clampOpts);
+  const sliceShake = localFrame >= 16 && localFrame <= 30 ? (30 - localFrame) * 1.15 : 0;
 
-  // S3 Phase B: Soft coral highlight tracing the massive 80% gray PVC ring centered at (585, 652)
-  const ringIn = interpolate(localFrame, [42, 68], [0, 1], clampOpts);
-  const ringOut = interpolate(localFrame, [s4Offset - 12, s4Offset + 8], [1, 0], clampOpts);
-  const ringOp = ringIn * ringOut;
-  const ringPulse = 0.72 + 0.28 * Math.sin(localFrame * 0.16);
+  // Phase 2 (22..180f): Left-edge flush cutaway puppets slide in cleanly from off-screen left!
+  const topEnter = spring({ frame: Math.max(0, localFrame - 22), fps, config: { damping: 11, stiffness: 155 } });
+  const botEnter = spring({ frame: Math.max(0, localFrame - 38), fps, config: { damping: 11, stiffness: 155 } });
+  const topSq = squashFromSpring(topEnter, 0.22);
+  const botSq = squashFromSpring(botEnter, 0.22);
 
-  // S4 Macro Microscope Reticle locking onto the 4 scraggly silver-gray strands (center ~685, 678)
-  const s4Local = Math.max(0, localFrame - s4Offset);
-  const reticlePop = spring({ frame: Math.max(0, s4Local - 16), fps, config: { damping: 13, stiffness: 175 } });
-  const reticleRot = s4Local * 0.75;
+  // Phase 3 (S4: 180..330f): Pure copper exits cleanly, cheap jacket glides down to y=880 (still edge-flush!),
+  // and thin scraggly impure strands spring RIGHT OUT OF its hollow core opening!
+  const s4Shift = spring({ frame: s4Local, fps, config: { damping: 12, stiffness: 145 } });
+  const strandsEnter = spring({ frame: Math.max(0, s4Local - 6), fps, config: { damping: 9, stiffness: 175 } });
+  const strandsSq = squashFromSpring(strandsEnter, 0.24);
+  const trembleY = Math.sin(s4Local * 0.9) * 4.5;
+  const trembleRot = Math.cos(s4Local * 0.72) * 2.2;
+
+  // Flush-left positions: size=580 -> half=290. At x=265, left edge is -25px (off-screen!).
+  // In S4, cheap jacket moves to x=155 (left edge = -135px, core hole sits cleanly at x=350, y=885!)
+  const cheapCutX = interpolate(topEnter, [0, 1], [-320, 265]) - s4Shift * 110;
+  const cheapCutY = 655 + Math.sin(localFrame * 0.08) * 7 + s4Shift * 225;
+
+  const copperCutX = interpolate(botEnter, [0, 1], [-320, 265]) - s4Shift * 420;
+  const copperCutY = 1110 + Math.cos(localFrame * 0.08) * 7 + s4Shift * 340;
+
+  // Thin strands (size=560 -> half=280): placed at x=605 -> left root sits at x=325 (tucked INSIDE cheap jacket's core at x=350!)
+  const strandsX = interpolate(strandsEnter, [0, 1], [415, 605]);
+  const strandsY = 890 + trembleY;
+
+  const camScale =
+    1.01 + interpolate(s4Shift, [0, 1], [0, 0.08]) + interpolate(localFrame, [0, 330], [0, 0.03], clampOpts);
 
   return (
-    <HybridPlateLayer
-      src={PLATES.cableCutaway}
-      scale={camScale}
-      translateX={camX}
-      translateY={camY}
-      origin="540px 820px"
-      vignetteOpacity={0.2}
+    <VibrantKurzgesagtWorld
+      palette={PALETTE_ACT1_CUTAWAY}
+      frame={localFrame + CUES.s3Start}
+      cameraScale={camScale}
+      shake={sliceShake}
+      showSunbeams
     >
-      <svg viewBox="0 0 1080 1920" style={overlaySvgStyle}>
-        {/* S3: Diagonal Cyan Laser Slice + Micro Sparks */}
+      {/* Pre-Slice Cables positioned right along the y=860 laser path! */}
+      {localFrame < 40 ? (
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - splitKick, zIndex: 11 }}>
+          <PuppetActor
+            src={SPRITES.cableCheap}
+            x={315 - splitKick * 320}
+            y={860 - splitKick * 90}
+            size={360}
+            rotate={-splitKick * 28}
+          />
+          <PuppetActor
+            src={SPRITES.cablePremium}
+            x={735 + splitKick * 320}
+            y={860 + splitKick * 90}
+            size={365}
+            rotate={splitKick * 28}
+          />
+        </div>
+      ) : null}
+
+      {/* S4 HERO PUPPET: Thin Impure Wire Strands emerging RIGHT OUT of the hollow core of cheap plastic! */}
+      {s4Local > 2 ? (
+        <PuppetActor
+          src={SPRITES.cutThinStrands}
+          x={strandsX}
+          y={strandsY}
+          size={560}
+          scaleX={strandsSq.sx}
+          scaleY={strandsSq.sy}
+          rotate={trembleRot}
+          opacity={clamp(strandsEnter * 1.5, 0, 1)}
+          transformOrigin="10% 50%"
+          zIndex={11}
+        />
+      ) : null}
+
+      {/* TOP PUPPET: 3D Sliced Cheap Cable (Anchored flush off left screen edge, zero exposed cut edge!) */}
+      <PuppetActor
+        src={SPRITES.cutCheapPlastic}
+        x={cheapCutX}
+        y={cheapCutY}
+        size={580}
+        scaleX={topSq.sx}
+        scaleY={topSq.sy}
+        rotate={Math.sin(localFrame * 0.08) * 1.5}
+        opacity={clamp(topEnter * 1.4, 0, 1)}
+        transformOrigin="0% 50%"
+        zIndex={13}
+      />
+
+      {/* BOTTOM PUPPET: 3D Sliced Pure Copper Cable (Anchored flush off left screen edge!) */}
+      <PuppetActor
+        src={SPRITES.cutPureCopper}
+        x={copperCutX}
+        y={copperCutY}
+        size={580}
+        scaleX={botSq.sx}
+        scaleY={botSq.sy}
+        rotate={Math.cos(localFrame * 0.08) * 1.5}
+        opacity={clamp(botEnter * 1.4, 0, 1) * (1 - s4Shift)}
+        glowColor="rgba(251, 146, 60, 0.34)"
+        transformOrigin="0% 50%"
+        zIndex={12}
+      />
+
+      {/* SVG Motion Accents: Horizontal Laser Cut, Safe-Zone Callouts & S4 Microscope Reticle */}
+      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 20 }}>
+        {/* Horizontal Cyan Laser Beam literally cutting through BOTH cables at y=860 */}
         {laserOp > 0.01 ? (
-          <g opacity={laserOp} style={{ mixBlendMode: 'screen' }}>
+          <g opacity={laserOp}>
             <line
-              x1={670}
-              y1={270}
+              x1={75}
+              y1={860}
               x2={laserX}
-              y2={laserY}
+              y2={860}
               stroke="#38BDF8"
-              strokeWidth={28}
+              strokeWidth={32}
               strokeLinecap="round"
-              opacity={0.4}
+              opacity={0.44}
             />
             <line
-              x1={670}
-              y1={270}
+              x1={75}
+              y1={860}
               x2={laserX}
-              y2={laserY}
-              stroke="#E0F2FE"
-              strokeWidth={7}
+              y2={860}
+              stroke="#FFFFFF"
+              strokeWidth={9}
               strokeLinecap="round"
             />
-            <circle cx={laserX} cy={laserY} r={22} fill="#FFFFFF" />
+            <circle cx={laserX} cy={860} r={24} fill="#FEF08A" />
             {LASER_SPARKS.map((sp, i) => {
-              const p = interpolate(localFrame, [10, 38], [0, 1], clampOpts);
+              const p = interpolate(localFrame, [10, 34], [0, 1], clampOpts);
               return (
                 <circle
                   key={`lsp-${i}`}
-                  cx={laserX + Math.cos(sp.ang) * sp.dist * p}
-                  cy={laserY * 0.8 + Math.sin(sp.ang) * sp.dist * p}
-                  r={sp.r * (1 - p * 0.6)}
+                  cx={sp.side + Math.cos(sp.ang) * sp.dist * p}
+                  cy={860 + Math.sin(sp.ang) * sp.dist * p}
+                  r={sp.r * (1 - p * 0.5)}
                   fill={sp.color}
                   opacity={1 - p}
                 />
@@ -308,101 +425,99 @@ const World2CableCutaway: React.FC<{ localFrame: number; fps: number }> = ({ loc
           </g>
         ) : null}
 
-        {/* S3: Precision-Calibrated Coral Rim Tracing the Real Bloated Plastic Insulation Wall */}
-        {ringOp > 0.01 ? (
-          <g opacity={ringOp}>
-            <g transform="translate(586, 650) rotate(13)">
-              <ellipse
-                cx={0}
-                cy={0}
-                rx={162}
-                ry={228}
-                fill="none"
-                stroke="#FF4D6D"
-                strokeWidth={8}
-                strokeDasharray="24 16"
-                strokeDashoffset={-localFrame * 2}
-                opacity={ringPulse}
-              />
-              {/* Subtle translucent warm coral fill ONLY on the thick plastic wall (ring) */}
-              <ellipse
-                cx={0}
-                cy={0}
-                rx={106}
-                ry={148}
-                fill="none"
-                stroke="#FB7185"
-                strokeWidth={96}
-                opacity={0.14 * ringPulse}
-              />
-            </g>
-
-            {/* Clean Typographic Callout (zero clunky box) in open top-right navy space */}
-            <line x1={715} y1={452} x2={785} y2={385} stroke="#FF4D6D" strokeWidth={4} strokeLinecap="round" />
-            <circle cx={715} cy={452} r={7} fill="#FF4D6D" />
+        {/* S3 Crisp Floating Callouts with Pointers — comfortably inside Instagram Reels safe zone (x <= 860!) */}
+        {localFrame >= 36 && s4Shift < 0.85 ? (
+          <g opacity={interpolate(localFrame, [36, 52], [0, 1], clampOpts) * (1 - s4Shift)}>
+            <path
+              d="M 605 648 Q 570 648 545 654"
+              fill="none"
+              stroke="#FDA4AF"
+              strokeWidth={6}
+              strokeLinecap="round"
+            />
+            <polygon points="540,655 562,642 560,666" fill="#FDA4AF" />
             <text
-              x={805}
-              y={376}
-              textAnchor="start"
+              x={748}
+              y={662}
+              textAnchor="middle"
               fontFamily={DEFAULT_FONT_FAMILY}
-              fontSize={38}
+              fontSize={46}
               fontWeight={900}
               fill="#FDA4AF"
-              style={{ filter: 'drop-shadow(0 4px 0 rgba(9, 10, 32, 0.92))' }}
+              style={{ filter: 'drop-shadow(0 5px 0 rgba(22, 10, 58, 0.92))' }}
             >
-              ۸۰٪ پلاستیک
+              ۸۰٪ پلاستیک!
+            </text>
+
+            <path
+              d="M 610 1118 Q 575 1118 548 1114"
+              fill="none"
+              stroke="#FEF08A"
+              strokeWidth={6}
+              strokeLinecap="round"
+            />
+            <polygon points="542,1114 564,1102 562,1126" fill="#FEF08A" />
+            <text
+              x={745}
+              y={1130}
+              textAnchor="middle"
+              fontFamily={DEFAULT_FONT_FAMILY}
+              fontSize={44}
+              fontWeight={900}
+              fill="#FEF08A"
+              style={{ filter: 'drop-shadow(0 5px 0 rgba(22, 10, 58, 0.92))' }}
+            >
+              مس خالص ✓
             </text>
           </g>
         ) : null}
 
-        {/* S4: Precision Microscope Reticle Locking Onto the 4 Thin Impure Silver-Gray Strands */}
-        {localFrame >= s4Offset ? (
-          <g opacity={clamp(reticlePop, 0, 1)}>
-            {/* Subtle Pulsing Impurity Glints Shimmering Directly on the 4 Real Illustrated Gray Wires */}
-            {STRAND_GLINTS.map((g, idx) => {
-              const pulse = 0.25 + 0.75 * Math.abs(Math.sin(s4Local * 0.16 + g.phase));
+        {/* S4 Rotating Microscope Reticle & Blinking Impurity Warning Dots */}
+        {s4Local > 8 ? (
+          <g opacity={clamp(strandsEnter, 0, 1)}>
+            <g transform={`translate(635, 890) rotate(${s4Local * 1.15})`}>
+              <circle
+                cx={0}
+                cy={0}
+                r={268}
+                fill="none"
+                stroke="#38BDF8"
+                strokeWidth={7}
+                strokeDasharray="32 22"
+                opacity={0.85}
+              />
+            </g>
+            <circle cx={635} cy={890} r={286} fill="none" stroke="#FF4D6D" strokeWidth={4} opacity={0.5} />
+
+            {IMPURITY_BLIPS.map((b, idx) => {
+              const pulse = 0.28 + 0.72 * Math.abs(Math.sin(s4Local * 0.2 + b.phase));
               return (
-                <g key={`glint-${idx}`} transform={`translate(${g.x}, ${g.y})`} opacity={pulse}>
-                  <circle cx={0} cy={0} r={14} fill="#FF4D6D" opacity={0.28} />
-                  <circle cx={0} cy={0} r={4.5} fill="#FEF08A" />
+                <g key={`imp-${idx}`} transform={`translate(${b.x}, ${b.y + trembleY})`} opacity={pulse}>
+                  <circle cx={0} cy={0} r={20} fill="#FF4D6D" opacity={0.36} />
+                  <circle cx={0} cy={0} r={8.5} fill="#FEF08A" stroke="#FF4D6D" strokeWidth={3} />
                 </g>
               );
             })}
-
-            {/* Delicate Rotating Optical Reticle Ring framing the tiny wire bundle */}
-            <g transform={`translate(705, 682) scale(${clamp(reticlePop, 0, 1.04)})`}>
-              <g transform={`rotate(${reticleRot})`}>
-                <circle
-                  cx={0}
-                  cy={0}
-                  r={178}
-                  fill="none"
-                  stroke="#38BDF8"
-                  strokeWidth={4}
-                  strokeDasharray="28 22"
-                  opacity={0.85}
-                />
-              </g>
-              <circle cx={0} cy={0} r={190} fill="none" stroke="#FF4D6D" strokeWidth={2.5} opacity={0.45} />
-            </g>
           </g>
         ) : null}
 
-        <PopBurst x={586} y={650} localFrame={localFrame - 30} color="#38BDF8" secondary="#FACC15" radius={140} />
+        <PopBurst x={315} y={860} localFrame={localFrame - 14} color="#38BDF8" secondary="#FEF08A" radius={145} />
+        <PopBurst x={735} y={860} localFrame={localFrame - 20} color="#38BDF8" secondary="#FEF08A" radius={145} />
+        <PopBurst x={635} y={890} localFrame={s4Local - 10} color="#FF4D6D" secondary="#38BDF8" radius={155} />
       </svg>
-    </HybridPlateLayer>
+    </VibrantKurzgesagtWorld>
   );
 };
 
 /**
- * Act 1 (Frames 0..570): World 1 (Two Real Cables) -> World 2 (3D Cable Cutaway + Macro Zoom)
+ * Act 1 (Frames 0..570): Grounded Cable Puppets & Coin Pyramid -> Dual Laser Slice & Edge-Flush Cutaways
  */
 export const Act1_HookAndCutaway: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   if (frame < CUES.s3Start) {
-    return <World1TwoCables frame={frame} fps={fps} />;
+    return <World1TwoCablePuppets frame={frame} fps={fps} />;
   }
-  return <World2CableCutaway localFrame={frame - CUES.s3Start} fps={fps} />;
+  return <World2CutawayWorkshop localFrame={frame - CUES.s3Start} fps={fps} />;
 };

@@ -1,8 +1,15 @@
 import React from 'react';
 import { Easing, interpolate, interpolateColors, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { DEFAULT_FONT_FAMILY, DEFAULT_MONO_FAMILY, clamp, seededRandom } from '../../../engine';
-import { HybridPlateLayer, PopBurst, clampOpts, overlaySvgStyle } from '../shared';
-import { CUES, PLATES } from '../timings';
+import {
+  PopBurst,
+  PuppetActor,
+  VibrantKurzgesagtWorld,
+  clampOpts,
+  overlaySvgStyle,
+  squashFromSpring,
+} from '../shared';
+import { CUES, SPRITES } from '../timings';
 
 const S13_DUR = CUES.s14Start - CUES.s13Start; // 210f
 const S14_DUR = CUES.s15Start - CUES.s14Start; // 210f
@@ -10,165 +17,203 @@ const S15_DUR = CUES.end - CUES.s15Start; // 150f
 
 const PORT_SPARKS = Array.from({ length: 12 }, (_, i) => ({
   ang: -Math.PI * 0.9 + (i / 11) * Math.PI * 1.8,
-  len: 36 + seededRandom(1409 + i * 17) * 76,
+  len: 44 + seededRandom(1409 + i * 17) * 86,
 }));
 
-const CHEAP_HEAT_WAVES = Array.from({ length: 7 }, (_, i) => ({
-  x: 155 + i * 44,
-  speed: 2.2 + seededRandom(1511 + i * 13) * 1.5,
-  phase: seededRandom(1549 + i * 17) * 95,
-}));
+const PORT_FLAMES = [
+  { dx: -175, speed: 2.5, phase: 0, size: 125 },
+  { dx: -65, speed: 3.1, phase: 32, size: 145 },
+  { dx: 70, speed: 2.8, phase: 64, size: 135 },
+  { dx: 175, speed: 2.6, phase: 92, size: 120 },
+];
 
-const CTA_STARS = Array.from({ length: 16 }, (_, i) => ({
-  x: 80 + seededRandom(1601 + i * 23) * 920,
-  y: 120 + seededRandom(1657 + i * 19) * 1020,
-  r: 4 + seededRandom(1709 + i * 11) * 6.5,
-  phase: seededRandom(1747 + i * 17) * Math.PI * 2,
-}));
+const PALETTE_BERRY_THERMAL = {
+  top: '#6B0F33',
+  mid: '#BE123C',
+  bottom: '#4C0519',
+  halo: '#FB923C',
+  sunbeam: '#FEF08A',
+  moteColor: '#FDBA74',
+};
+
+const PALETTE_JOYFUL_FINALE = {
+  top: '#0F766E',
+  mid: '#0284C7',
+  bottom: '#1E1B5E',
+  halo: '#99F6E4',
+  sunbeam: '#FEF08A',
+  floor: '#1E1B4B',
+  floorRim: '#FFD166',
+  moteColor: '#FEF08A',
+};
 
 /**
- * World 6 — Scene 13 (1620..1830f, local 0..210f) on cc_hero_usb_port_1796809153940.jpg:
- * Exact calibrated smartphone USB-C port cavity center: (588, 835), phone bottom bevel tilted +17.5°!
- * A perspective-matched, gradient-shaded cheap USB-C plug plugs directly into the real open port and visibly wobbles loose!
+ * Scene 13 (1620..1830f, local 0..210f): Dramatic Berry-Crimson Thermal Port Wear World!
+ * Fixes:
+ * - Plug tip sits DEEPLY INSIDE the oval USB-C slot (y=778) and pivots strictly around its tip (transformOrigin="50% 16%")!
+ * - Continuous live-bending slate vector cord extends cleanly from the plug's bottom tail off-screen!
+ * - Progressive Port Health Meter (100% -> 32%) + growing micro-cracks & scorch glow make port wear unmistakably visible over all 7 seconds!
  */
-const World6UsbPortWear: React.FC<{ localFrame: number; fps: number }> = ({ localFrame, fps }) => {
-  const camScale = interpolate(localFrame, [0, S13_DUR], [1.01, 1.1], {
-    ...clampOpts,
-    easing: Easing.inOut(Easing.quad),
-  });
+const World5PortWearPuppets: React.FC<{ localFrame: number; fps: number }> = ({
+  localFrame,
+  fps,
+}) => {
+  const portEnter = spring({ frame: localFrame, fps, config: { damping: 11, stiffness: 155 } });
+  const plugInsert = spring({ frame: Math.max(0, localFrame - 8), fps, config: { damping: 12, stiffness: 145 } });
+  const wobbleActive = interpolate(localFrame, [22, 38], [0, 1], clampOpts);
 
-  // Plug glides smoothly up into the real open port cavity in first 22 frames, then wobbles loose continuously!
-  const insertSpring = spring({ frame: localFrame, fps, config: { damping: 14, stiffness: 140 } });
-  const insertOffset = interpolate(insertSpring, [0, 1], [230, 0]);
-  const wobbleActive = interpolate(localFrame, [20, 36], [0, 1], clampOpts);
+  // Authentic tip-pivoted wobble: tip stays locked inside the port slot while body & cable whip side-to-side!
+  const wobbleWave = Math.sin(localFrame * 0.27);
+  const wobbleDeg = wobbleWave * 13.5 * wobbleActive;
+  const wobbleRad = (wobbleDeg * Math.PI) / 180;
+  const sparkPeak = Math.pow(Math.abs(wobbleWave), 5) * wobbleActive;
 
-  // Perpendicular axis to the +17.5° angled phone edge is ~+17.5° downward-left; wobble oscillates around it!
-  const baseTiltDeg = 17.5;
-  const wobbleDeg = Math.sin(localFrame * 0.25) * 7.8 * wobbleActive;
-  const wobbleShiftX = Math.sin(localFrame * 0.25) * 9 * wobbleActive;
+  const phoneJoltX = Math.sign(wobbleWave) * sparkPeak * 9;
+  const phoneJoltY = -sparkPeak * 6;
+  const portShake = sparkPeak * 5.2;
 
-  // Spark burst right at the loose wobble extremes
-  const sparkIntensity = Math.pow(Math.abs(Math.sin(localFrame * 0.25)), 5) * wobbleActive;
-  const wearProg = interpolate(localFrame, [22, 195], [0, 1], clampOpts);
-  const heatColor = interpolateColors(wearProg, [0, 0.5, 1], ['#FB923C', '#F43F5E', '#EF4444']);
+  // Progressive wear over the full 7-second duration (100% -> 32%)
+  const wearProg = interpolate(localFrame, [24, 196], [0, 1], clampOpts);
+  const healthPct = Math.round(interpolate(wearProg, [0, 1], [100, 32], clampOpts));
+  const healthColor = interpolateColors(wearProg, [0, 0.5, 1], ['#34D399', '#FACC15', '#FF4D6D']);
+
+  const portY = interpolate(portEnter, [0, 1], [450, 765]) + phoneJoltY;
+  // loosePlug size=460 -> top edge = plugY-230, pivot 16% from top = plugY - 230 + 73.6 = plugY - 156.4.
+  // When seated at plugY=936, its metal tip pivot sits right at y=779.6 INSIDE the phone's USB-C slot (y=765)!
+  const plugY = interpolate(plugInsert, [0, 1], [1340, 936]);
+  const tipPivotX = 540;
+  const tipPivotY = plugY - 156;
+  // Bottom cord exit of loosePlug sits ~345px below the tip pivot along the rotated axis
+  const cordDist = 345;
+  const tailX = tipPivotX - Math.sin(wobbleRad) * cordDist;
+  const tailY = tipPivotY + Math.cos(wobbleRad) * cordDist;
+  const cordD = `M ${tailX} ${tailY} C ${tailX - Math.sin(wobbleRad) * 140} ${tailY + 230}, ${540 + Math.sin(wobbleRad) * 55} ${1580}, 540 1980`;
 
   return (
-    <HybridPlateLayer
-      src={PLATES.usbPort}
-      scale={camScale}
-      origin="588px 835px"
-      vignetteOpacity={0.2}
+    <VibrantKurzgesagtWorld
+      palette={PALETTE_BERRY_THERMAL}
+      frame={localFrame + CUES.s13Start}
+      cameraScale={1.02 + interpolate(localFrame, [0, S13_DUR], [0, 0.06], clampOpts)}
+      shake={portShake}
+      showSunbeams
     >
-      <svg viewBox="0 0 1080 1920" style={overlaySvgStyle}>
-        <defs>
-          <radialGradient id="cc2a4PortThermal" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={heatColor} stopOpacity="0.82" />
-            <stop offset="55%" stopColor="#F43F5E" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#F43F5E" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="cc2a4PlugMetal" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#64748B" />
-            <stop offset="32%" stopColor="#E2E8F0" />
-            <stop offset="68%" stopColor="#94A3B8" />
-            <stop offset="100%" stopColor="#334155" />
-          </linearGradient>
-          <linearGradient id="cc2a4PlugBody" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#1E293B" />
-            <stop offset="28%" stopColor="#475569" />
-            <stop offset="72%" stopColor="#334155" />
-            <stop offset="100%" stopColor="#0F172A" />
-          </linearGradient>
-          <linearGradient id="cc2a4CordGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="45%" stopColor="#64748B" />
-            <stop offset="100%" stopColor="#1E293B" />
-          </linearGradient>
-        </defs>
+      {/* Rising Stylized Kurzgesagt Flame-and-Steam Puffs Surrounding the Overheating Port */}
+      {PORT_FLAMES.map((fl, idx) => {
+        const cycle = ((localFrame * fl.speed + fl.phase) % 105) / 105;
+        const fy = 850 - cycle * 410;
+        const fx = 540 + fl.dx + Math.sin(cycle * 8 + idx) * 20;
+        const op = interpolate(cycle, [0, 0.16, 0.72, 1], [0, 0.9, 0.72, 0], clampOpts) * (0.35 + wearProg * 0.65);
+        return (
+          <PuppetActor
+            key={`pfl-${idx}`}
+            src={SPRITES.flameCloud}
+            x={fx}
+            y={fy}
+            size={fl.size}
+            scaleX={0.8 + cycle * 0.3}
+            scaleY={0.85 + cycle * 0.35}
+            rotate={(idx % 2 === 0 ? 1 : -1) * cycle * 24}
+            opacity={op}
+            shadowOffsetY={0}
+            zIndex={8}
+          />
+        );
+      })}
 
-        {/* Intensifying Warm Thermal Glow Radiating Out of the Real Illustrated USB-C Port Rim */}
-        <ellipse
-          cx={588}
-          cy={835}
-          rx={245}
-          ry={140}
-          fill="url(#cc2a4PortThermal)"
-          opacity={0.35 + wearProg * 0.6}
-          style={{ mixBlendMode: 'screen' }}
-        />
+      {/* Continuous Live-Bending Slate Vector Cord attached seamlessly to the bottom of loosePlug! */}
+      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 10 }}>
+        <path d={cordD} fill="none" stroke="#1E293B" strokeWidth={34} strokeLinecap="round" />
+        <path d={cordD} fill="none" stroke="#64748B" strokeWidth={24} strokeLinecap="round" />
+        <path d={cordD} fill="none" stroke="#94A3B8" strokeWidth={8} strokeLinecap="round" opacity={0.65} />
+      </svg>
 
-        {/* Perspective-Matched Shaded Cheap USB-C Plug Seated Inside the Real Port at (588, 835) */}
-        <g
-          transform={`translate(${588 + wobbleShiftX}, ${835 + insertOffset}) rotate(${baseTiltDeg + wobbleDeg})`}
-        >
-          {/* Soft Cast Ambient Shadow inside/below the port mouth */}
-          <ellipse cx={0} cy={42} rx={96} ry={24} fill="#090416" opacity={0.55} />
+      {/* BOTTOM PUPPET: Cheap Loose USB-C Plug Wedged INTO the Port & Pivoting Strictly Around Its Tip (50% 16%)! */}
+      <PuppetActor
+        src={SPRITES.loosePlug}
+        x={540}
+        y={plugY}
+        size={460}
+        rotate={wobbleDeg}
+        transformOrigin="50% 16%"
+        glowColor={sparkPeak > 0.2 ? 'rgba(251, 146, 60, 0.72)' : undefined}
+        zIndex={11}
+      />
 
-          {/* Slightly Undersized Metallic USB-C Tongue Entering the Port Cavity */}
+      {/* TOP PUPPET: Crisp Macro Smartphone Bottom Edge with Glowing USB-C Port (Jolts on Impact!) */}
+      <PuppetActor
+        src={SPRITES.phonePort}
+        x={540 + phoneJoltX}
+        y={portY}
+        size={780}
+        rotate={wobbleWave * sparkPeak * 1.4}
+        glowColor={`rgba(251, 146, 60, ${0.26 + wearProg * 0.6})`}
+        zIndex={14}
+      />
+
+      {/* Progressive Port Health Meter, Growing Rim Cracks & Electric Sparks */}
+      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 20 }}>
+        {/* Clean Floating Port Health Meter (100% -> 32%) safely above the smartphone */}
+        <g transform="translate(520, 505)" opacity={clamp(portEnter, 0, 1)}>
+          <text
+            x={165}
+            y={-22}
+            textAnchor="end"
+            fontFamily={DEFAULT_FONT_FAMILY}
+            fontSize={36}
+            fontWeight={900}
+            fill="#FFFFFF"
+            style={{ filter: 'drop-shadow(0 4px 0 rgba(48, 8, 22, 0.9))' }}
+          >
+            سلامت پورت
+          </text>
+          <text
+            x={-165}
+            y={-22}
+            textAnchor="start"
+            fontFamily={DEFAULT_MONO_FAMILY}
+            fontSize={38}
+            fontWeight={900}
+            fill={healthColor}
+            direction="ltr"
+            unicodeBidi="isolate"
+            style={{ filter: 'drop-shadow(0 4px 0 rgba(48, 8, 22, 0.9))' }}
+          >
+            {`${healthPct}%`}
+          </text>
+          <rect x={-175} y={0} width={350} height={30} rx={15} fill="#2A0817" stroke="#FDA4AF" strokeWidth={4} />
           <rect
-            x={-58}
-            y={-30}
-            width={116}
-            height={78}
-            rx={18}
-            fill="url(#cc2a4PlugMetal)"
-            stroke="#334155"
-            strokeWidth={3}
-          />
-          <rect x={-34} y={-10} width={18} height={36} rx={5} fill="#475569" opacity={0.65} />
-          <rect x={16} y={-10} width={18} height={36} rx={5} fill="#475569" opacity={0.65} />
-
-          {/* Shaded Cheap Plastic Grip Housing (matches phone's top-left directional lighting!) */}
-          <rect
-            x={-88}
-            y={38}
-            width={176}
-            height={224}
-            rx={32}
-            fill="url(#cc2a4PlugBody)"
-            stroke="#64748B"
-            strokeWidth={4}
-          />
-          {/* Top-Rim Warm Heat Reflection caught from the glowing USB-C port */}
-          <path
-            d="M -78 44 Q 0 32 78 44"
-            fill="none"
-            stroke="#FB923C"
-            strokeWidth={7}
-            strokeLinecap="round"
-            opacity={0.45 + wearProg * 0.5}
-            style={{ mixBlendMode: 'screen' }}
-          />
-          {/* Subtle Specular Vertical Bevel Highlight */}
-          <rect x={-56} y={66} width={22} height={164} rx={11} fill="#FFFFFF" opacity={0.14} />
-
-          {/* Ribbed Cheap Strain Relief Boot */}
-          <rect x={-48} y={260} width={96} height={74} rx={16} fill="url(#cc2a4PlugBody)" />
-          <line x1={-36} y1={282} x2={36} y2={282} stroke="#0F172A" strokeWidth={5} strokeLinecap="round" />
-          <line x1={-36} y1={302} x2={36} y2={302} stroke="#0F172A" strokeWidth={5} strokeLinecap="round" />
-          <line x1={-32} y1={322} x2={32} y2={322} stroke="#0F172A" strokeWidth={5} strokeLinecap="round" />
-
-          {/* Cheap Gray Cord Flowing Smoothly Downward Off Frame */}
-          <path
-            d="M 0 332 C 8 465, -28 595, -44 760"
-            fill="none"
-            stroke="url(#cc2a4CordGrad)"
-            strokeWidth={48}
-            strokeLinecap="round"
+            x={-169}
+            y={6}
+            width={Math.max(18, 338 * (healthPct / 100))}
+            height={18}
+            rx={9}
+            fill={healthColor}
           />
         </g>
 
-        {/* Crisp Screen-Blended Golden-Coral Micro-Sparks Bursting Directly From the Loose Port Contacts */}
-        {sparkIntensity > 0.16 ? (
-          <g transform={`translate(${588 + wobbleShiftX * 1.8}, 848)`} opacity={sparkIntensity} style={{ mixBlendMode: 'screen' }}>
+        {/* Progressive Scorch Rim & Micro-Cracks radiating outward from the worn port */}
+        {wearProg > 0.12 ? (
+          <g transform={`translate(${540 + phoneJoltX}, ${portY})`} opacity={wearProg * 0.9}>
+            <ellipse cx={0} cy={8} rx={92} ry={40} fill="#450A0A" opacity={0.48 * wearProg} />
+            <path d="M -82 -14 L -112 -32 L -128 -24" fill="none" stroke="#FEF08A" strokeWidth={4.5} strokeLinecap="round" opacity={wearProg} />
+            <path d="M 80 -12 L 108 -34 L 126 -26" fill="none" stroke="#FEF08A" strokeWidth={4.5} strokeLinecap="round" opacity={wearProg} />
+            <path d="M -72 28 L -102 48" fill="none" stroke="#FB923C" strokeWidth={4} strokeLinecap="round" opacity={Math.max(0, wearProg - 0.3) * 1.4} />
+            <path d="M 74 28 L 106 46" fill="none" stroke="#FB923C" strokeWidth={4} strokeLinecap="round" opacity={Math.max(0, wearProg - 0.3) * 1.4} />
+          </g>
+        ) : null}
+
+        {/* Electric Sparks Bursting Out of the Port Rim on Peak Wobble Impacts */}
+        {sparkPeak > 0.18 ? (
+          <g transform={`translate(${540 + Math.sign(wobbleWave) * 32}, ${portY + 20})`} opacity={sparkPeak}>
             {PORT_SPARKS.map((sp, i) => (
               <line
                 key={`pspk-${i}`}
-                x1={Math.cos(sp.ang) * 24}
-                y1={Math.sin(sp.ang) * 24}
+                x1={Math.cos(sp.ang) * 20}
+                y1={Math.sin(sp.ang) * 20}
                 x2={Math.cos(sp.ang) * sp.len}
                 y2={Math.sin(sp.ang) * sp.len}
                 stroke={i % 2 === 0 ? '#FEF08A' : '#FB923C'}
-                strokeWidth={6}
+                strokeWidth={8}
                 strokeLinecap="round"
               />
             ))}
@@ -176,264 +221,282 @@ const World6UsbPortWear: React.FC<{ localFrame: number; fps: number }> = ({ loca
           </g>
         ) : null}
 
-        {/* Translucent Wavy Thermal Shimmer Rising Upward Over the Heated Phone Edge */}
-        {[-120, -20, 80, 175].map((dx, idx) => {
-          const cycle = ((localFrame * 2.8 + idx * 24) % 95);
-          const op = interpolate(cycle, [0, 28, 95], [0, 0.7, 0], clampOpts) * (0.45 + wearProg * 0.55);
-          return (
-            <path
-              key={`phw-${idx}`}
-              d={`M ${588 + dx} ${820 - cycle} Q ${588 + dx - 18} ${778 - cycle} ${588 + dx} ${736 - cycle} T ${588 + dx} ${656 - cycle}`}
-              fill="none"
-              stroke="#FB923C"
-              strokeWidth={6}
-              strokeLinecap="round"
-              opacity={op}
-              style={{ mixBlendMode: 'screen' }}
-            />
-          );
-        })}
-
-        {/* Subtle Curved Wobble Motion Arrows Flanking the Loose Plug */}
-        <g opacity={wobbleActive * 0.72}>
-          <path d="M 385 1110 Q 355 1068 380 1025" fill="none" stroke="#FACC15" strokeWidth={6} strokeLinecap="round" />
-          <path d="M 695 1025 Q 722 1068 698 1110" fill="none" stroke="#FACC15" strokeWidth={6} strokeLinecap="round" />
+        {/* Crisp Curved Wobble Direction Arcs Flanking the Swinging Plug Body */}
+        <g opacity={wobbleActive * 0.85}>
+          <path d="M 365 1135 Q 328 1075 365 1015" fill="none" stroke="#FEF08A" strokeWidth={9} strokeLinecap="round" />
+          <path d="M 715 1015 Q 752 1075 715 1135" fill="none" stroke="#FEF08A" strokeWidth={9} strokeLinecap="round" />
         </g>
+
+        <PopBurst x={540} y={785} localFrame={localFrame - 44} color="#FEF08A" secondary="#FB923C" radius={175} />
+        <PopBurst x={540} y={785} localFrame={localFrame - 100} color="#FB923C" secondary="#FEF08A" radius={175} />
+        <PopBurst x={540} y={785} localFrame={localFrame - 156} color="#FF4D6D" secondary="#FEF08A" radius={185} />
       </svg>
-    </HybridPlateLayer>
+    </VibrantKurzgesagtWorld>
   );
 };
 
 /**
- * Scenes 14 & 15 (1830..2190f, local 0..360f) Bookend Seamlessly on cc_hero_two_cables!
- * - S14 (0..210f): Real left cheap cable glows red-hot with rising heat waves while a sleek golden balance tilts toward Time + Repair Cost!
- * - S15 (210..360f): Soft atmospheric indigo spotlight over the studio cables + crisp interactive @pixlod.ir Follow CTA!
+ * Scenes 14 & 15 (1830..2190f, local 0..360f): Joyful Warm Turquoise & Gold Finale!
+ * Fixes:
+ * - S14: 3 progressive seesaw beats across all 7 seconds (hot cable -> clock slam at f=60 -> heavy wrench slam at f=120!)
+ *   + pulled arm width (250px) so pan labels stay safely clear of Instagram's right icon bar!
+ * - S15: Two cheering happy blue electron puppets join the @pixlod.ir Follow Finale!
  */
-const World1BookendAndOutro: React.FC<{ localFrame: number; fps: number }> = ({
+const World6SeesawAndFollowFinale: React.FC<{ localFrame: number; fps: number }> = ({
   localFrame,
   fps,
 }) => {
-  const s14Fade = interpolate(localFrame, [S14_DUR - 10, S14_DUR + 10], [1, 0], clampOpts);
-  const s15Fade = interpolate(localFrame, [S14_DUR, S14_DUR + 18], [0, 1], clampOpts);
-
-  const camScale = interpolate(localFrame, [0, S14_DUR + S15_DUR], [1.02, 1.09], clampOpts);
-
-  // S14 Balance Beam Tilting Decisively Right (Heavy Time + Repair Cost)
-  const scalePop = spring({ frame: localFrame, fps, config: { damping: 13, stiffness: 165 } });
-  const tipSpring = spring({
-    frame: Math.max(0, localFrame - 34),
-    fps,
-    config: { damping: 10, stiffness: 105 },
-  });
-  const beamDeg = interpolate(tipSpring, [0, 1], [-4, 15]);
-  const rad = (beamDeg * Math.PI) / 180;
-  const arm = 255;
-  const leftX = 540 - Math.cos(rad) * arm;
-  const leftY = 560 - Math.sin(rad) * arm;
-  const rightX = 540 + Math.cos(rad) * arm;
-  const rightY = 560 + Math.sin(rad) * arm;
-  const clockDeg = localFrame * 7.5;
-  const hotPulse = 0.65 + 0.35 * Math.sin(localFrame * 0.24);
-
-  // S15 Interactive Follow CTA
+  const s14Fade = interpolate(localFrame, [S14_DUR - 10, S14_DUR + 8], [1, 0], clampOpts);
   const s15Local = Math.max(0, localFrame - S14_DUR);
-  const avatarPop = spring({ frame: Math.max(0, s15Local - 4), fps, config: { damping: 12, stiffness: 170 } });
-  const textPop = spring({ frame: Math.max(0, s15Local - 14), fps, config: { damping: 13, stiffness: 175 } });
-  const btnPop = spring({ frame: Math.max(0, s15Local - 24), fps, config: { damping: 12, stiffness: 180 } });
+  const s15Fade = interpolate(localFrame, [S14_DUR, S14_DUR + 16], [0, 1], clampOpts);
+
+  // S14 Progressive 3-Beat Seesaw Physics:
+  // Beat 1 (0..56f): Hot steaming cheap cable tips left (-10 deg)
+  // Beat 2 (56..116f): Alarm Clock ("وقتت") slams down at f=60 -> tips halfway (+3 deg)
+  // Beat 3 (116..210f): Heavy Repair Wrench + Coins ("پول تعمیر") slams down at f=120 -> tips steeply (+17 deg) & pops cheap cable upward!
+  const scaleEnter = spring({ frame: localFrame, fps, config: { damping: 11, stiffness: 155 } });
+  const clockDrop = spring({ frame: Math.max(0, localFrame - 52), fps, config: { damping: 9, stiffness: 185 } });
+  const wrenchDrop = spring({ frame: Math.max(0, localFrame - 112), fps, config: { damping: 9, stiffness: 185 } });
+  const clockSq = squashFromSpring(clockDrop, 0.28);
+  const wrenchSq = squashFromSpring(wrenchDrop, 0.28);
+
+  const beamDeg = -10 + clockDrop * 13 + wrenchDrop * 14;
+  const rad = (beamDeg * Math.PI) / 180;
+  const arm = 248;
+  const pivotX = 520;
+  const pivotY = 1030;
+  const leftPanX = pivotX - Math.cos(rad) * arm;
+  const leftPanY = pivotY - Math.sin(rad) * arm;
+  const rightPanX = pivotX + Math.cos(rad) * arm;
+  const rightPanY = pivotY + Math.sin(rad) * arm;
+
+  // Cheap cable pops slightly upward on the heavy wrench impact at f=120!
+  const cableCatapultHop =
+    localFrame >= 120 && localFrame <= 144
+      ? Math.sin(((localFrame - 120) / 24) * Math.PI) * -42
+      : 0;
+
+  const thudShake =
+    (localFrame >= 58 && localFrame <= 69 ? (69 - localFrame) * 0.95 : 0) +
+    (localFrame >= 118 && localFrame <= 132 ? (132 - localFrame) * 1.25 : 0);
+
+  // S15 Interactive Follow CTA + Cheering Happy Electron Puppets!
+  const avatarPop = spring({ frame: Math.max(0, s15Local - 4), fps, config: { damping: 10, stiffness: 170 } });
+  const textPop = spring({ frame: Math.max(0, s15Local - 14), fps, config: { damping: 12, stiffness: 175 } });
+  const btnPop = spring({ frame: Math.max(0, s15Local - 24), fps, config: { damping: 10, stiffness: 180 } });
 
   const tapFrame = 60;
   const cursorP = interpolate(s15Local, [32, tapFrame], [0, 1], {
     ...clampOpts,
     easing: Easing.out(Easing.cubic),
   });
-  const cursorX = interpolate(cursorP, [0, 1], [810, 565]);
-  const cursorY = interpolate(cursorP, [0, 1], [1410, 1145]);
+  const cursorX = interpolate(cursorP, [0, 1], [800, 565]);
+  const cursorY = interpolate(cursorP, [0, 1], [1440, 1185]);
   const cursorOp = interpolate(s15Local, [30, 38, 92, 112], [0, 1, 1, 0], clampOpts);
   const followed = s15Local >= tapFrame;
-
+  const cheerJump =
+    s15Local >= tapFrame && s15Local <= tapFrame + 22
+      ? Math.sin(((s15Local - tapFrame) / 22) * Math.PI) * -45
+      : 0;
   const btnPressScale =
     s15Local >= tapFrame - 3 && s15Local <= tapFrame + 10
-      ? interpolate(s15Local, [tapFrame - 3, tapFrame + 1, tapFrame + 10], [1, 0.9, 1.05], clampOpts)
+      ? interpolate(s15Local, [tapFrame - 3, tapFrame + 1, tapFrame + 10], [1, 0.89, 1.06], clampOpts)
       : 1;
-  const ringRot = s15Local * 1.1;
 
   return (
-    <HybridPlateLayer
-      src={PLATES.twoCables}
-      scale={camScale}
-      origin="540px 1120px"
-      vignetteOpacity={0.22 + s15Fade * 0.36}
-      tintColor="#090726"
-      tintOpacity={s15Fade * 0.62}
+    <VibrantKurzgesagtWorld
+      palette={PALETTE_JOYFUL_FINALE}
+      frame={localFrame + CUES.s14Start}
+      cameraScale={1.01 + interpolate(localFrame, [0, S14_DUR + S15_DUR], [0, 0.05], clampOpts)}
+      shake={thudShake}
+      showClouds
+      showSunbeams
+      floorY={s14Fade > 0.1 ? 1295 : undefined}
     >
-      <svg viewBox="0 0 1080 1920" style={overlaySvgStyle}>
-        <defs>
-          <radialGradient id="cc2a4CheapHot" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#EF4444" stopOpacity="0.82" />
-            <stop offset="55%" stopColor="#FB923C" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#FB923C" stopOpacity="0" />
-          </radialGradient>
-        </defs>
+      {/* SCENE 14: 3-Beat Progressive Kinetic Kurzgesagt Seesaw! */}
+      {s14Fade > 0.01 ? (
+        <div style={{ position: 'absolute', inset: 0, opacity: s14Fade }}>
+          <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 8 }}>
+            <g transform={`translate(${pivotX}, 1295) scale(${clamp(scaleEnter, 0, 1.05)}) translate(${-pivotX}, -1295)`}>
+              <ellipse cx={pivotX} cy={1310} rx={155} ry={26} fill="#0B092C" opacity={0.45} />
+              <polygon
+                points={`${pivotX - 90},1305 ${pivotX + 90},1305 ${pivotX},${pivotY}`}
+                fill="#1E1B4B"
+                stroke="#FFD166"
+                strokeWidth={8}
+                strokeLinejoin="round"
+              />
 
-        {/* SCENE 14: Overheating Glow Directly On the Real Illustrated Cheap Cable (x=285, y=1260) + Clean Balance Above */}
-        {s14Fade > 0.01 ? (
-          <g opacity={s14Fade}>
-            {/* Real Left Cheap Cable Glows Red-Hot with Rising Heat Waves */}
-            <ellipse
-              cx={295}
-              cy={1245}
-              rx={255}
-              ry={165}
-              fill="url(#cc2a4CheapHot)"
-              opacity={hotPulse}
-              style={{ mixBlendMode: 'screen' }}
-            />
-            {CHEAP_HEAT_WAVES.map((hw, idx) => {
-              const cycle = ((localFrame * hw.speed + hw.phase) % 95);
-              const op = interpolate(cycle, [0, 26, 95], [0, 0.78, 0], clampOpts);
-              return (
-                <path
-                  key={`chw-${idx}`}
-                  d={`M ${hw.x} ${1180 - cycle * 2.4} Q ${hw.x - 16} ${1140 - cycle * 2.4} ${hw.x} ${1100 - cycle * 2.4} T ${hw.x} ${1025 - cycle * 2.4}`}
-                  fill="none"
-                  stroke="#FB923C"
-                  strokeWidth={6}
-                  strokeLinecap="round"
-                  opacity={op}
-                  style={{ mixBlendMode: 'screen' }}
-                />
-              );
-            })}
-
-            {/* Sleek Minimalist Golden Balance Beam Floating Cleanly in Upper Studio Space */}
-            <g transform={`translate(540, 560) scale(${clamp(scalePop, 0, 1.04)}) translate(-540, -560)`}>
-              {/* Center Fulcrum Triangle */}
-              <polygon points="512,625 568,625 540,564" fill="#334155" stroke="#FACC15" strokeWidth={4} />
-              {/* Tilting Brushed-Gold Beam */}
-              <g transform={`translate(540, 560) rotate(${beamDeg})`}>
-                <rect x={-275} y={-10} width={550} height={20} rx={10} fill="#FACC15" />
-                <circle cx={-arm} cy={0} r={12} fill="#FEF08A" />
-                <circle cx={arm} cy={0} r={12} fill="#FEF08A" />
+              <g transform={`translate(${pivotX}, ${pivotY}) rotate(${beamDeg})`}>
+                <rect x={-290} y={-16} width={580} height={32} rx={16} fill="#FFD166" stroke="#B45309" strokeWidth={5} />
+                <circle cx={-arm} cy={0} r={14} fill="#FFFFFF" />
+                <circle cx={arm} cy={0} r={14} fill="#FFFFFF" />
               </g>
-              <circle cx={540} cy={560} r={20} fill="#0F172A" stroke="#FACC15" strokeWidth={5} />
+              <circle cx={pivotX} cy={pivotY} r={26} fill="#0F172A" stroke="#FFD166" strokeWidth={7} />
 
-              {/* Left Light Side: Cheap Low Price ("۱×") floating high */}
-              <g transform={`translate(${leftX}, ${leftY + 82})`}>
-                <line x1={0} y1={-82} x2={0} y2={-44} stroke="#CBD5E1" strokeWidth={4} />
-                <circle cx={0} cy={0} r={44} fill="#1E1B4B" fillOpacity={0.86} stroke="#FB923C" strokeWidth={4.5} />
-                <text
-                  x={0}
-                  y={14}
-                  textAnchor="middle"
-                  fontFamily={DEFAULT_FONT_FAMILY}
-                  fontSize={36}
-                  fontWeight={900}
-                  fill="#FDBA74"
-                >
-                  ارزون
-                </text>
-              </g>
-
-              {/* Right Heavy Side: Spinning Clock ("وقتت") + Repair Wrench ("پول تعمیر") sinking low! */}
-              <g transform={`translate(${rightX}, ${rightY + 104})`}>
-                <line x1={0} y1={-104} x2={-58} y2={-48} stroke="#CBD5E1" strokeWidth={4} />
-                <line x1={0} y1={-104} x2={58} y2={-48} stroke="#CBD5E1" strokeWidth={4} />
-
-                {/* Clean Spinning Clock Emblem */}
-                <g transform="translate(-58, 0)">
-                  <circle cx={0} cy={0} r={54} fill="#0F172A" stroke="#38BDF8" strokeWidth={6} />
-                  <line x1={0} y1={0} x2={0} y2={-26} stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" />
-                  <g transform={`rotate(${clockDeg})`}>
-                    <line x1={0} y1={0} x2={0} y2={-34} stroke="#FF4D6D" strokeWidth={4.5} strokeLinecap="round" />
-                  </g>
-                  <circle cx={0} cy={0} r={6} fill="#FACC15" />
-                </g>
-
-                {/* Clean Repair Wrench + Coin Emblem */}
-                <g transform="translate(58, 0)">
-                  <circle cx={0} cy={0} r={54} fill="#2A0A1B" stroke="#FF4D6D" strokeWidth={6} />
-                  <g transform="rotate(-38)">
-                    <rect x={-9} y={-24} width={18} height={54} rx={8} fill="#E2E8F0" />
-                    <path d="M -20 -34 A 20 20 0 1 1 20 -34 L 9 -20 L -9 -20 Z" fill="#FACC15" />
-                  </g>
-                </g>
-
-                <text
-                  x={0}
-                  y={96}
-                  textAnchor="middle"
-                  fontFamily={DEFAULT_FONT_FAMILY}
-                  fontSize={36}
-                  fontWeight={900}
-                  fill="#FDA4AF"
-                  style={{ filter: 'drop-shadow(0 4px 0 rgba(9, 7, 32, 0.92))' }}
-                >
-                  وقتت + پول تعمیر
-                </text>
-              </g>
+              <rect x={leftPanX - 125} y={leftPanY - 18} width={250} height={24} rx={12} fill="#475569" stroke="#CBD5E1" strokeWidth={4} />
+              <rect x={rightPanX - 150} y={rightPanY - 18} width={300} height={26} rx={13} fill="#9F1239" stroke="#FDA4AF" strokeWidth={4} />
             </g>
+          </svg>
 
-            <PopBurst x={rightX} y={rightY + 104} localFrame={localFrame - 48} color="#FF4D6D" secondary="#FACC15" radius={140} />
-          </g>
-        ) : null}
+          {/* LEFT PAN: Steaming Red-Hot Cheap Cable */}
+          <PuppetActor
+            src={SPRITES.flameCloud}
+            x={leftPanX - 42}
+            y={leftPanY - 210 - ((localFrame * 2.2) % 45) + cableCatapultHop * 0.5}
+            size={120}
+            opacity={0.85}
+            rotate={Math.sin(localFrame * 0.2) * 14}
+            shadowOffsetY={0}
+            zIndex={10}
+          />
+          <PuppetActor
+            src={SPRITES.flameCloud}
+            x={leftPanX + 48}
+            y={leftPanY - 230 - (((localFrame + 22) * 2.4) % 45) + cableCatapultHop * 0.5}
+            size={112}
+            opacity={0.8}
+            rotate={-Math.sin(localFrame * 0.2) * 14}
+            shadowOffsetY={0}
+            zIndex={10}
+          />
+          <PuppetActor
+            src={SPRITES.cableCheap}
+            x={leftPanX}
+            y={leftPanY - 112 + cableCatapultHop}
+            size={270}
+            rotate={beamDeg * 0.35 + Math.sin(localFrame * 0.4) * 3}
+            glowColor="rgba(239, 68, 68, 0.72)"
+            zIndex={12}
+          />
 
-        {/* SCENE 15: Clean Interactive @pixlod.ir Follow CTA Finale */}
-        {s15Fade > 0.01 ? (
-          <g opacity={s15Fade}>
-            {CTA_STARS.map((s, idx) => {
-              const tw = 0.25 + 0.75 * Math.sin(s15Local * 0.14 + s.phase);
-              const d = s.r * (0.75 + tw * 0.5);
-              const m = d * 0.24;
-              return (
-                <path
-                  key={`cta-st-${idx}`}
-                  d={`M ${s.x} ${s.y - d} L ${s.x + m} ${s.y - m} L ${s.x + d} ${s.y} L ${s.x + m} ${s.y + m} L ${s.x} ${s.y + d} L ${s.x - m} ${s.y + m} L ${s.x - d} ${s.y} L ${s.x - m} ${s.y - m} Z`}
-                  fill={idx % 3 === 0 ? '#FACC15' : '#BAE6FD'}
-                  opacity={tw * 0.78}
-                />
-              );
-            })}
+          {/* RIGHT PAN BEAT 2 (f=52+): Alarm Clock ("وقتت") */}
+          {localFrame >= 50 ? (
+            <PuppetActor
+              src={SPRITES.alarmClock}
+              x={rightPanX - 66}
+              y={rightPanY - 108 - interpolate(clockDrop, [0, 1], [420, 0])}
+              size={210}
+              scaleX={clockSq.sx}
+              scaleY={clockSq.sy}
+              rotate={Math.sin(localFrame * 0.55) * 7}
+              zIndex={13}
+            />
+          ) : null}
 
-            {/* Brand Orbital Emblem (@pixlod.ir) */}
-            <g transform={`translate(540, 560) scale(${clamp(avatarPop, 0, 1.06)})`}>
-              <g transform={`rotate(${ringRot})`}>
+          {/* RIGHT PAN BEAT 3 (f=112+): Heavy Repair Wrench & Gold Coins ("پول تعمیر") */}
+          {localFrame >= 110 ? (
+            <PuppetActor
+              src={SPRITES.repairWrench}
+              x={rightPanX + 64}
+              y={rightPanY - 108 - interpolate(wrenchDrop, [0, 1], [440, 0])}
+              size={225}
+              scaleX={wrenchSq.sx}
+              scaleY={wrenchSq.sy}
+              rotate={-6 + Math.cos(localFrame * 0.2) * 4}
+              zIndex={14}
+            />
+          ) : null}
+
+          {/* Safe-Zone Floating Labels Below Each Pan (kept well left of x=900!) */}
+          <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 20 }}>
+            <text
+              x={leftPanX}
+              y={leftPanY + 56}
+              textAnchor="middle"
+              fontFamily={DEFAULT_FONT_FAMILY}
+              fontSize={35}
+              fontWeight={900}
+              fill="#E2E8F0"
+              style={{ filter: 'drop-shadow(0 4px 0 rgba(14, 10, 48, 0.9))' }}
+            >
+              کابل ارزون
+            </text>
+            {localFrame >= 56 ? (
+              <text
+                x={Math.min(735, rightPanX)}
+                y={rightPanY + 60}
+                textAnchor="middle"
+                fontFamily={DEFAULT_FONT_FAMILY}
+                fontSize={36}
+                fontWeight={900}
+                fill="#FEF08A"
+                style={{ filter: 'drop-shadow(0 4px 0 rgba(120, 12, 34, 0.92))' }}
+              >
+                {localFrame >= 116 ? 'وقتت + پول تعمیر!' : 'وقتت!'}
+              </text>
+            ) : null}
+
+            <PopBurst x={rightPanX - 66} y={rightPanY - 60} localFrame={localFrame - 60} color="#38BDF8" secondary="#FEF08A" radius={155} />
+            <PopBurst x={rightPanX + 55} y={rightPanY - 60} localFrame={localFrame - 120} color="#FEF08A" secondary="#FF4D6D" radius={190} />
+          </svg>
+        </div>
+      ) : null}
+
+      {/* SCENE 15: Joyful Kurzgesagt @pixlod.ir Follow Finale with Cheering Electron Puppets! */}
+      {s15Fade > 0.01 ? (
+        <div style={{ position: 'absolute', inset: 0, opacity: s15Fade }}>
+          {/* Two Cheering Happy Blue Electron Puppets framing the Brand Emblem */}
+          <PuppetActor
+            src={SPRITES.electronHappy}
+            x={215}
+            y={595 + Math.sin(s15Local * 0.14) * 14 + cheerJump}
+            size={150}
+            scaleX={clamp(avatarPop, 0, 1.08)}
+            scaleY={clamp(avatarPop, 0, 1.08)}
+            rotate={-10 + Math.sin(s15Local * 0.18) * 9}
+            shadowOffsetY={10}
+            zIndex={18}
+          />
+          <PuppetActor
+            src={SPRITES.electronHappy}
+            x={825}
+            y={605 + Math.cos(s15Local * 0.14) * 14 + cheerJump}
+            size={145}
+            scaleX={clamp(avatarPop, 0, 1.08)}
+            scaleY={clamp(avatarPop, 0, 1.08)}
+            rotate={10 - Math.sin(s15Local * 0.18) * 9}
+            flipX
+            shadowOffsetY={10}
+            zIndex={18}
+          />
+
+          <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 20 }}>
+            <g transform={`translate(520, 585) scale(${clamp(avatarPop, 0, 1.08)})`}>
+              <g transform={`rotate(${s15Local * 1.2})`}>
                 <circle
                   cx={0}
                   cy={0}
-                  r={132}
+                  r={140}
                   fill="none"
-                  stroke="#38BDF8"
-                  strokeWidth={4.5}
-                  strokeDasharray="24 18"
-                  opacity={0.78}
+                  stroke="#FEF08A"
+                  strokeWidth={6}
+                  strokeDasharray="28 18"
+                  opacity={0.88}
                 />
               </g>
-              <circle cx={0} cy={0} r={106} fill="#141446" stroke="#FACC15" strokeWidth={7} />
-              <path d="M 15 -54 L -32 10 L 4 10 L -14 58 L 36 -8 L 0 -8 Z" fill="#FACC15" />
+              <circle cx={0} cy={0} r={112} fill="#1B1464" stroke="#38BDF8" strokeWidth={9} />
+              <path d="M 16 -58 L -34 10 L 4 10 L -14 62 L 38 -8 L 0 -8 Z" fill="#FACC15" />
             </g>
 
-            {/* Handle */}
-            <g transform={`translate(540, 735) scale(${clamp(avatarPop, 0, 1.04)})`}>
+            <g transform={`translate(520, 770) scale(${clamp(avatarPop, 0, 1.04)})`}>
               <text
                 x={0}
                 y={0}
                 textAnchor="middle"
                 fontFamily={DEFAULT_MONO_FAMILY}
-                fontSize={38}
+                fontSize={42}
                 fontWeight={900}
-                fill="#7DD3FC"
+                fill="#FEF08A"
                 direction="ltr"
                 unicodeBidi="isolate"
+                style={{ filter: 'drop-shadow(0 4px 0 rgba(14, 10, 48, 0.85))' }}
               >
                 @pixlod.ir
               </text>
             </g>
 
-            {/* Clean Pure-White Persian CTA Headlines */}
-            <g
-              transform={`translate(540, ${875 + (1 - textPop) * 26})`}
-              opacity={clamp(textPop, 0, 1)}
-            >
+            <g transform={`translate(520, ${915 + (1 - textPop) * 28})`} opacity={clamp(textPop, 0, 1)}>
               <text
                 x={0}
                 y={0}
@@ -442,54 +505,53 @@ const World1BookendAndOutro: React.FC<{ localFrame: number; fps: number }> = ({
                 fontSize={52}
                 fontWeight={900}
                 fill="#FFFFFF"
-                style={{ filter: 'drop-shadow(0 5px 0 rgba(9, 7, 32, 0.92))' }}
+                style={{ filter: 'drop-shadow(0 5px 0 rgba(14, 10, 48, 0.9))' }}
               >
                 احتمالاً دیگه توی اکسپلور
               </text>
               <text
                 x={0}
-                y={72}
+                y={74}
                 textAnchor="middle"
                 fontFamily={DEFAULT_FONT_FAMILY}
                 fontSize={52}
                 fontWeight={900}
                 fill="#FEF08A"
-                style={{ filter: 'drop-shadow(0 5px 0 rgba(9, 7, 32, 0.92))' }}
+                style={{ filter: 'drop-shadow(0 5px 0 rgba(14, 10, 48, 0.9))' }}
               >
                 همدیگه رو نبینیم!
               </text>
               <text
                 x={0}
-                y={154}
+                y={156}
                 textAnchor="middle"
                 fontFamily={DEFAULT_FONT_FAMILY}
                 fontSize={37}
-                fontWeight={700}
+                fontWeight={800}
                 fill="#E0F2FE"
               >
                 اگه این سبک رو دوست داری، الان فالو کن
               </text>
             </g>
 
-            {/* Interactive Follow Button -> Emerald "دنبال شد ✓" */}
-            <g transform={`translate(540, 1145) scale(${clamp(btnPop, 0, 1.06) * btnPressScale})`}>
-              <rect x={-205} y={-44} width={410} height={104} rx={52} fill="#080620" opacity={0.75} />
+            <g transform={`translate(520, 1185) scale(${clamp(btnPop, 0, 1.08) * btnPressScale})`}>
+              <rect x={-210} y={-44} width={420} height={106} rx={53} fill="#0C0A3A" opacity={0.68} />
               <rect
-                x={-205}
-                y={-54}
-                width={410}
-                height={104}
-                rx={52}
-                fill={followed ? '#10B981' : '#0EA5E9'}
-                stroke={followed ? '#A7F3D0' : '#FACC15'}
-                strokeWidth={5.5}
+                x={-210}
+                y={-56}
+                width={420}
+                height={106}
+                rx={53}
+                fill={followed ? '#10B981' : '#FF4D6D'}
+                stroke="#FEF08A"
+                strokeWidth={6}
               />
               <text
                 x={0}
                 y={14}
                 textAnchor="middle"
                 fontFamily={DEFAULT_FONT_FAMILY}
-                fontSize={44}
+                fontSize={45}
                 fontWeight={900}
                 fill="#FFFFFF"
               >
@@ -497,7 +559,6 @@ const World1BookendAndOutro: React.FC<{ localFrame: number; fps: number }> = ({
               </text>
             </g>
 
-            {/* Animated Cursor Tapping the Follow Button */}
             {cursorOp > 0.02 ? (
               <g transform={`translate(${cursorX}, ${cursorY})`} opacity={cursorOp}>
                 <polygon
@@ -510,23 +571,23 @@ const World1BookendAndOutro: React.FC<{ localFrame: number; fps: number }> = ({
               </g>
             ) : null}
 
-            <PopBurst x={540} y={1145} localFrame={s15Local - tapFrame} color="#34D399" secondary="#FACC15" radius={220} rays={12} />
-          </g>
-        ) : null}
-      </svg>
-    </HybridPlateLayer>
+            <PopBurst x={520} y={1185} localFrame={s15Local - tapFrame} color="#34D399" secondary="#FEF08A" radius={235} rays={12} />
+          </svg>
+        </div>
+      ) : null}
+    </VibrantKurzgesagtWorld>
   );
 };
 
 /**
- * Act 4 (Frames 1620..2190): World 6 (Real Macro USB-C Port Wear) -> World 1 Bookend (Overheating Cheap Cable + Follow CTA)
+ * Act 4 (Frames 1620..2190): Tip-Pivoted Progressive Port Wear -> 3-Beat Seesaw -> Cheering Electron Follow Finale
  */
 export const Act4_PortWearAndOutro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   if (frame < S13_DUR) {
-    return <World6UsbPortWear localFrame={frame} fps={fps} />;
+    return <World5PortWearPuppets localFrame={frame} fps={fps} />;
   }
-  return <World1BookendAndOutro localFrame={frame - S13_DUR} fps={fps} />;
+  return <World6SeesawAndFollowFinale localFrame={frame - S13_DUR} fps={fps} />;
 };

@@ -8,10 +8,16 @@ import { ReelCapacitiveTouchV2 } from './reels/reel-capacitive-touch-v2';
 import { VIDEO_CONFIG as CAPACITIVE_V2_VIDEO_CONFIG } from './reels/reel-capacitive-touch-v2/timings';
 import { ReelGPS } from './reels/reel-gps/ReelGPS';
 import { VIDEO_CONFIG as GPS_VIDEO_CONFIG } from './reels/reel-gps/constants';
+import { ReelGPSV2 } from './reels/reel-gps-v2';
+import { VIDEO_CONFIG as GPS_V2_VIDEO_CONFIG } from './reels/reel-gps-v2/timings';
 import { ReelWirelessCharging } from './reels/reel-wireless-charging';
 import { VIDEO_CONFIG as WIRELESS_VIDEO_CONFIG } from './reels/reel-wireless-charging/constants';
 import { ReelUnderseaCables } from './reels/reel-undersea-cables';
 import { VIDEO_CONFIG as UNDERSEA_VIDEO_CONFIG } from './reels/reel-undersea-cables/timings';
+import {
+  ReelKurzgesagtTest,
+  VIDEO_CONFIG as KURZGESAGT_TEST_VIDEO_CONFIG,
+} from './reels/reel-kurzgesagt-test';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -57,12 +63,28 @@ export const RemotionRoot: React.FC = () => {
         height={GPS_VIDEO_CONFIG.height}
       />
       <Composition
+        id={GPS_V2_VIDEO_CONFIG.id}
+        component={ReelGPSV2}
+        durationInFrames={GPS_V2_VIDEO_CONFIG.durationInFrames}
+        fps={GPS_V2_VIDEO_CONFIG.fps}
+        width={GPS_V2_VIDEO_CONFIG.width}
+        height={GPS_V2_VIDEO_CONFIG.height}
+      />
+      <Composition
         id={UNDERSEA_VIDEO_CONFIG.id}
         component={ReelUnderseaCables}
         durationInFrames={UNDERSEA_VIDEO_CONFIG.durationInFrames}
         fps={UNDERSEA_VIDEO_CONFIG.fps}
         width={UNDERSEA_VIDEO_CONFIG.width}
         height={UNDERSEA_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={KURZGESAGT_TEST_VIDEO_CONFIG.id}
+        component={ReelKurzgesagtTest}
+        durationInFrames={KURZGESAGT_TEST_VIDEO_CONFIG.durationInFrames}
+        fps={KURZGESAGT_TEST_VIDEO_CONFIG.fps}
+        width={KURZGESAGT_TEST_VIDEO_CONFIG.width}
+        height={KURZGESAGT_TEST_VIDEO_CONFIG.height}
       />
     </>
   );

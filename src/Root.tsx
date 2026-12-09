@@ -18,10 +18,20 @@ import {
   ReelKurzgesagtTest,
   VIDEO_CONFIG as KURZGESAGT_TEST_VIDEO_CONFIG,
 } from './reels/reel-kurzgesagt-test';
+import { ReelChargingCable } from './reels/reel-charging-cable';
+import { VIDEO_CONFIG as CHARGING_CABLE_VIDEO_CONFIG } from './reels/reel-charging-cable/timings';
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={CHARGING_CABLE_VIDEO_CONFIG.id}
+        component={ReelChargingCable}
+        durationInFrames={CHARGING_CABLE_VIDEO_CONFIG.durationInFrames}
+        fps={CHARGING_CABLE_VIDEO_CONFIG.fps}
+        width={CHARGING_CABLE_VIDEO_CONFIG.width}
+        height={CHARGING_CABLE_VIDEO_CONFIG.height}
+      />
       <Composition
         id={BATTERY_VIDEO_CONFIG.id}
         component={ReelBattery}

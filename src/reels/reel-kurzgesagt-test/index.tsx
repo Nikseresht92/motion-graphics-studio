@@ -10,7 +10,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { BGM, SFX } from '../../assets/audio';
-import desertRoadImg from '../../assets/images/kurzgesagt_desert_road_1796769753450.jpg';
+import desertRoadImg from '../../assets/images/kurzgesagt_desert_empty_1796806363319.jpg';
 import earthOrbitImg from '../../assets/images/kurzgesagt_earth_orbit_1796769752371.jpg';
 import isoCityImg from '../../assets/images/kurzgesagt_iso_city_1796769755938.jpg';
 import {
@@ -202,29 +202,162 @@ const MiniVectorSatellite: React.FC<{ scale?: number; rotation?: number }> = ({
 );
 
 /**
- * Scene 1: Hybrid Desert Highway (AI Kurzgesagt Illustration + Live GPS Beacon, Stars & Telemetry)
+ * Kurzgesagt-styled retro-geometric car (rear 3/4 view) with warm headlights & canyon rim lighting
+ */
+const MovingDesertCar: React.FC<{
+  scale: number;
+  steerDeg: number;
+  bounceY: number;
+  frame: number;
+}> = ({ scale, steerDeg, bounceY, frame }) => {
+  const tailPulse = 0.86 + 0.14 * Math.sin(frame * 0.25);
+  return (
+    <g transform={`scale(${scale}) rotate(${steerDeg})`}>
+      {/* Dynamic Warm Amber Headlight Cones illuminating dark asphalt ahead */}
+      <g style={{ mixBlendMode: 'screen' }} opacity={0.78}>
+        <polygon points="-58,-44 -148,-245 -22,-245 -14,-44" fill="url(#ktHeadlightBeam)" />
+        <polygon points="14,-44 22,-245 148,-245 58,-44" fill="url(#ktHeadlightBeam)" />
+      </g>
+
+      {/* Soft Contact Ground Shadow hugging the asphalt */}
+      <ellipse cx={0} cy={38} rx={96} ry={24} fill="#0E0826" opacity={0.72} />
+
+      {/* Rear Tires */}
+      <rect x={-76} y={14} width={26} height={34} rx={9} fill="#140D33" />
+      <rect x={50} y={14} width={26} height={34} rx={9} fill="#140D33" />
+
+      {/* Car Body with suspension micro-bounce */}
+      <g transform={`translate(0, ${bounceY})`}>
+        {/* Lower Chassis & Hue-Shifted Shadow */}
+        <path
+          d="M -86 -8 L -80 -36 L 80 -36 L 86 -8 L 86 24 Q 86 34 74 34 L -74 34 Q -86 34 -86 24 Z"
+          fill="url(#ktCarBodyGrad)"
+        />
+        {/* Crisp Upper Rim Highlight catching canyon moonlight */}
+        <path
+          d="M -80 -36 L 80 -36 L 76 -26 L -76 -26 Z"
+          fill="#FDBA74"
+          opacity={0.78}
+        />
+
+        {/* Cabin Roof & Angled Pillars */}
+        <path
+          d="M -68 -36 L -50 -80 Q -46 -88 -36 -88 L 36 -88 Q 46 -88 50 -80 L 68 -36 Z"
+          fill="url(#ktCarRoofGrad)"
+        />
+        {/* Sunlit Roof Cap Strip */}
+        <path
+          d="M -46 -84 L 46 -84 L 42 -74 L -42 -74 Z"
+          fill="#FEF08A"
+          opacity={0.68}
+        />
+
+        {/* Rear Window with deep midnight sky gradient */}
+        <path
+          d="M -52 -42 L -39 -72 L 39 -72 L 52 -42 Z"
+          fill="url(#ktCarGlassGrad)"
+        />
+        {/* Subtle Diagonal Specular Glint on Glass */}
+        <polygon points="-28,-70 -10,-70 -26,-44 -42,-44" fill="#E0F2FE" opacity={0.22} />
+
+        {/* Rear Bumper Bar */}
+        <rect x={-82} y={18} width={164} height={15} rx={7} fill="#2A1854" />
+        {/* License Plate Glow */}
+        <rect x={-22} y={-2} width={44} height={16} rx={4} fill="#FEF08A" opacity={0.85} />
+
+        {/* Glowing Coral-Amber Tail Lights + Stepped Glow */}
+        <g opacity={tailPulse}>
+          <circle cx={-60} cy={-8} r={22} fill="#FB7185" opacity={0.28} />
+          <circle cx={60} cy={-8} r={22} fill="#FB7185" opacity={0.28} />
+          <rect x={-72} y={-16} width={28} height={16} rx={6} fill="#FF4D6D" />
+          <rect x={-67} y={-13} width={14} height={10} rx={4} fill="#FEF08A" />
+          <rect x={44} y={-16} width={28} height={16} rx={6} fill="#FF4D6D" />
+          <rect x={53} y={-13} width={14} height={10} rx={4} fill="#FEF08A" />
+        </g>
+
+        {/* Side Mirrors */}
+        <rect x={-82} y={-46} width={16} height={10} rx={5} fill="#C2410C" />
+        <rect x={66} y={-46} width={16} height={10} rx={5} fill="#C2410C" />
+      </g>
+    </g>
+  );
+};
+
+// Exact right-lane S-curve road trajectory matching kurzgesagt_desert_empty_1796806363319.jpg
+const sampleDesertRoadPath = (t: number) => {
+  // Smooth cubic Bezier following the right lane from bottom foreground into the canyon S-bend
+  const u = clamp(t, 0, 1);
+  // Segment 1 (0..0.58): Bottom right lane (740, 1740) -> curving smoothly into left canyon bend (448, 1255)
+  // Segment 2 (0.58..1.0): Sweeping right around the S-curve (448, 1255) -> distant bend (595, 1142)
+  let x: number;
+  let y: number;
+  let steer: number;
+
+  if (u <= 0.62) {
+    const k = u / 0.62;
+    const p0 = { x: 730, y: 1745 };
+    const p1 = { x: 705, y: 1510 };
+    const p2 = { x: 565, y: 1345 };
+    const p3 = { x: 435, y: 1245 };
+    const inv = 1 - k;
+    x = inv ** 3 * p0.x + 3 * inv ** 2 * k * p1.x + 3 * inv * k ** 2 * p2.x + k ** 3 * p3.x;
+    y = inv ** 3 * p0.y + 3 * inv ** 2 * k * p1.y + 3 * inv * k ** 2 * p2.y + k ** 3 * p3.y;
+    steer = interpolate(k, [0, 0.45, 0.82, 1], [-3, -12, -16, -2], clampOpts);
+  } else {
+    const k = (u - 0.62) / 0.38;
+    const p0 = { x: 435, y: 1245 };
+    const p1 = { x: 410, y: 1202 };
+    const p2 = { x: 565, y: 1178 };
+    const p3 = { x: 605, y: 1138 };
+    const inv = 1 - k;
+    x = inv ** 3 * p0.x + 3 * inv ** 2 * k * p1.x + 3 * inv * k ** 2 * p2.x + k ** 3 * p3.x;
+    y = inv ** 3 * p0.y + 3 * inv ** 2 * k * p1.y + 3 * inv * k ** 2 * p2.y + k ** 3 * p3.y;
+    steer = interpolate(k, [0, 0.5, 1], [-2, 11, 4], clampOpts);
+  }
+
+  // True perspective shrinking as car travels deeper into the desert canyon
+  const scale = interpolate(u, [0, 0.62, 1], [1.26, 0.62, 0.4], clampOpts);
+  return { x, y, scale, steer };
+};
+
+/**
+ * Scene 1: Hybrid Desert Highway (EMPTY AI Kurzgesagt Plate + Live Driving Car, Headlights & Tracking GPS Beacon)
  */
 const HybridScene1Desert: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const camScale = interpolate(frame, [0, SCENE_DUR], [1.03, 1.13], {
+  const camScale = interpolate(frame, [0, SCENE_DUR], [1.02, 1.13], {
     ...clampOpts,
     easing: Easing.inOut(Easing.quad),
   });
-  const camY = interpolate(frame, [0, SCENE_DUR], [0, -34], clampOpts);
-  const driftX = Math.sin(frame * 0.035) * 10;
+  const camY = interpolate(frame, [0, SCENE_DUR], [0, -32], clampOpts);
+  const driftX = Math.sin(frame * 0.035) * 9;
 
-  const ping1 = (frame % 44) / 44;
-  const ping2 = ((frame + 22) % 44) / 44;
-  const beamReveal = interpolate(frame, [18, 62], [0, 1], {
+  // Car travels smoothly up the winding desert highway over the 5-second scene
+  const driveT = interpolate(frame, [0, SCENE_DUR], [0.06, 0.88], {
+    ...clampOpts,
+    easing: Easing.inOut(Easing.quad),
+  });
+  const car = sampleDesertRoadPath(driveT);
+  const bounceY = Math.sin(frame * 0.72) * 2.2;
+  const roofX = car.x;
+  const roofY = car.y - 78 * car.scale;
+
+  const ping1 = (frame % 40) / 40;
+  const ping2 = ((frame + 20) % 40) / 40;
+  const beamReveal = interpolate(frame, [16, 56], [0, 1], {
     ...clampOpts,
     easing: Easing.out(Easing.cubic),
   });
-  const tagPop = spring({ frame: Math.max(0, frame - 26), fps, config: { damping: 13, stiffness: 175 } });
+  const tagPop = spring({ frame: Math.max(0, frame - 24), fps, config: { damping: 13, stiffness: 175 } });
+
+  // Live subtly ticking GPS latitude as car drives north!
+  const latNum = (27.182 + driveT * 0.014).toFixed(3);
+  const lonNum = (56.281 + driveT * 0.008).toFixed(3);
 
   // Shooting comet across top sky
-  const cometP = interpolate(frame, [20, 115], [0, 1], clampOpts);
+  const cometP = interpolate(frame, [18, 112], [0, 1], clampOpts);
   const cometX = interpolate(cometP, [0, 1], [-80, 1160]);
   const cometY = interpolate(cometP, [0, 1], [175, 455]);
   const cometOp = interpolate(cometP, [0, 0.15, 0.78, 1], [0, 0.9, 0.9, 0], clampOpts);
@@ -241,8 +374,29 @@ const HybridScene1Desert: React.FC = () => {
       >
         <Img src={desertRoadImg} style={fullBleedImgStyle} />
 
-        {/* Live Animated Vector Layer Locked to the Illustration's Exact Perspective */}
+        {/* Live Animated Vector Layer: Moving Car + Headlights + Space-Link Tracking Beacon */}
         <svg viewBox="0 0 1080 1920" style={overlaySvgStyle}>
+          <defs>
+            <linearGradient id="ktHeadlightBeam" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.88" />
+              <stop offset="45%" stopColor="#F59E0B" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="ktCarBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#EA580C" />
+              <stop offset="52%" stopColor="#9A3412" />
+              <stop offset="100%" stopColor="#4C1D4F" />
+            </linearGradient>
+            <linearGradient id="ktCarRoofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FB923C" />
+              <stop offset="100%" stopColor="#C2410C" />
+            </linearGradient>
+            <linearGradient id="ktCarGlassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#312E81" />
+              <stop offset="100%" stopColor="#140A33" />
+            </linearGradient>
+          </defs>
+
           {/* Twinkling 4-point diamond stars over cosmic night sky */}
           {SKY_TWINKLES.map((s, i) => {
             const tw = 0.25 + 0.75 * Math.sin(frame * 0.14 + s.phase);
@@ -273,73 +427,80 @@ const HybridScene1Desert: React.FC = () => {
             <circle cx={cometX} cy={cometY} r={5.5} fill="#FFFFFF" />
           </g>
 
-          {/* Luminous Vertical Space-Link Signal Beam descending onto the Desert Car (x=665, y=1425) */}
+          {/* Luminous Vertical Space-Link Beam dynamically tracking the MOVING car roof! */}
           <g opacity={beamReveal}>
             <polygon
-              points={`665,1415 ${665 - 120 * beamReveal},110 ${665 + 120 * beamReveal},110`}
+              points={`${roofX},${roofY} ${roofX - 115 * beamReveal},95 ${roofX + 115 * beamReveal},95`}
               fill="#38BDF8"
-              opacity={0.12}
+              opacity={0.13}
             />
             <line
-              x1={665}
-              y1={1415}
-              x2={665}
-              y2={interpolate(beamReveal, [0, 1], [1415, 110])}
+              x1={roofX}
+              y1={roofY}
+              x2={roofX}
+              y2={interpolate(beamReveal, [0, 1], [roofY, 95])}
               stroke="#7DD3FC"
               strokeWidth={4.5}
               strokeDasharray="16 18"
               strokeDashoffset={frame * 3.5}
-              opacity={0.8}
+              opacity={0.82}
             />
           </g>
 
-          {/* Pulsing Blue GPS Sonar Rings radiating right from the car roof */}
-          <g transform="translate(665, 1418)">
+          {/* Animated Kurzgesagt Car actually driving up the empty highway! */}
+          <g transform={`translate(${car.x}, ${car.y})`}>
+            <MovingDesertCar scale={car.scale} steerDeg={car.steer} bounceY={bounceY} frame={frame} />
+          </g>
+
+          {/* Pulsing Blue GPS Sonar Rings locked onto the moving car roof */}
+          <g transform={`translate(${roofX}, ${roofY})`}>
             <ellipse
               cx={0}
               cy={0}
-              rx={28 + ping1 * 185}
-              ry={(28 + ping1 * 185) * 0.34}
+              rx={(24 + ping1 * 165) * Math.max(0.65, car.scale)}
+              ry={(24 + ping1 * 165) * 0.34 * Math.max(0.65, car.scale)}
               fill="none"
               stroke="#38BDF8"
-              strokeWidth={6 * (1 - ping1)}
+              strokeWidth={5.5 * (1 - ping1)}
               opacity={1 - ping1}
             />
             <ellipse
               cx={0}
               cy={0}
-              rx={28 + ping2 * 185}
-              ry={(28 + ping2 * 185) * 0.34}
+              rx={(24 + ping2 * 165) * Math.max(0.65, car.scale)}
+              ry={(24 + ping2 * 165) * 0.34 * Math.max(0.65, car.scale)}
               fill="none"
               stroke="#FEF08A"
-              strokeWidth={5 * (1 - ping2)}
+              strokeWidth={4.5 * (1 - ping2)}
               opacity={1 - ping2}
             />
-            <circle cx={0} cy={0} r={16} fill="#FFFFFF" />
-            <circle cx={0} cy={0} r={10} fill="#0EA5E9" />
+            <circle cx={0} cy={0} r={12 * Math.max(0.7, car.scale)} fill="#FFFFFF" />
+            <circle cx={0} cy={0} r={7.5 * Math.max(0.7, car.scale)} fill="#0EA5E9" />
           </g>
 
-          {/* Clean Floating Coordinate Callout (minimal editorial tag, zero heavy card) */}
-          <g transform={`translate(665, 1295) scale(${clamp(tagPop, 0, 1)})`}>
-            <rect x={-168} y={-34} width={336} height={68} rx={34} fill="#0F0B2E" fillOpacity={0.86} />
-            <rect x={-168} y={-34} width={336} height={68} rx={34} fill="none" stroke="#38BDF8" strokeWidth={3.5} />
-            <circle cx={-132} cy={0} r={9} fill="#34D399" />
+          {/* Clean Live-Updating Coordinate Callout tracking smoothly above the moving car */}
+          <g
+            transform={`translate(${clamp(roofX, 240, 840)}, ${roofY - 115}) scale(${clamp(tagPop, 0, 1)})`}
+          >
+            <rect x={-182} y={-34} width={364} height={68} rx={34} fill="#0F0B2E" fillOpacity={0.86} />
+            <rect x={-182} y={-34} width={364} height={68} rx={34} fill="none" stroke="#38BDF8" strokeWidth={3.5} />
+            <circle cx={-146} cy={0} r={9} fill="#34D399" />
             <text
               x={16}
               y={10}
               textAnchor="middle"
               fontFamily="'JetBrains Mono', monospace"
-              fontSize={25}
+              fontSize={24}
               fontWeight={800}
               fill="#FEF08A"
               direction="ltr"
               unicodeBidi="isolate"
             >
-              27.18° N · 56.28° E
+              {`${latNum}° N · ${lonNum}° E`}
             </text>
           </g>
 
-          <PopBurst x={665} y={1418} localFrame={frame - 26} color="#38BDF8" secondary="#FEF08A" radius={125} />
+          <PopBurst x={roofX} y={roofY} localFrame={frame - 26} color="#38BDF8" secondary="#FEF08A" radius={120} />
         </svg>
       </div>
     </AbsoluteFill>

@@ -111,18 +111,27 @@ Every scene transition must match the **spatial or narrative direction** of the 
 
 ---
 
+## 7B. Hybrid Empty-Stage Workflow & Image Quota Discipline (Recommended for Studio-Grade Quality)
+When combining AI-generated Kurzgesagt artwork (`generate_image`) with live Remotion motion graphics:
+- **Empty-Stage Background Plate Rule (CRITICAL):** NEVER bake moving hero objects (cars, satellites, characters, arrows, route lines, pins, or text) into static generated images! Generate **clean, empty worlds** (an empty desert highway, an empty Earth in space, an empty isometric city) and animate the car, satellites, beacons, routes, and interactive mechanics in Remotion SVG/React on top so every hero subject is genuinely alive!
+- **Quota Discipline (4–6 Reusable Plates per Full 20-Scene Reel):** Never generate 15–20 images for a single reel. Generate only **4 to 6 rich multi-purpose world plates** (stored in `src/assets/images/` and reusable across future reels too!) and stage multiple scenes from each plate using different crops, camera pans/zooms, tint overlays, and animated SVG layers:
+  - Example: 1 empty Earth plate powers 5–7 space/orbit/delay/outro scenes; 1 empty isometric city plate powers 3–4 map/navigation scenes; 1 empty desert plate powers road + sky-zoom scenes.
+- **Seamless Blending:** Match foreground SVG gradients (`linearGradient`, warm rim lights, hue-shifted contact shadows, `mixBlendMode: 'screen'` light cones) and unify both layers under one subtle static print-grain overlay.
+
+---
+
 ## 8. Mandatory Pre-Delivery 10/10 Self-Audit Checklist
 
 Before finishing any new Kurzgesagt-style reel (or major visual revision), verify **every single item** below without waiting for the user to ask:
 
-1. **Authentic Flat Cel-Shading?** Zero soft airbrushed radial glows, zero muddy CSS drop-shadows, zero frosted-glass UI cards; volume built via hard hue-shifted crescents, stepped concentric halos, and specular rims.
-2. **Zero White Sticker Outlines?** All characters/objects separate cleanly via color contrast and hue-shifted shadows, not sticker borders.
-3. **Directional Stipple & Static Grain?** Stipple patterns use directional luminance masks on shadow edges; paper grain uses a fixed `seed` (zero flicker).
+1. **Authentic Kurzgesagt Shading & Blending?** Rich grainy gradient shading / flat stepped cel-shading, zero muddy CSS drop-shadows, zero frosted-glass UI cards, and unified print grain.
+2. **Empty-Stage Hybrid Discipline?** Moving subjects (cars, satellites, routes, characters) are genuinely animated in Remotion rather than frozen inside static images, using ≤ 4–6 reusable background plates per reel.
+3. **Zero White Sticker Outlines?** All characters/objects separate cleanly via color contrast and hue-shifted shadows, not sticker borders.
 4. **Rich Topic-Matched Palettes?** Colors fit the specific subject across acts (not blindly reusing one single purple palette), with strict hue-shifted shadows.
 5. **Full-Bleed & Shot Variety?** Visuals fill the 9:16 frame edge-to-edge with varied shot types (wide, macro, cutaway, cross-section, isometric, scale jump) and safe-zone clearance.
 6. **Zero Unwanted Chrome/Mascots?** No top progress bar and no bird mascot (unless explicitly requested for that reel).
 7. **Clean Pure-White Captions + Bidi Safe?** Uniform white Persian text with hard hue-shifted shadow, zero colored keyword underlines, isolated LTR tokens, hidden cleanly on CTA endings.
-8. **Living Motion & 3-Layer Parallax?** Continuous subtle idle motion on every scene, snappy spring physics, `PopBurst` on key impacts, and 3-layer camera parallax with smooth cubic whip curves.
+8. **Living Motion & Multiplane Depth?** Continuous subtle idle motion on every scene, snappy spring physics, `PopBurst` on key impacts, and smooth camera motion.
 9. **Story-Matched Transitions & Continuity?** Transitions follow narrative direction (dives, pulls, sweeps, match-cuts); multi-step explanations persist smoothly on a shared world.
 10. **Exact Narration & Sub-Beat Sync?** Total duration and hero actions lock precisely to the voiceover timestamps and playback rate, with tasteful non-spammy SFX.
 11. **Clean Modular Files & Unique SVG IDs?** Easy to edit individual scenes later, zero `<defs>` ID clashes.

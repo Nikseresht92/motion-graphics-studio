@@ -1,5 +1,5 @@
 import React from 'react';
-import { Easing, interpolate, interpolateColors, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Easing, Img, interpolate, interpolateColors, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { DEFAULT_MONO_FAMILY, clamp } from '../../../engine';
 import {
   PopBurst,
@@ -28,6 +28,59 @@ const PALETTE_SKY_NEGOTIATION = {
   moteColor: '#FEF08A',
 };
 
+/**
+ * Playful Kurzgesagt Fluffy Speech Cloud with trailing dots pointing directly to the speaking character's head!
+ */
+const SpeechCloud: React.FC<{
+  x: number;
+  y: number;
+  scale: number;
+  opacity: number;
+  fill: string;
+  stroke: string;
+  textColor: string;
+  label: string;
+  tailDir: 'left' | 'right';
+}> = ({ x, y, scale, opacity, fill, stroke, textColor, label, tailDir }) => {
+  if (opacity <= 0.01 || scale <= 0.02) {
+    return null;
+  }
+  const tx = tailDir === 'left' ? -28 : 28;
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`} opacity={opacity}>
+      {/* Fluffy multi-lobe Kurzgesagt cloud silhouette (outer stroke layer + clean unified inner fill) */}
+      <g stroke={stroke} strokeWidth={12} strokeLinejoin="round" fill={fill}>
+        <rect x={-114} y={-40} width={228} height={82} rx={41} />
+        <circle cx={-62} cy={-30} r={34} />
+        <circle cx={6} cy={-38} r={42} />
+        <circle cx={68} cy={-26} r={32} />
+      </g>
+      <g fill={fill}>
+        <rect x={-114} y={-40} width={228} height={82} rx={41} />
+        <circle cx={-62} cy={-30} r={34} />
+        <circle cx={6} cy={-38} r={42} />
+        <circle cx={68} cy={-26} r={32} />
+      </g>
+      {/* Cute cascading cloud trail dots pointing straight down toward the character's head */}
+      <circle cx={tx} cy={60} r={14} fill={fill} stroke={stroke} strokeWidth={5} />
+      <circle cx={tx * 1.25} cy={84} r={8.5} fill={fill} stroke={stroke} strokeWidth={4} />
+      <text
+        x={0}
+        y={14}
+        textAnchor="middle"
+        fontFamily={DEFAULT_MONO_FAMILY}
+        fontSize={36}
+        fontWeight={900}
+        fill={textColor}
+        direction="ltr"
+        unicodeBidi="isolate"
+      >
+        {label}
+      </text>
+    </g>
+  );
+};
+
 // Exact 20 Kurzgesagt PCB traces branching straight out from the 5x4 pins of emarkerChip centered at (540, 915)!
 const PIN_OFFSETS = [-88, -44, 0, 44, 88] as const;
 
@@ -46,7 +99,6 @@ const buildKurzgesagtTraces = (): PcbTrace[] => {
   const padDist = 148;
   const traces: PcbTrace[] = [];
 
-  // Top 5 pins -> upward fan with crisp 45-degree Kurzgesagt elbows
   PIN_OFFSETS.forEach((off, i) => {
     const sx = cx + off;
     const sy = cy - padDist;
@@ -63,7 +115,6 @@ const buildKurzgesagtTraces = (): PcbTrace[] => {
     });
   });
 
-  // Bottom 5 pins -> downward fan
   PIN_OFFSETS.forEach((off, i) => {
     const sx = cx + off;
     const sy = cy + padDist;
@@ -80,7 +131,6 @@ const buildKurzgesagtTraces = (): PcbTrace[] => {
     });
   });
 
-  // Left 5 pins -> leftward fan
   PIN_OFFSETS.forEach((off, i) => {
     const sx = cx - padDist;
     const sy = cy + off;
@@ -97,7 +147,6 @@ const buildKurzgesagtTraces = (): PcbTrace[] => {
     });
   });
 
-  // Right 5 pins -> rightward fan
   PIN_OFFSETS.forEach((off, i) => {
     const sx = cx + padDist;
     const sy = cy + off;
@@ -119,7 +168,6 @@ const buildKurzgesagtTraces = (): PcbTrace[] => {
 
 const PCB_TRACES = buildKurzgesagtTraces();
 
-// Cute decorative flat-shaded Kurzgesagt PCB capacitors & micro-nodes framing the board
 const PCB_COMPONENTS = [
   { x: 170, y: 455, w: 68, h: 34, color: '#F59E0B', rim: '#FEF08A' },
   { x: 865, y: 465, w: 68, h: 34, color: '#0EA5E9', rim: '#BAE6FD' },
@@ -131,9 +179,12 @@ const PCB_COMPONENTS = [
 
 /**
  * Scenes 8 & 9 (local 0..360f): Bright Sky-Blue Kurzgesagt World!
- * Fixes:
- * - S8: Seamless matching turquoise-and-gold curved vector cord extending off the USB-C head's diagonal top-right stub!
- * - S9: Cable routes cleanly into the BOTTOM charging port of smartphone + 3 progressive storytelling beats across all 8 seconds!
+ * Fixes Points 3 & 4:
+ * - S8: Rigidly welds the matching turquoise cable extension inside the EXACT same 504x504 transformed container
+ *   as usbc_head.png (measured pixel exit (480,117)->(498,101), diameter 72px, exact #0b879d/#24c4d8/#075c70 shading)
+ *   so cable and connector stay 100% locked together with zero gap or kink at every frame!
+ * - S9: Turn-taking fluffy Kurzgesagt speech clouds — first pops above Adapter's head (58..116f),
+ *   fades cleanly as it hands off, then pops above Smartphone's head (118..240f)!
  */
 const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
   localFrame,
@@ -142,64 +193,55 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
   const s9Local = Math.max(0, localFrame - S8_DUR);
   const s8Out = interpolate(localFrame, [S8_DUR - 10, S8_DUR + 10], [1, 0], clampOpts);
 
-  // S8: Giant USB-C Plug Head entering with seamless vector cable tail!
+  // S8: Giant USB-C Plug Head + Rigidly Welded Cable Tail
   const plugEnter = spring({ frame: localFrame, fps, config: { damping: 10, stiffness: 165 } });
   const plugSq = squashFromSpring(plugEnter, 0.22);
-  const plugBobY = Math.sin(localFrame * 0.12) * 11;
-  const plugRot = interpolate(plugEnter, [0, 1], [-18, 0]) + Math.sin(localFrame * 0.09) * 3.5;
-  const plugCx = 495;
-  const plugCy = 940 + plugBobY;
+  const plugBobY = Math.sin(localFrame * 0.12) * 10;
+  const plugRot = interpolate(plugEnter, [0, 1], [-14, 0]) + Math.sin(localFrame * 0.09) * 3;
+  const plugCx = 490;
+  const plugCy = 945 + plugBobY;
   const plugSize = 570;
-
-  // Compute exact rotated world coordinate of usbc_head's top-right cable stub (rel +0.40, -0.34 of size)
-  const plugRad = (plugRot * Math.PI) / 180;
-  const relStubX = plugSize * 0.39 * plugSq.sx;
-  const relStubY = -plugSize * 0.32 * plugSq.sy;
-  const stubX = plugCx + relStubX * Math.cos(plugRad) - relStubY * Math.sin(plugRad);
-  const stubY = plugCy + relStubX * Math.sin(plugRad) + relStubY * Math.cos(plugRad);
-  const s8TailD = `M ${stubX} ${stubY} C ${stubX + 175} ${stubY - 125}, ${980} ${540 + plugBobY * 0.3}, ${1165} ${425}`;
 
   const xrayP = interpolate(localFrame, [26, 78], [0, 1], {
     ...clampOpts,
     easing: Easing.inOut(Easing.cubic),
   });
-  const scanX = interpolate(xrayP, [0, 1], [190, 820]);
+  const scanX = interpolate(xrayP, [0, 1], [185, 815]);
   const miniChipOp = interpolate(localFrame, [34, 56], [0, 1], clampOpts) * s8Out;
 
-  // S9: 3 Progressive Visual Beats over 240 frames (8 seconds)!
-  // Beat 1 (0..72f): Raw power blocked by playful pause shield -> phones don't charge blindly!
-  // Beat 2 (72..158f): Active negotiation: 5V? -> 9V? -> 20V / 5A? with animated talking leans & zipping packets!
-  // Beat 3 (158..240f): Phone replies OK ✓ at 4.2 ms -> both leap joyfully & emerald fast-charge surges into bottom port!
+  // S9: Playful Turn-Taking Handshake over 240 frames (8 seconds):
+  // - Beat 1 (0..56f): Pause shield shows phones don't charge blindly
+  // - Turn 1 (58..116f): Adapter speaks -> Fluffy cloud pops ONLY above Adapter's head ("20V / 5A?")!
+  // - Turn 2 (118..166f): Adapter cloud exits -> Phone answers -> Fluffy green cloud pops above Phone's head ("OK ✓ 20V!")!
+  // - Beat 4 (164..240f): Both leap joyfully at 4.2 ms & emerald fast-charge surges into phone's bottom port!
   const charEnter = spring({ frame: s9Local, fps, config: { damping: 10, stiffness: 160 } });
   const charSq = squashFromSpring(charEnter, 0.25);
 
   const pauseShieldPop = spring({ frame: Math.max(0, s9Local - 14), fps, config: { damping: 9, stiffness: 210 } });
-  const pauseShieldOut = interpolate(s9Local, [60, 74], [1, 0], clampOpts);
+  const pauseShieldOut = interpolate(s9Local, [48, 58], [1, 0], clampOpts);
 
   const adapterTalk =
-    (s9Local >= 72 && s9Local <= 112) || (s9Local >= 116 && s9Local <= 154)
-      ? Math.sin(((s9Local - 72) / 13) * Math.PI * 2) * 14
-      : 0;
+    s9Local >= 58 && s9Local <= 112 ? Math.sin(((s9Local - 58) / 14) * Math.PI * 2) * 14 : 0;
   const phoneTalk =
-    s9Local >= 154 && s9Local <= 194 ? Math.sin(((s9Local - 154) / 14) * Math.PI * 2) * 14 : 0;
-  const agreed = s9Local >= 158;
+    s9Local >= 118 && s9Local <= 164 ? Math.sin(((s9Local - 118) / 14) * Math.PI * 2) * 14 : 0;
+  const agreed = s9Local >= 164;
   const agreeJump =
-    s9Local >= 158 && s9Local <= 182 ? Math.sin(((s9Local - 158) / 24) * Math.PI) * -48 : 0;
+    s9Local >= 164 && s9Local <= 188 ? Math.sin(((s9Local - 164) / 24) * Math.PI) * -48 : 0;
 
   const adapterX = interpolate(charEnter, [0, 1], [-260, 232]);
-  const adapterY = 905 + Math.sin(s9Local * 0.12) * 8 - Math.abs(adapterTalk) * 0.55 + agreeJump;
+  const adapterY = 925 + Math.sin(s9Local * 0.12) * 8 - Math.abs(adapterTalk) * 0.55 + agreeJump;
   const adapterRot = 3 + adapterTalk * 0.45 + (agreed ? -6 : 0);
 
   const phoneX = interpolate(charEnter, [0, 1], [1340, 792]);
-  const phoneY = 855 + Math.cos(s9Local * 0.12) * 8 - Math.abs(phoneTalk) * 0.55 + agreeJump;
+  const phoneY = 875 + Math.cos(s9Local * 0.12) * 8 - Math.abs(phoneTalk) * 0.55 + agreeJump;
   const phoneRot = -3 - phoneTalk * 0.45 + (agreed ? 6 : 0);
 
-  // Cable connects cleanly from Adapter's USB-C mouth (adapterX+106, adapterY+8) DOWN & UP into Smartphone's BOTTOM port (phoneX, phoneY+172)!
+  // Live flexing cable connecting Adapter's USB-C mouth DOWN & UP cleanly into Smartphone's BOTTOM port
   const p0 = { x: adapterX + 106, y: adapterY + 8 };
   const p3 = { x: phoneX, y: phoneY + 174 };
-  const sagY = 1235 + Math.sin(s9Local * 0.14) * 15;
+  const sagY = 1250 + Math.sin(s9Local * 0.14) * 14;
   const p1 = { x: adapterX + 275, y: sagY };
-  const p2 = { x: phoneX, y: sagY + 40 };
+  const p2 = { x: phoneX, y: sagY + 38 };
   const cableD = `M ${p0.x} ${p0.y} C ${p1.x} ${p1.y}, ${p2.x} ${p2.y}, ${p3.x} ${p3.y}`;
 
   const sampleCable = (t: number) => {
@@ -210,12 +252,16 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
     };
   };
 
-  const bubble1Pop = spring({ frame: Math.max(0, s9Local - 72), fps, config: { damping: 10, stiffness: 205 } });
-  const bubble1Upgrade = s9Local >= 114;
-  const bubble1Bump =
-    s9Local >= 114 && s9Local <= 128 ? 1 + Math.sin(((s9Local - 114) / 14) * Math.PI) * 0.14 : 1;
-  const bubble2Pop = spring({ frame: Math.max(0, s9Local - 158), fps, config: { damping: 10, stiffness: 205 } });
-  const msVal = interpolate(s9Local, [70, 158], [0.0, 4.2], clampOpts).toFixed(1);
+  // Turn 1: Adapter Cloud pops in at f=58, gracefully shrinks out at f=110..118 when Phone takes its turn!
+  const adapterCloudIn = spring({ frame: Math.max(0, s9Local - 58), fps, config: { damping: 10, stiffness: 210 } });
+  const adapterCloudOut = interpolate(s9Local, [110, 118], [1, 0], clampOpts);
+  const adapterCloudScale = clamp(adapterCloudIn, 0, 1.08) * interpolate(adapterCloudOut, [0, 1], [0.65, 1]);
+
+  // Turn 2: Smartphone Cloud pops in at f=118 directly above Smartphone's head!
+  const phoneCloudIn = spring({ frame: Math.max(0, s9Local - 118), fps, config: { damping: 10, stiffness: 210 } });
+  const phoneCloudScale = clamp(phoneCloudIn, 0, 1.08);
+
+  const msVal = interpolate(s9Local, [58, 164], [0.0, 4.2], clampOpts).toFixed(1);
 
   return (
     <VibrantKurzgesagtWorld
@@ -225,36 +271,90 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
       showClouds
       showSunbeams
     >
-      {/* SCENE 8: Bold Macro USB-C Head + Seamless Extending Vector Cable Tail + X-Ray Sweep */}
+      {/* SCENE 8: Rigidly Welded USB-C Head + Matching Turquoise Cable Extension inside ONE shared transform! */}
       {s8Out > 0.01 ? (
         <div style={{ position: 'absolute', inset: 0, opacity: s8Out }}>
-          {/* Seamless Matching Turquoise & Gold Vector Cable continuing out to top-right frame edge! */}
-          <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 8 }}>
-            <path d={s8TailD} fill="none" stroke="#0B1340" strokeWidth={58} strokeLinecap="round" opacity={0.35} />
-            <path d={s8TailD} fill="none" stroke="#0E7490" strokeWidth={46} strokeLinecap="round" />
-            <path d={s8TailD} fill="none" stroke="#22D3EE" strokeWidth={16} strokeLinecap="round" opacity={0.75} />
-          </svg>
+          <div
+            style={{
+              position: 'absolute',
+              left: plugCx - plugSize / 2,
+              top: plugCy - plugSize / 2,
+              width: plugSize,
+              height: plugSize,
+              zIndex: 10,
+              transform: `rotate(${plugRot}deg) scaleX(${plugSq.sx}) scaleY(${plugSq.sy})`,
+              transformOrigin: 'center center',
+              pointerEvents: 'none',
+            }}
+          >
+            {/* Exact 504x504 local coordinate space welded directly onto usbc_head's measured (480,117)->(498,101) stub! */}
+            <svg
+              viewBox="0 0 504 504"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                overflow: 'visible',
+              }}
+            >
+              {/* Soft cel drop shadow under extended cable */}
+              <path
+                d="M 476 121 L 516 85 C 625 -12, 745 -102, 960 -195"
+                fill="none"
+                stroke="rgba(13, 10, 56, 0.34)"
+                strokeWidth={74}
+                strokeLinecap="round"
+                transform="translate(0, 15)"
+              />
+              {/* Dark lower contour matching usbc_head's teal shade */}
+              <path
+                d="M 476 121 L 516 85 C 625 -12, 745 -102, 960 -195"
+                fill="none"
+                stroke="#075C70"
+                strokeWidth={74}
+                strokeLinecap="round"
+              />
+              {/* Main turquoise cable body matching exact sampled #0b879d */}
+              <path
+                d="M 476 121 L 516 85 C 625 -12, 745 -102, 960 -195"
+                fill="none"
+                stroke="#0B879D"
+                strokeWidth={60}
+                strokeLinecap="round"
+              />
+              {/* Upper specular highlight band matching usbc_head's top ridge */}
+              <path
+                d="M 472 106 L 510 72 C 618 -24, 738 -114, 954 -207"
+                fill="none"
+                stroke="#22C4D8"
+                strokeWidth={16}
+                strokeLinecap="round"
+                opacity={0.85}
+              />
+            </svg>
 
-          <PuppetActor
-            src={SPRITES.usbcHead}
-            x={plugCx}
-            y={plugCy}
-            size={plugSize}
-            scaleX={plugSq.sx}
-            scaleY={plugSq.sy}
-            rotate={plugRot}
-            glowColor="rgba(56, 189, 248, 0.4)"
-            zIndex={10}
-          />
+            <Img
+              src={SPRITES.usbcHead}
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                display: 'block',
+                filter: 'drop-shadow(0 16px 0 rgba(13, 10, 56, 0.38)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.38))',
+              }}
+            />
+          </div>
 
           <PuppetActor
             src={SPRITES.emarkerChip}
-            x={518}
-            y={924 + plugBobY}
+            x={510}
+            y={926 + plugBobY}
             size={165}
             scaleX={0.9 + Math.sin(localFrame * 0.25) * 0.06}
             scaleY={0.9 + Math.sin(localFrame * 0.25) * 0.06}
-            rotate={-26}
+            rotate={-32}
             opacity={miniChipOp * 0.94}
             shadowOffsetY={0}
             glowColor="rgba(250, 204, 21, 0.85)"
@@ -268,38 +368,37 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
                 <line x1={scanX} y1={590} x2={scanX} y2={1270} stroke="#FFFFFF" strokeWidth={6} />
               </g>
             ) : null}
-            <g transform={`translate(518, ${924 + plugBobY}) rotate(${localFrame * 1.4})`} opacity={miniChipOp}>
+            <g transform={`translate(510, ${926 + plugBobY}) rotate(${localFrame * 1.4})`} opacity={miniChipOp}>
               <circle cx={0} cy={0} r={142} fill="none" stroke="#FEF08A" strokeWidth={6} strokeDasharray="24 16" />
             </g>
-            <PopBurst x={518} y={924} localFrame={localFrame - 42} color="#FEF08A" secondary="#FFFFFF" radius={170} />
+            <PopBurst x={510} y={926} localFrame={localFrame - 42} color="#FEF08A" secondary="#FFFFFF" radius={170} />
           </svg>
         </div>
       ) : null}
 
-      {/* SCENE 9: Expressive Wall Adapter & Smartphone Negotiating Through a Real Bottom-Port Cable! */}
+      {/* SCENE 9: Expressive Wall Adapter & Smartphone Taking Turns Talking With Fluffy Clouds! */}
       {localFrame >= S8_DUR - 4 ? (
         <div style={{ position: 'absolute', inset: 0, opacity: clamp(charEnter * 1.6, 0, 1) }}>
           <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 9 }}>
-            {/* Live Flexing Cable terminating cleanly UP into Smartphone's Bottom Port */}
             <path d={cableD} fill="none" stroke="#0F172A" strokeWidth={30} strokeLinecap="round" opacity={0.35} />
             <path d={cableD} fill="none" stroke="#1E3A8A" strokeWidth={22} strokeLinecap="round" />
             <path
               d={cableD}
               fill="none"
-              stroke={agreed ? '#34D399' : s9Local >= 72 ? '#7DD3FC' : '#FDBA74'}
+              stroke={agreed ? '#34D399' : s9Local >= 58 ? '#7DD3FC' : '#FDBA74'}
               strokeWidth={9}
               strokeDasharray="18 16"
-              strokeDashoffset={s9Local >= 72 ? -s9Local * (agreed ? 10 : 7) : 0}
+              strokeDashoffset={s9Local >= 58 ? -s9Local * (agreed ? 10 : 7) : 0}
               strokeLinecap="round"
             />
 
-            {/* Crisp USB-C Plug Boot seated flush into the Bottom Center of Smartphone! */}
+            {/* Crisp USB-C Plug Boot seated flush into the Bottom Center of Smartphone */}
             <g transform={`translate(${p3.x}, ${p3.y})`}>
               <rect x={-18} y={-8} width={36} height={36} rx={8} fill="#1E293B" stroke="#FACC15" strokeWidth={4} />
               <rect x={-8} y={24} width={16} height={14} rx={5} fill="#475569" />
             </g>
 
-            {/* Beat 1 (0..72f): Playful Pause/Hold Shield showing phones don't accept raw un-negotiated power! */}
+            {/* Beat 1 (0..58f): Pause Shield */}
             {pauseShieldOut > 0.02 ? (
               <g
                 transform={`translate(${sampleCable(0.52).x}, ${sampleCable(0.52).y - 12}) scale(${clamp(pauseShieldPop, 0, 1.12)})`}
@@ -311,24 +410,27 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
               </g>
             ) : null}
 
-            {/* Beats 2 & 3 (72..240f): Bidirectional Negotiation Data Orbs -> Fast-Charge Power Surge! */}
-            {s9Local >= 72
+            {/* Turn-Synced Data Orbs: Cyan forward when Adapter asks (58..116) -> Gold backward when Phone replies (118..164) -> Emerald surge on agree! */}
+            {s9Local >= 58
               ? [0, 1, 2].map((pIdx) => {
-                  const speed = agreed ? 0.042 : 0.028;
-                  const fwd = sampleCable((s9Local * speed + pIdx * 0.33) % 1);
-                  const back = sampleCable(1 - ((s9Local * 0.028 + pIdx * 0.33 + 0.16) % 1));
+                  const isAdapterTurn = s9Local < 118;
+                  const isPhoneTurn = s9Local >= 118 && !agreed;
+                  const fwd = sampleCable((s9Local * (agreed ? 0.042 : 0.03) + pIdx * 0.33) % 1);
+                  const back = sampleCable(1 - ((s9Local * 0.03 + pIdx * 0.33) % 1));
                   return (
                     <g key={`np-${pIdx}`}>
-                      <circle
-                        cx={fwd.x}
-                        cy={fwd.y}
-                        r={agreed ? 20 : 17}
-                        fill={agreed ? '#A7F3D0' : '#FFFFFF'}
-                        stroke={agreed ? '#10B981' : '#38BDF8'}
-                        strokeWidth={6}
-                      />
-                      {!agreed ? (
-                        <circle cx={back.x} cy={back.y} r={15} fill="#FEF08A" stroke="#F59E0B" strokeWidth={5} />
+                      {isAdapterTurn || agreed ? (
+                        <circle
+                          cx={fwd.x}
+                          cy={fwd.y}
+                          r={agreed ? 20 : 17}
+                          fill={agreed ? '#A7F3D0' : '#FFFFFF'}
+                          stroke={agreed ? '#10B981' : '#38BDF8'}
+                          strokeWidth={6}
+                        />
+                      ) : null}
+                      {isPhoneTurn ? (
+                        <circle cx={back.x} cy={back.y} r={17} fill="#FEF08A" stroke="#10B981" strokeWidth={5.5} />
                       ) : null}
                     </g>
                   );
@@ -344,6 +446,7 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
             scaleX={charSq.sx}
             scaleY={charSq.sy}
             rotate={adapterRot}
+            glowColor={s9Local >= 58 && s9Local < 116 ? 'rgba(250, 204, 21, 0.45)' : undefined}
             zIndex={12}
           />
 
@@ -355,19 +458,19 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
             scaleX={charSq.sx}
             scaleY={charSq.sy}
             rotate={phoneRot}
-            glowColor={agreed ? 'rgba(52, 211, 153, 0.55)' : undefined}
+            glowColor={s9Local >= 118 ? 'rgba(52, 211, 153, 0.55)' : undefined}
             zIndex={12}
           />
 
-          {/* Progressive Millisecond Timer & Dynamic Speech Bubbles */}
+          {/* Millisecond Timer + Turn-Taking Fluffy Kurzgesagt Speech Clouds! */}
           <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 20 }}>
-            {s9Local >= 64 ? (
+            {s9Local >= 56 ? (
               <text
                 x={515}
-                y={445}
+                y={415}
                 textAnchor="middle"
                 fontFamily={DEFAULT_MONO_FAMILY}
-                fontSize={66}
+                fontSize={64}
                 fontWeight={900}
                 fill={agreed ? '#A7F3D0' : '#FEF08A'}
                 direction="ltr"
@@ -378,49 +481,37 @@ const World3NegotiationStage: React.FC<{ localFrame: number; fps: number }> = ({
               </text>
             ) : null}
 
-            {/* Adapter Progressive Speech Bubble: 5V / 9V? -> upgrades to 20V / 5A? */}
-            {s9Local >= 70 ? (
-              <g transform={`translate(275, 650) scale(${clamp(bubble1Pop, 0, 1.08) * bubble1Bump})`}>
-                <rect x={-124} y={-40} width={248} height={80} rx={40} fill="#1E1B4B" stroke="#FEF08A" strokeWidth={5} />
-                <polygon points="-24,40 4,40 -14,62" fill="#1E1B4B" />
-                <text
-                  x={0}
-                  y={13}
-                  textAnchor="middle"
-                  fontFamily={DEFAULT_MONO_FAMILY}
-                  fontSize={34}
-                  fontWeight={900}
-                  fill="#FEF08A"
-                  direction="ltr"
-                  unicodeBidi="isolate"
-                >
-                  {bubble1Upgrade ? '20V / 5A?' : '5V → 9V?'}
-                </text>
-              </g>
+            {/* TURN 1 (58..118f): Fluffy Speech Cloud pops ONLY above Adapter's head! */}
+            {s9Local >= 58 && adapterCloudOut > 0.01 ? (
+              <SpeechCloud
+                x={adapterX + 38}
+                y={adapterY - 245}
+                scale={adapterCloudScale}
+                opacity={adapterCloudOut}
+                fill="#1E1B4B"
+                stroke="#FEF08A"
+                textColor="#FEF08A"
+                label="20V / 5A?"
+                tailDir="left"
+              />
             ) : null}
 
-            {/* Phone Agreement Bubble: OK ✓ */}
-            {s9Local >= 156 ? (
-              <g transform={`translate(755, 590) scale(${clamp(bubble2Pop, 0, 1.08)})`}>
-                <rect x={-98} y={-40} width={196} height={80} rx={40} fill="#10B981" stroke="#FFFFFF" strokeWidth={5} />
-                <polygon points="8,40 34,40 24,62" fill="#10B981" />
-                <text
-                  x={0}
-                  y={13}
-                  textAnchor="middle"
-                  fontFamily={DEFAULT_MONO_FAMILY}
-                  fontSize={36}
-                  fontWeight={900}
-                  fill="#FFFFFF"
-                  direction="ltr"
-                  unicodeBidi="isolate"
-                >
-                  OK ✓
-                </text>
-              </g>
+            {/* TURN 2 (118..240f): Fluffy Emerald Speech Cloud pops above Smartphone's head when it's Phone's turn to answer! */}
+            {s9Local >= 118 ? (
+              <SpeechCloud
+                x={phoneX - 24}
+                y={phoneY - 285}
+                scale={phoneCloudScale}
+                opacity={clamp(phoneCloudIn * 1.4, 0, 1)}
+                fill="#10B981"
+                stroke="#FFFFFF"
+                textColor="#FFFFFF"
+                label="OK ✓ 20V!"
+                tailDir="right"
+              />
             ) : null}
 
-            <PopBurst x={515} y={960} localFrame={s9Local - 158} color="#FEF08A" secondary="#34D399" radius={190} rays={12} />
+            <PopBurst x={515} y={960} localFrame={s9Local - 164} color="#FEF08A" secondary="#34D399" radius={190} rays={12} />
           </svg>
         </div>
       ) : null}

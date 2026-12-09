@@ -171,9 +171,9 @@ export const SFX_CUES: SfxCue[] = [
   // Act 3: USB-C X-ray -> 3-beat negotiation -> Kurzgesagt PCB E-Marker slam + verify -> missing chip -> lock slam
   { id: 'cc2-s8-usbc', src: SFX.whoosh, from: CUES.s8Start - 6, volume: 0.25, playbackRate: 0.94 },
   { id: 'cc2-s9-pause', src: SFX.pop, from: CUES.s9Start + 14, volume: 0.18, playbackRate: 0.9 },
-  { id: 'cc2-s9-ask1', src: SFX.pop, from: CUES.s9Start + 72, volume: 0.18, playbackRate: 1.14 },
-  { id: 'cc2-s9-ask2', src: SFX.pop, from: CUES.s9Start + 114, volume: 0.19, playbackRate: 1.24 },
-  { id: 'cc2-s9-agree', src: SFX.ding, from: CUES.s9Start + 158, volume: 0.25, playbackRate: 1.18 },
+  { id: 'cc2-s9-ask1', src: SFX.pop, from: CUES.s9Start + 58, volume: 0.19, playbackRate: 1.12 },
+  { id: 'cc2-s9-ask2', src: SFX.pop, from: CUES.s9Start + 118, volume: 0.2, playbackRate: 1.26 },
+  { id: 'cc2-s9-agree', src: SFX.ding, from: CUES.s9Start + 164, volume: 0.25, playbackRate: 1.18 },
   { id: 'cc2-s10-pcb', src: SFX.whoosh, from: CUES.s10Start - 6, volume: 0.24, playbackRate: 1.06 },
   { id: 'cc2-s10-slam', src: SFX.ding, from: CUES.s10Start + 38, volume: 0.25, playbackRate: 1.22 },
   { id: 'cc2-s10-verify', src: SFX.ding, from: CUES.s10Start + 122, volume: 0.22, playbackRate: 1.38 },

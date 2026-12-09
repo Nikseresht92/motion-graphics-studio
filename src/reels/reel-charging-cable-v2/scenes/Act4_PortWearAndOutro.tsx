@@ -77,17 +77,21 @@ const World5PortWearPuppets: React.FC<{ localFrame: number; fps: number }> = ({
   const healthPct = Math.round(interpolate(wearProg, [0, 1], [100, 32], clampOpts));
   const healthColor = interpolateColors(wearProg, [0, 0.5, 1], ['#34D399', '#FACC15', '#FF4D6D']);
 
-  const portY = interpolate(portEnter, [0, 1], [450, 765]) + phoneJoltY;
-  // loosePlug size=460 -> top edge = plugY-230, pivot 16% from top = plugY - 230 + 73.6 = plugY - 156.4.
-  // When seated at plugY=936, its metal tip pivot sits right at y=779.6 INSIDE the phone's USB-C slot (y=765)!
-  const plugY = interpolate(plugInsert, [0, 1], [1340, 936]);
+  const portY = interpolate(portEnter, [0, 1], [460, 775]) + phoneJoltY;
+  // Measured loose_plug.png (504x504): tip top = 16.3%, tip/body seam = 28.2%, bottom cord exit = 86.1% (width 24px -> 22px at size=460).
+  // Pivot at (50%, 20%): pivot offset from center = -0.30 * 460 = -138px.
+  // When seated at plugY=948, metal tip pivot locks at y=810 directly inside the phone port rim (y=775..826)!
+  const plugY = interpolate(plugInsert, [0, 1], [1340, 948]);
   const tipPivotX = 540;
-  const tipPivotY = plugY - 156;
-  // Bottom cord exit of loosePlug sits ~345px below the tip pivot along the rotated axis
-  const cordDist = 345;
+  const tipPivotY = plugY - 138;
+
+  // Tucked 12px inside loose_plug's measured bottom cord stub (83.7% - 20% = 63.7% -> 293px below tip pivot!)
+  const cordDist = 293;
   const tailX = tipPivotX - Math.sin(wobbleRad) * cordDist;
   const tailY = tipPivotY + Math.cos(wobbleRad) * cordDist;
-  const cordD = `M ${tailX} ${tailY} C ${tailX - Math.sin(wobbleRad) * 140} ${tailY + 230}, ${540 + Math.sin(wobbleRad) * 55} ${1580}, 540 1980`;
+  const tanX = -Math.sin(wobbleRad);
+  const tanY = Math.cos(wobbleRad);
+  const cordD = `M ${tailX} ${tailY} C ${tailX + tanX * 195} ${tailY + tanY * 195}, ${540 + Math.sin(wobbleRad) * 45} ${1600}, 540 1980`;
 
   return (
     <VibrantKurzgesagtWorld
@@ -120,21 +124,53 @@ const World5PortWearPuppets: React.FC<{ localFrame: number; fps: number }> = ({
         );
       })}
 
-      {/* Continuous Live-Bending Slate Vector Cord attached seamlessly to the bottom of loosePlug! */}
-      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 10 }}>
-        <path d={cordD} fill="none" stroke="#1E293B" strokeWidth={34} strokeLinecap="round" />
-        <path d={cordD} fill="none" stroke="#64748B" strokeWidth={24} strokeLinecap="round" />
-        <path d={cordD} fill="none" stroke="#94A3B8" strokeWidth={8} strokeLinecap="round" opacity={0.65} />
+      {/* Sleek Flat Kurzgesagt Smartphone Body Silhouette rising cleanly above phone_port (jolts in unison!) */}
+      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 9 }}>
+        <g
+          transform={`translate(${540 + phoneJoltX}, ${portY}) rotate(${wobbleWave * sparkPeak * 1.4})`}
+          opacity={clamp(portEnter, 0, 1)}
+        >
+          <rect
+            x={-322}
+            y={-185}
+            width={644}
+            height={185}
+            rx={44}
+            fill="#1E293B"
+            stroke="#475569"
+            strokeWidth={8}
+          />
+          <rect x={-306} y={-172} width={612} height={156} rx={34} fill="#0F172A" />
+          {/* Subtle screen-bevel reflection */}
+          <polygon points="-240,-172 -110,-172 -215,-18 -298,-18" fill="#38BDF8" opacity={0.12} />
+        </g>
       </svg>
 
-      {/* BOTTOM PUPPET: Cheap Loose USB-C Plug Wedged INTO the Port & Pivoting Strictly Around Its Tip (50% 16%)! */}
+      {/* Zero-Gap Welded Live-Bending Cord matching exact loose_plug bottom width (22px) & 3-tone shading! */}
+      <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 10 }}>
+        {/* Right/outer dark contour matching sampled #445672 */}
+        <path d={cordD} fill="none" stroke="#445672" strokeWidth={24} strokeLinecap="round" />
+        {/* Main slate body matching sampled #6d84a0 */}
+        <path d={cordD} fill="none" stroke="#6D84A0" strokeWidth={17} strokeLinecap="round" />
+        {/* Crisp left highlight stripe matching sampled #87a9c6 */}
+        <path
+          d={cordD}
+          fill="none"
+          stroke="#87A9C6"
+          strokeWidth={5.5}
+          strokeLinecap="round"
+          transform="translate(-4, 0)"
+        />
+      </svg>
+
+      {/* BOTTOM PUPPET: Loose Cheap USB-C Plug Wedged INTO the Port & Pivoting Strictly Around Its Tip (50% 20%)! */}
       <PuppetActor
         src={SPRITES.loosePlug}
         x={540}
         y={plugY}
         size={460}
         rotate={wobbleDeg}
-        transformOrigin="50% 16%"
+        transformOrigin="50% 20%"
         glowColor={sparkPeak > 0.2 ? 'rgba(251, 146, 60, 0.72)' : undefined}
         zIndex={11}
       />
@@ -144,7 +180,7 @@ const World5PortWearPuppets: React.FC<{ localFrame: number; fps: number }> = ({
         src={SPRITES.phonePort}
         x={540 + phoneJoltX}
         y={portY}
-        size={780}
+        size={760}
         rotate={wobbleWave * sparkPeak * 1.4}
         glowColor={`rgba(251, 146, 60, ${0.26 + wearProg * 0.6})`}
         zIndex={14}
@@ -152,8 +188,8 @@ const World5PortWearPuppets: React.FC<{ localFrame: number; fps: number }> = ({
 
       {/* Progressive Port Health Meter, Growing Rim Cracks & Electric Sparks */}
       <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, zIndex: 20 }}>
-        {/* Clean Floating Port Health Meter (100% -> 32%) safely above the smartphone */}
-        <g transform="translate(520, 505)" opacity={clamp(portEnter, 0, 1)}>
+        {/* Clean Floating Port Health Meter (100% -> 32%) safely above the smartphone body */}
+        <g transform="translate(520, 495)" opacity={clamp(portEnter, 0, 1)}>
           <text
             x={165}
             y={-22}

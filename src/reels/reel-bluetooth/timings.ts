@@ -1,83 +1,52 @@
+import { BGM, SFX } from '../../assets/audio';
+import type { BgmDuckWindow, SfxCue } from '../../engine';
+import { CUES } from './cues';
 import voiceover from './voiceover.wav';
 
-export const FPS = 30;
-export const VOICEOVER_RATE = 1.22;
-// Raw voiceover is 86.88s. At 1.22x it ends near frame 2137; hold the CTA briefly.
-export const AUDIO_END_FRAME = 2137;
-export const TOTAL_DURATION_FRAMES = 2172;
-
-export const VIDEO_CONFIG = {
-  id: 'ReelBluetooth',
-  width: 1080,
-  height: 1920,
-  fps: FPS,
-  durationInFrames: TOTAL_DURATION_FRAMES,
-} as const;
-
-/**
- * Scene starts derived from ffmpeg silencedetect pauses in the raw WAV,
- * converted with frame = rawSeconds / VOICEOVER_RATE * FPS.
- * Raw sentence starts (s): 0, 7.59, 15.17, 21.08, 26.70, 33.96,
- * 40.24, 48.58, 55.25, 62.25, 71.35, 80.27.
- */
-export const CUES = {
-  s1Start: 0,
-  s2Start: 187,
-  s3Start: 373,
-  s4Start: 518,
-  s5Start: 656,
-  s6Start: 835,
-  s7Start: 990,
-  s8Start: 1195,
-  s9Start: 1359,
-  s10Start: 1530,
-  s11Start: 1755,
-  s12Start: 1974,
-  end: TOTAL_DURATION_FRAMES,
-} as const;
-
-export interface CaptionBeat {
-  id: string;
-  start: number;
-  end: number;
-  caption: string;
-  hideCaption?: boolean;
-}
-
-export const CAPTION_BEATS: readonly CaptionBeat[] = [
-  { id: 's1a', start: CUES.s1Start, end: 95, caption: 'وقتی هدفونت رو روشن می‌کنی،' },
-  { id: 's1b', start: 95, end: CUES.s2Start, caption: 'گوشی از کجا می‌فهمه باید به همون وصل بشه، نه به هدفون بغل‌دستی؟' },
-  { id: 's2a', start: CUES.s2Start, end: 280, caption: 'جوابش یه سیم نامرئی نیست؛' },
-  { id: 's2b', start: 280, end: CUES.s3Start, caption: 'یه موج رادیویی خیلی ضعیفه که فقط دور و بر خودت می‌چرخه.' },
-  { id: 's3a', start: CUES.s3Start, end: 445, caption: 'هدفون هی آروم صداش رو بلند می‌کنه:' },
-  { id: 's3b', start: 445, end: CUES.s4Start, caption: '«من اینجام، من اینجام!» و اسمش رو هم می‌گه.' },
-  { id: 's4a', start: CUES.s4Start, end: 590, caption: 'گوشی گوش می‌ده، اسم‌ها رو نشونت می‌ده،' },
-  { id: 's4b', start: 590, end: CUES.s5Start, caption: 'و تو انتخاب می‌کنی به کدوم وصل بشه.' },
-  { id: 's5a', start: CUES.s5Start, end: 750, caption: 'بار اول، گوشی و هدفون با هم یه رمز مشترک می‌سازن؛' },
-  { id: 's5b', start: 750, end: CUES.s6Start, caption: 'مثل یه دست دادن مخفی که فقط خودشون بلدن.' },
-  { id: 's6a', start: CUES.s6Start, end: 905, caption: 'برای همینه که دفعه‌ی بعد،' },
-  { id: 's6b', start: 905, end: CUES.s7Start, caption: 'دیگه لازم نیست از اول معرفیشون کنی؛ خودشون همدیگه رو می‌شناسن.' },
-  { id: 's7a', start: CUES.s7Start, end: 1090, caption: 'بعد از وصل شدن، روی یه مسیر ثابت نمی‌مونن.' },
-  { id: 's7b', start: 1090, end: CUES.s8Start, caption: 'هی با هم جاشون رو عوض می‌کنن تا صدای دستگاه‌های دیگه قاطی حرفشون نشه.' },
-  { id: 's8a', start: CUES.s8Start, end: 1275, caption: 'این جابه‌جایی انقدر سریعه که گاهی' },
-  { id: 's8b', start: 1275, end: CUES.s9Start, caption: 'تا هزار و ششصد بار توی یک ثانیه اتفاق می‌فته!' },
-  { id: 's9a', start: CUES.s9Start, end: 1445, caption: 'آهنگ هم یک‌جا فرستاده نمی‌شه؛ تیکه‌تیکه می‌رسه' },
-  { id: 's9b', start: 1445, end: CUES.s10Start, caption: 'و هدفون همون لحظه تیکه‌ها رو به هم می‌چسبونه و پخش می‌کنه.' },
-  { id: 's10a', start: CUES.s10Start, end: 1630, caption: 'و چون این موج برای فاصله‌ی کم ساخته شده،' },
-  { id: 's10b', start: 1630, end: CUES.s11Start, caption: 'اگه از گوشی دور بشی یا دیوار وسط بیاد، صدا اول تکه‌تکه می‌شه، بعد قطع می‌شه.' },
-  { id: 's11a', start: CUES.s11Start, end: 1790, caption: 'پس بلوتوث یعنی:' },
-  { id: 's11b', start: 1790, end: 1845, caption: 'اول همدیگه رو پیدا می‌کنن،' },
-  { id: 's11c', start: 1845, end: 1892, caption: 'بعد با هم رمز می‌ذارن،' },
-  { id: 's11d', start: 1892, end: CUES.s12Start, caption: 'و بعد با سرعت زیاد جاشون رو عوض می‌کنن.' },
-  {
-    id: 's12',
-    start: CUES.s12Start,
-    end: CUES.end,
-    caption: 'قسمت بعد چی باشه؟',
-    hideCaption: true,
-  },
-] as const;
+export {
+  AUDIO_END_FRAME,
+  CAPTION_BEATS,
+  CUES,
+  FPS,
+  TOTAL_DURATION_FRAMES,
+  VIDEO_CONFIG,
+  VOICEOVER_RATE,
+} from './cues';
+export type { CaptionBeat } from './cues';
 
 export const AUDIO_ASSETS = {
   voiceover,
+  bgm: BGM.curiousCircuits,
 } as const;
+
+export const BGM_DUCK_WINDOWS: BgmDuckWindow[] = [
+  { from: CUES.s2Start - 6, to: CUES.s2Start + 75, level: 0.5, rampFrames: 12 },
+  { from: CUES.s5Start - 6, to: CUES.s5Start + 90, level: 0.48, rampFrames: 12 },
+  { from: CUES.s8Start, to: CUES.s9Start, level: 0.52, rampFrames: 10 },
+  { from: CUES.s10Start + 40, to: CUES.s11Start, level: 0.45, rampFrames: 12 },
+];
+
+/**
+ * Tasteful, selective SFX cues locked directly to hero impacts and major world shifts.
+ */
+export const SFX_CUES: SfxCue[] = [
+  { id: 'bt-s1-pop', src: SFX.pop, from: CUES.s1Start + 14, volume: 0.2, playbackRate: 1.08 },
+  { id: 'bt-s2-cut', src: SFX.whoosh, from: CUES.s2Start - 4, volume: 0.24, playbackRate: 1.04 },
+  { id: 'bt-s2-slash', src: SFX.alert, from: CUES.s2Start + 36, volume: 0.18, playbackRate: 1.15 },
+  { id: 'bt-s3-beacon', src: SFX.pop, from: CUES.s3Start + 34, volume: 0.18, playbackRate: 1.24 },
+  { id: 'bt-s4-tap', src: SFX.ding, from: CUES.s4Start + 72, volume: 0.24, playbackRate: 1.18 },
+
+  { id: 'bt-s5-vault', src: SFX.whoosh, from: CUES.s5Start - 5, volume: 0.23, playbackRate: 0.96 },
+  { id: 'bt-s5-lock', src: SFX.ding, from: CUES.s5Start + 64, volume: 0.25, playbackRate: 1.1 },
+  { id: 'bt-s6-match', src: SFX.ding, from: CUES.s6Start + 46, volume: 0.22, playbackRate: 1.28 },
+  { id: 'bt-s7-spectrum', src: SFX.whoosh, from: CUES.s7Start - 5, volume: 0.24, playbackRate: 1.08 },
+  { id: 'bt-s8-1600', src: SFX.ding, from: CUES.s8Start + 112, volume: 0.25, playbackRate: 1.32 },
+
+  { id: 'bt-s9-studio', src: SFX.whoosh, from: CUES.s9Start - 5, volume: 0.22, playbackRate: 1.02 },
+  { id: 'bt-s10-wall', src: SFX.pop, from: CUES.s10Start + 58, volume: 0.26, playbackRate: 0.8 },
+  { id: 'bt-s10-cutoff', src: SFX.alert, from: CUES.s10Start + 150, volume: 0.19, playbackRate: 0.9 },
+  { id: 'bt-s11-step1', src: SFX.pop, from: 1790, volume: 0.2, playbackRate: 1.06 },
+  { id: 'bt-s11-step2', src: SFX.pop, from: 1845, volume: 0.21, playbackRate: 1.18 },
+  { id: 'bt-s11-step3', src: SFX.ding, from: 1892, volume: 0.23, playbackRate: 1.3 },
+  { id: 'bt-s12-cta', src: SFX.ding, from: CUES.s12Start + 26, volume: 0.22, playbackRate: 1.2 },
+];

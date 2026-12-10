@@ -20,12 +20,22 @@ import {
 } from './reels/reel-kurzgesagt-test';
 import { ReelChargingCable } from './reels/reel-charging-cable';
 import { VIDEO_CONFIG as CHARGING_CABLE_VIDEO_CONFIG } from './reels/reel-charging-cable/timings';
+import { ReelBluetooth } from './reels/reel-bluetooth';
+import { VIDEO_CONFIG as BLUETOOTH_VIDEO_CONFIG } from './reels/reel-bluetooth/timings';
 import { ReelChargingCableV2 } from './reels/reel-charging-cable-v2';
 import { VIDEO_CONFIG as CHARGING_CABLE_V2_VIDEO_CONFIG } from './reels/reel-charging-cable-v2/timings';
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={BLUETOOTH_VIDEO_CONFIG.id}
+        component={ReelBluetooth}
+        durationInFrames={BLUETOOTH_VIDEO_CONFIG.durationInFrames}
+        fps={BLUETOOTH_VIDEO_CONFIG.fps}
+        width={BLUETOOTH_VIDEO_CONFIG.width}
+        height={BLUETOOTH_VIDEO_CONFIG.height}
+      />
       <Composition
         id={CHARGING_CABLE_V2_VIDEO_CONFIG.id}
         component={ReelChargingCableV2}

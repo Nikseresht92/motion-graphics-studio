@@ -21,7 +21,7 @@ import {
   clampOpts,
   overlaySvgStyle,
 } from '../props/World';
-import { CUES } from '../timings';
+import { CUES, S11_STEPS } from '../timings';
 
 const S9_DUR = CUES.s10Start - CUES.s9Start; // 171f
 const S10_DUR = CUES.s11Start - CUES.s10Start; // 225f
@@ -417,8 +417,12 @@ const Scene10WallAndRange: React.FC<{ localFrame: number; fps: number }> = ({ lo
  */
 const Scene11Recap: React.FC<{ localFrame: number; fps: number }> = ({ localFrame, fps }) => {
   const absFrame = localFrame + CUES.s11Start;
-  const activeStep = absFrame < 1845 ? 0 : absFrame < 1892 ? 1 : 2;
-  const stepTriggers = [1790 - CUES.s11Start, 1845 - CUES.s11Start, 1892 - CUES.s11Start];
+  const activeStep = absFrame < S11_STEPS.step2 ? 0 : absFrame < S11_STEPS.step3 ? 1 : 2;
+  const stepTriggers = [
+    S11_STEPS.step1 - CUES.s11Start,
+    S11_STEPS.step2 - CUES.s11Start,
+    S11_STEPS.step3 - CUES.s11Start,
+  ];
 
   const items = [
     { y: 605, n: '۱', title: 'پیدا کردن و انتخاب', sub: 'اعلام حضور هدفون در لیست گوشی', color: '#38BDF8' },

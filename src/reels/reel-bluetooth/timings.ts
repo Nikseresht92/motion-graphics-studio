@@ -1,6 +1,6 @@
 import { BGM, SFX } from '../../assets/audio';
 import type { BgmDuckWindow, SfxCue } from '../../engine';
-import { CUES } from './cues';
+import { CUES, S11_STEPS } from './cues';
 import voiceover from './voiceover.wav';
 
 export {
@@ -8,6 +8,8 @@ export {
   CAPTION_BEATS,
   CUES,
   FPS,
+  RAW_VOICEOVER_SECONDS,
+  S11_STEPS,
   TOTAL_DURATION_FRAMES,
   VIDEO_CONFIG,
   VOICEOVER_RATE,
@@ -45,8 +47,8 @@ export const SFX_CUES: SfxCue[] = [
   { id: 'bt-s9-studio', src: SFX.whoosh, from: CUES.s9Start - 5, volume: 0.22, playbackRate: 1.02 },
   { id: 'bt-s10-wall', src: SFX.pop, from: CUES.s10Start + 58, volume: 0.26, playbackRate: 0.8 },
   { id: 'bt-s10-cutoff', src: SFX.alert, from: CUES.s10Start + 150, volume: 0.19, playbackRate: 0.9 },
-  { id: 'bt-s11-step1', src: SFX.pop, from: 1790, volume: 0.2, playbackRate: 1.06 },
-  { id: 'bt-s11-step2', src: SFX.pop, from: 1845, volume: 0.21, playbackRate: 1.18 },
-  { id: 'bt-s11-step3', src: SFX.ding, from: 1892, volume: 0.23, playbackRate: 1.3 },
+  { id: 'bt-s11-step1', src: SFX.pop, from: S11_STEPS.step1, volume: 0.2, playbackRate: 1.06 },
+  { id: 'bt-s11-step2', src: SFX.pop, from: S11_STEPS.step2, volume: 0.21, playbackRate: 1.18 },
+  { id: 'bt-s11-step3', src: SFX.ding, from: S11_STEPS.step3, volume: 0.23, playbackRate: 1.3 },
   { id: 'bt-s12-cta', src: SFX.ding, from: CUES.s12Start + 26, volume: 0.22, playbackRate: 1.2 },
 ];

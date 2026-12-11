@@ -20,6 +20,8 @@ import {
 } from './reels/reel-kurzgesagt-test';
 import { ReelChargingCable } from './reels/reel-charging-cable';
 import { VIDEO_CONFIG as CHARGING_CABLE_VIDEO_CONFIG } from './reels/reel-charging-cable/timings';
+import { ReelAirplaneMode } from './reels/reel-airplane-mode';
+import { VIDEO_CONFIG as AIRPLANE_VIDEO_CONFIG } from './reels/reel-airplane-mode/timings';
 import { ReelBluetooth } from './reels/reel-bluetooth';
 import { VIDEO_CONFIG as BLUETOOTH_VIDEO_CONFIG } from './reels/reel-bluetooth/timings';
 import { ReelChargingCableV2 } from './reels/reel-charging-cable-v2';
@@ -28,6 +30,14 @@ import { VIDEO_CONFIG as CHARGING_CABLE_V2_VIDEO_CONFIG } from './reels/reel-cha
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={AIRPLANE_VIDEO_CONFIG.id}
+        component={ReelAirplaneMode}
+        durationInFrames={AIRPLANE_VIDEO_CONFIG.durationInFrames}
+        fps={AIRPLANE_VIDEO_CONFIG.fps}
+        width={AIRPLANE_VIDEO_CONFIG.width}
+        height={AIRPLANE_VIDEO_CONFIG.height}
+      />
       <Composition
         id={BLUETOOTH_VIDEO_CONFIG.id}
         component={ReelBluetooth}

@@ -376,6 +376,7 @@ export const KurzgesagtWorldStage: React.FC<{
   cameraRotate?: number;
   shake?: number;
   haloY?: number;
+  showHalo?: boolean;
   showSunbeams?: boolean;
   floorY?: number;
   children?: React.ReactNode;
@@ -388,7 +389,8 @@ export const KurzgesagtWorldStage: React.FC<{
   cameraRotate = 0,
   shake = 0,
   haloY = 890,
-  showSunbeams = true,
+  showHalo = true,
+  showSunbeams = false,
   floorY,
   children,
 }) => {
@@ -400,6 +402,8 @@ export const KurzgesagtWorldStage: React.FC<{
 
   const totalX = cameraX + breatheX + shakeX;
   const totalY = cameraY + breatheY + shakeY;
+  const showAtmosphereRibbons =
+    motif === 'twilightCity' || motif === 'petrolRadio' || motif === 'finaleHorizon';
 
   return (
     <AbsoluteFill
@@ -418,18 +422,20 @@ export const KurzgesagtWorldStage: React.FC<{
         }}
         preserveAspectRatio="none"
       >
-        <SteppedHalo
-          cx={540}
-          cy={haloY}
-          rx={840}
-          ry={840}
-          color={palette.halo}
-          innerColor={palette.haloInner}
-          opacity={0.95}
-        />
+        {showHalo ? (
+          <SteppedHalo
+            cx={540}
+            cy={haloY}
+            rx={820}
+            ry={820}
+            color={palette.halo}
+            innerColor={palette.haloInner}
+            opacity={0.72}
+          />
+        ) : null}
 
         {showSunbeams ? (
-          <g transform={`translate(540, ${haloY}) rotate(${frame * 0.14})`} opacity={0.075}>
+          <g transform={`translate(540, ${haloY}) rotate(${frame * 0.14})`} opacity={0.055}>
             {Array.from({ length: 12 }, (_, idx) => (
               <polygon
                 key={`btray-${idx}`}
@@ -441,31 +447,24 @@ export const KurzgesagtWorldStage: React.FC<{
           </g>
         ) : null}
 
-        {/* Stepped flat pill nebula ribbons kept away from top headline zone */}
-        {RIBBON_PILLS.map((r, idx) => {
-          const dx = Math.sin(frame * 0.014 + idx * 1.6) * 28 * r.speed;
-          return (
-            <g key={`btrib-${idx}`} transform={`translate(${dx}, 0)`} opacity={0.22}>
-              <rect
-                x={r.x}
-                y={r.y}
-                width={r.w}
-                height={r.h}
-                rx={r.h / 2}
-                fill={r.alt ? palette.ribbonB : palette.ribbonA}
-              />
-              <rect
-                x={r.x + r.w * 0.18}
-                y={r.y + r.h * 0.16}
-                width={r.w * 0.62}
-                height={r.h * 0.42}
-                rx={r.h * 0.21}
-                fill={palette.halo}
-                opacity={0.34}
-              />
-            </g>
-          );
-        })}
+        {/* Subtle flat atmospheric horizon clouds strictly on open-sky motifs */}
+        {showAtmosphereRibbons
+          ? RIBBON_PILLS.map((r, idx) => {
+              const dx = Math.sin(frame * 0.014 + idx * 1.6) * 28 * r.speed;
+              return (
+                <g key={`btrib-${idx}`} transform={`translate(${dx}, 0)`} opacity={0.14}>
+                  <rect
+                    x={r.x}
+                    y={r.y}
+                    width={r.w}
+                    height={r.h}
+                    rx={r.h / 2}
+                    fill={r.alt ? palette.ribbonB : palette.ribbonA}
+                  />
+                </g>
+              );
+            })
+          : null}
 
         {/* Motif-specific geometric architectural/world silhouettes */}
         {motif === 'twilightCity' ? (
@@ -537,35 +536,25 @@ export const KurzgesagtWorldStage: React.FC<{
           </g>
         ) : null}
 
-        {/* Twinkling 4-point diamond stars & tiny cosmos specks (avoiding headline band y 270..470 center) */}
-        {BG_STARS.map((s, idx) => {
-          if (s.y > 260 && s.y < 485 && s.x > 160 && s.x < 920) {
-            return null;
-          }
-          const tw = 0.3 + 0.7 * Math.sin(frame * 0.11 + s.phase);
-          if (s.isDiamond) {
-            const d = s.r * (0.85 + tw * 0.45);
-            const m = d * 0.25;
-            return (
-              <path
-                key={`btst-${idx}`}
-                d={`M ${s.x} ${s.y - d} L ${s.x + m} ${s.y - m} L ${s.x + d} ${s.y} L ${s.x + m} ${s.y + m} L ${s.x} ${s.y + d} L ${s.x - m} ${s.y + m} L ${s.x - d} ${s.y} L ${s.x - m} ${s.y - m} Z`}
-                fill={idx % 2 === 0 ? '#FEF08A' : '#FFFFFF'}
-                opacity={tw * 0.62}
-              />
-            );
-          }
-          return (
-            <circle
-              key={`btst-${idx}`}
-              cx={s.x}
-              cy={s.y}
-              r={s.r * 0.55}
-              fill="#FFFFFF"
-              opacity={tw * 0.48}
-            />
-          );
-        })}
+        {/* Subtle pinpoint dust specks only on open atmospheric motifs (zero AI 4-point sparkles!) */}
+        {showAtmosphereRibbons
+          ? BG_STARS.map((s, idx) => {
+              if (s.y > 260 && s.y < 485 && s.x > 160 && s.x < 920) {
+                return null;
+              }
+              const tw = 0.35 + 0.65 * Math.sin(frame * 0.1 + s.phase);
+              return (
+                <circle
+                  key={`btst-${idx}`}
+                  cx={s.x}
+                  cy={s.y}
+                  r={s.r * 0.4}
+                  fill="#FFFFFF"
+                  opacity={tw * 0.32}
+                />
+              );
+            })
+          : null}
 
         {floorY !== undefined && palette.floor ? (
           <g>
@@ -797,16 +786,17 @@ export const CaptionOverlay: React.FC = () => {
     return null;
   }
   const local = Math.max(0, frame - active.start);
-  const enter = spring({ frame: local, fps, config: { damping: 14, stiffness: 215 } });
-  const exit = interpolate(frame, [active.end - 5, active.end], [1, 0], clampOpts);
+  const enter = spring({ frame: local, fps, config: { damping: 18, stiffness: 320 } });
+  const textFadeIn = interpolate(local, [0, 3], [0, 1], clampOpts);
+  const textFadeOut = interpolate(frame, [active.end - 2, active.end], [1, 0], clampOpts);
 
   return (
-    <div style={{ ...captionScrimStyle, opacity: exit }}>
+    <div style={captionScrimStyle}>
       <p
         style={{
           ...captionTextStyle,
-          opacity: clamp(enter * exit, 0, 1),
-          transform: `translateY(${interpolate(enter, [0, 1], [16, 0])}px)`,
+          opacity: clamp(Math.min(textFadeIn, textFadeOut), 0, 1),
+          transform: `translateY(${interpolate(enter, [0, 1], [10, 0])}px)`,
         }}
       >
         {active.caption}

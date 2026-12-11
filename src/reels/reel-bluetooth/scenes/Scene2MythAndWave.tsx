@@ -3,7 +3,6 @@ import { Easing, interpolate, spring } from 'remotion';
 import { DEFAULT_MONO_FAMILY, clamp } from '../../../engine';
 import { KurzgesagtHeadline } from '../props/Characters';
 import {
-  DiamondSparkles,
   KurzgesagtBtDefs,
   KurzgesagtWorldStage,
   PopBurst,
@@ -258,29 +257,43 @@ const IsometricFlagshipPhone: React.FC<{
           />
         </g>
 
-        {/* Live Animated Digital Audio / RF Waveform Visualizer Bars */}
+        {/* Expressive Reactive Face on Phone Display (matches user's favorite Kurzgesagt charm) */}
         <g transform="translate(-3, 52)">
-          <rect x={-64} y={-34} width={128} height={68} rx={14} fill="#071033" stroke="#1E40AF" strokeWidth={2} />
+          <circle cx={-32} cy={-6} r={10} fill="#FFFFFF" />
+          <circle cx={-30} cy={-6} r={5.5} fill="#090D24" />
+          <circle cx={-33} cy={-9} r={2.2} fill="#FFFFFF" />
+          <circle cx={32} cy={-6} r={10} fill="#FFFFFF" />
+          <circle cx={34} cy={-6} r={5.5} fill="#090D24" />
+          <circle cx={31} cy={-9} r={2.2} fill="#FFFFFF" />
+          <ellipse cx={-48} cy={8} rx={9} ry={5} fill="#FB7185" opacity={0.45} />
+          <ellipse cx={48} cy={8} rx={9} ry={5} fill="#FB7185" opacity={0.45} />
+          {recoil > 0.15 ? (
+            <ellipse cx={0} cy={14} rx={11} ry={13} fill="#FB7185" stroke="#090D24" strokeWidth={3.5} />
+          ) : (
+            <path d="M -16 10 Q 0 24 16 10" fill="none" stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" />
+          )}
+        </g>
+
+        {/* Live Animated Digital Audio / RF Waveform Visualizer Strip */}
+        <g transform="translate(-3, 118)">
           {[-44, -28, -12, 4, 20, 36].map((bx, i) => {
-            const h = 14 + Math.abs(Math.sin(barPhase + i * 0.9)) * 34;
+            const h = 10 + Math.abs(Math.sin(barPhase + i * 0.9)) * 22;
             return (
               <rect
                 key={`wf-${i}`}
                 x={bx}
                 y={-h / 2}
-                width={9}
+                width={8}
                 height={h}
-                rx={4.5}
+                rx={4}
                 fill={i % 2 === 0 ? '#38BDF8' : '#FEF08A'}
-                opacity={0.92}
+                opacity={0.9}
               />
             );
           })}
         </g>
 
-        {/* Subtle RF Hardware Chip Telemetry Bar at bottom of screen */}
-        <rect x={-58} y={114} width={110} height={10} rx={5} fill="#1E3A8A" />
-        <rect x={-58} y={114} width={68} height={10} rx={5} fill="#22D3EE" opacity={0.85} />
+        {/* Subtle home bar indicator */}
         <rect x={-28} y={154} width={56} height={5} rx={2.5} fill="#60A5FA" opacity={0.5} />
 
         {/* Directional stipple shadow along right bevel */}
@@ -386,12 +399,21 @@ const SculptedStudioEarbud: React.FC<{
       <g transform="translate(46, -128) rotate(36)">
         <rect x={-22} y={-5.5} width={44} height={11} rx={5.5} fill="#475569" />
         <rect x={-18} y={-3} width={36} height={6} rx={3} fill="#1E293B" />
-        <line x1={-12} y1={0} x2={12} y2={0} stroke="#38BDF8" strokeWidth={2} strokeDasharray="3 4" opacity={0.78} />
       </g>
-      {/* Subtle Low-Contrast Optical Wear-Sensor Ring near Lower Neck */}
-      <circle cx={-10} cy={-20} r={7.5} fill="#CBD5E1" opacity={0.85} />
-      <circle cx={-10} cy={-20} r={4.5} fill="#64748B" opacity={0.75} />
-      <circle cx={-11.5} cy={-21.5} r={1.6} fill="#E2E8F0" opacity={0.8} />
+      {/* Expressive Kurzgesagt Face on Sculpted Ceramic Earbud */}
+      <g transform="translate(4, -76)">
+        <circle cx={-26} cy={-6} r={10} fill="#0F172A" />
+        <circle cx={-29} cy={-9} r={3.5} fill="#FFFFFF" />
+        <circle cx={26} cy={-6} r={10} fill="#0F172A" />
+        <circle cx={23} cy={-9} r={3.5} fill="#FFFFFF" />
+        <ellipse cx={-40} cy={9} rx={9} ry={5} fill="#FB7185" opacity={0.48} />
+        <ellipse cx={40} cy={9} rx={9} ry={5} fill="#FB7185" opacity={0.48} />
+        {recoil > 0.15 ? (
+          <ellipse cx={0} cy={14} rx={10} ry={12} fill="#FB7185" stroke="#0F172A" strokeWidth={3.5} />
+        ) : (
+          <path d="M -14 10 Q 0 22 14 10" fill="none" stroke="#0F172A" strokeWidth={4.8} strokeLinecap="round" />
+        )}
+      </g>
     </g>
   );
 };
@@ -1053,25 +1075,26 @@ const IsometricCityRadioDiorama: React.FC<{
       <IsoLamp u={242} v={148} />
       <IsoLamp u={148} v={242} />
 
-      {/* 8. CRISP TECHNICAL RANGE SCALE BAR BELOW THE ISOMETRIC ISLAND (Safely above y>=1450 captions!) */}
+      {/* 8. CRISP ARCHITECTURAL DIMENSION BAR (Unboxed — zero pill enclosure!) */}
       <g transform="translate(540, 1412)" opacity={clamp(domeEnter, 0, 1)}>
-        <line x1={-250} y1={0} x2={250} y2={0} stroke="#5EEAD4" strokeWidth={4} strokeDasharray="12 10" opacity={0.85} />
-        <line x1={-250} y1={-14} x2={-250} y2={14} stroke="#5EEAD4" strokeWidth={5} strokeLinecap="round" />
-        <line x1={250} y1={-14} x2={250} y2={14} stroke="#5EEAD4" strokeWidth={5} strokeLinecap="round" />
-        <circle cx={-250} cy={0} r={5.5} fill="#FEF08A" />
-        <circle cx={250} cy={0} r={5.5} fill="#FEF08A" />
+        <line x1={-268} y1={0} x2={-150} y2={0} stroke="#5EEAD4" strokeWidth={3.5} strokeDasharray="10 8" opacity={0.82} />
+        <line x1={150} y1={0} x2={268} y2={0} stroke="#5EEAD4" strokeWidth={3.5} strokeDasharray="10 8" opacity={0.82} />
+        <line x1={-268} y1={-14} x2={-268} y2={14} stroke="#5EEAD4" strokeWidth={4.5} strokeLinecap="round" />
+        <line x1={268} y1={-14} x2={268} y2={14} stroke="#5EEAD4" strokeWidth={4.5} strokeLinecap="round" />
+        <circle cx={-268} cy={0} r={5} fill="#FEF08A" />
+        <circle cx={268} cy={0} r={5} fill="#FEF08A" />
 
-        <rect x={-152} y={-25} width={304} height={50} rx={22} fill="#061D36" stroke="#5EEAD4" strokeWidth={3.8} />
         <text
           x={0}
           y={9}
           textAnchor="middle"
           fontFamily={DEFAULT_MONO_FAMILY}
-          fontSize={25}
+          fontSize={27}
           fontWeight={800}
           fill="#FEF08A"
           direction="ltr"
           unicodeBidi="isolate"
+          style={{ filter: 'drop-shadow(0 4px 0 rgba(4, 12, 32, 0.95))' }}
         >
           2.4 GHz · ~10 m
         </text>
@@ -1129,7 +1152,8 @@ export const Scene2MythAndWave: React.FC<{ localFrame: number; fps: number }> = 
       cameraScale={camScale}
       shake={slashShake}
       haloY={920}
-      showSunbeams={waveShift < 0.5}
+      showHalo={false}
+      showSunbeams={false}
     >
       <svg viewBox="0 0 1080 1920" style={{ ...overlaySvgStyle, overflow: 'visible' }}>
         <KurzgesagtBtDefs prefix="btS2" />
@@ -1215,11 +1239,6 @@ export const Scene2MythAndWave: React.FC<{ localFrame: number; fps: number }> = 
 
         <PopBurst x={538} y={895} localFrame={localFrame - slashStart} color="#FACC15" secondary="#FB7185" radius={185} />
         <PopBurst x={540} y={1020} localFrame={localFrame - (shiftStart + 14)} color="#5EEAD4" secondary="#FEF08A" radius={235} />
-
-        <DiamondSparkles
-          frame={localFrame}
-          points={waveShift < 0.5 ? [[135, 560], [925, 550], [540, 1175]] : [[148, 492], [920, 504]]}
-        />
 
         {/* Crisp Editorial Top Headline synced cleanly to Beat 2A & Beat 2B */}
         {waveShift < 0.5 ? (

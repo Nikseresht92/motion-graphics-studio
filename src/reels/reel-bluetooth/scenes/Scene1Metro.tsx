@@ -3,7 +3,6 @@ import { Easing, interpolate, spring } from 'remotion';
 import { DEFAULT_FONT_FAMILY, clamp } from '../../../engine';
 import { KurzgesagtEarbud, KurzgesagtHeadline } from '../props/Characters';
 import {
-  DiamondSparkles,
   KurzgesagtBtDefs,
   KurzgesagtWorldStage,
   PopBurst,
@@ -962,42 +961,46 @@ export const Scene1Metro: React.FC<{ localFrame: number; fps: number }> = ({ loc
             />
           </g>
 
-          {/* Clean golden tag cleanly clear ABOVE the rotating outer tick ring (zero tick overlap!) */}
-          <g transform="translate(0, -180)">
-            <rect x={-90} y={-23} width={180} height={46} rx={21} fill="#09123B" stroke="#FACC15" strokeWidth={4.5} />
+          {/* Clean unboxed editorial pointer label ABOVE the rotating outer tick ring */}
+          <g transform="translate(0, -178)">
             <text
               x={0}
-              y={9}
+              y={4}
               textAnchor="middle"
               fontFamily={DEFAULT_FONT_FAMILY}
-              fontSize={25}
+              fontSize={30}
               fontWeight={900}
               fill="#FEF08A"
               direction="rtl"
+              style={{ filter: 'drop-shadow(0 4px 0 rgba(9, 13, 54, 0.96))' }}
             >
               هدفون تو
             </text>
+            <line x1={-42} y1={16} x2={42} y2={16} stroke="#FACC15" strokeWidth={3.5} strokeLinecap="round" opacity={0.85} />
           </g>
         </g>
 
-        {/* Neighbor earbuds tag cleanly floating above both neighbors with accurate earbud pointer brackets */}
+        {/* Neighbor earbuds unboxed editorial callout floating above both neighbors */}
         {localFrame >= 52 ? (
           <g
-            transform="translate(766, 810)"
+            transform="translate(766, 816)"
             opacity={interpolate(localFrame, [52, 72], [0, 1], clampOpts)}
           >
             {/* Accurate dotted pointer lines landing directly on both neighbors' glowing earbuds */}
-            <path d="M -88 26 L -91 96 M 118 26 L 135 96" fill="none" stroke="#FB7185" strokeWidth={4} strokeDasharray="8 8" strokeLinecap="round" opacity={0.85} />
-            <rect x={-152} y={-25} width={304} height={50} rx={23} fill="#1A0B3B" stroke="#FB7185" strokeWidth={4.5} />
+            <path d="M -88 18 L -91 90 M 118 18 L 135 90" fill="none" stroke="#FB7185" strokeWidth={3.5} strokeDasharray="8 8" strokeLinecap="round" opacity={0.88} />
+            <circle cx={-88} cy={18} r={4.5} fill="#FB7185" />
+            <circle cx={118} cy={18} r={4.5} fill="#FB7185" />
+            <line x1={-88} y1={18} x2={118} y2={18} stroke="#FB7185" strokeWidth={3} opacity={0.7} />
             <text
-              x={0}
-              y={9}
+              x={15}
+              y={4}
               textAnchor="middle"
               fontFamily={DEFAULT_FONT_FAMILY}
-              fontSize={25}
+              fontSize={29}
               fontWeight={900}
               fill="#FFE4E6"
               direction="rtl"
+              style={{ filter: 'drop-shadow(0 4px 0 rgba(16, 8, 42, 0.96))' }}
             >
               هدفون‌های بغل‌دستی
             </text>
@@ -1023,7 +1026,6 @@ export const Scene1Metro: React.FC<{ localFrame: number; fps: number }> = ({ loc
         </g>
 
         <PopBurst x={258} y={668} localFrame={localFrame - 20} color="#FACC15" secondary="#38BDF8" radius={175} />
-        <DiamondSparkles frame={localFrame} points={[[95, 518], [935, 515], [472, 870]]} />
         <KurzgesagtHeadline text="کدوم هدفون؟" size={86} y={315} scale={clamp(heroIn, 0, 1.04)} />
       </svg>
     </KurzgesagtWorldStage>

@@ -25,9 +25,9 @@ const Scene4TakeoffBoost: React.FC = () => {
     easing: Easing.inOut(Easing.cubic),
   });
 
-  const jetX = interpolate(frame, [0, takeoffStart, 235], [220, 420, 770], clampOpts);
-  const jetY = interpolate(takeoffT, [0, 1], [1075, 540], clampOpts);
-  const jetPitch = interpolate(takeoffT, [0, 0.25, 1], [0, -22, -18], clampOpts);
+  const jetX = interpolate(frame, [0, takeoffStart, 235], [220, 445, 790], clampOpts);
+  const jetY = interpolate(takeoffT, [0, 1], [1075, 700], clampOpts);
+  const jetPitch = interpolate(takeoffT, [0, 0.25, 1], [0, -20, -16], clampOpts);
   const gearProgress = interpolate(takeoffT, [0.15, 0.55], [1, 0], clampOpts);
 
   const cutawayEnter = spring({
@@ -86,7 +86,7 @@ const Scene4TakeoffBoost: React.FC = () => {
             strokeDashoffset={frame * 7}
             opacity={0.75}
           />
-          <rect x={-40} y={1226} width={1160} height={360} fill="#082E42" />
+          <rect x={-40} y={1226} width={1160} height={820} fill="#082E42" />
         </g>
 
         {/* Billowing Kurzgesagt Runway Tire-Smoke Puffs at Liftoff! */}
@@ -136,33 +136,33 @@ const Scene4TakeoffBoost: React.FC = () => {
           showContrail={takeoffT > 0.1}
         />
 
-        {/* Cutaway Loupe: Phone pushing Maximum RF Search Power cleanly above climbing jet */}
+        {/* Cutaway Loupe: Phone pushing Maximum RF Search Power cleanly clear of climbing jet */}
         {cutawayEnter > 0.02 ? (
           <g>
             <line
               x1={jetX - 18}
-              y1={jetY - 10}
-              x2={395}
-              y2={752}
+              y1={jetY - 12}
+              x2={355}
+              y2={585}
               stroke="#FEF08A"
               strokeWidth={4}
               strokeDasharray="10 10"
               opacity={0.82 * cutawayEnter}
             />
-            <circle cx={jetX - 18} cy={jetY - 10} r={9} fill="#FEF08A" opacity={cutawayEnter} />
+            <circle cx={jetX - 18} cy={jetY - 12} r={9} fill="#FEF08A" opacity={cutawayEnter} />
 
             {powerPct >= 99 ? (
               <PopBurst
-                x={310}
-                y={620}
+                x={275}
+                y={472}
                 localFrame={frame - (takeoffStart + 108)}
                 color="#FB923C"
                 secondary="#FACC15"
-                radius={255}
+                radius={235}
               />
             ) : null}
 
-            <g transform={`translate(310, 620) scale(${cutawayEnter})`}>
+            <g transform={`translate(275, 472) scale(${cutawayEnter})`}>
               {[0, 1, 2].map((i) => {
                 const prog = ((frame * 0.06 + i * 0.33) % 1 + 1) % 1;
                 return (
@@ -170,17 +170,17 @@ const Scene4TakeoffBoost: React.FC = () => {
                     key={`maxrf-${i}`}
                     cx={0}
                     cy={0}
-                    r={170 + prog * 230}
+                    r={154 + prog * 210}
                     fill="none"
                     stroke={powerPct > 85 ? '#FB923C' : '#FACC15'}
-                    strokeWidth={6.5 * (1 - prog)}
-                    opacity={(1 - prog) * 0.82}
+                    strokeWidth={6 * (1 - prog)}
+                    opacity={(1 - prog) * 0.8}
                   />
                 );
               })}
 
-              <circle cx={0} cy={0} r={182} fill="#0A1B3F" />
-              <circle cx={0} cy={0} r={170} fill="#112A5C" stroke="#FACC15" strokeWidth={8} />
+              <circle cx={0} cy={0} r={168} fill="#0A1B3F" />
+              <circle cx={0} cy={0} r={156} fill="#112A5C" stroke="#FACC15" strokeWidth={8} />
 
               <KurzgesagtPhone
                 x={-20}
@@ -196,23 +196,23 @@ const Scene4TakeoffBoost: React.FC = () => {
                 stipplePrefix="airS4"
               />
 
-              {/* Punchy numeric MAX gauge right inside the cutaway */}
-              <g transform="translate(88, 6)">
-                <rect x={-12} y={-88} width={24} height={176} rx={12} fill="#081430" />
+              {/* Punchy numeric MAX gauge centered cleanly inside the cutaway */}
+              <g transform="translate(82, 4)">
+                <rect x={-11} y={-72} width={22} height={144} rx={11} fill="#081430" />
                 <rect
-                  x={-10}
-                  y={86 - (powerPct / 100) * 172}
-                  width={20}
-                  height={(powerPct / 100) * 172}
-                  rx={10}
+                  x={-9}
+                  y={70 - (powerPct / 100) * 140}
+                  width={18}
+                  height={(powerPct / 100) * 140}
+                  rx={9}
                   fill={powerPct > 80 ? '#F43F5E' : '#FACC15'}
                 />
                 <text
                   x={0}
-                  y={-102}
+                  y={-84}
                   textAnchor="middle"
                   fill="#FEF08A"
-                  fontSize={24}
+                  fontSize={22}
                   fontWeight={900}
                   fontFamily={DEFAULT_MONO_FAMILY}
                   direction="ltr"
@@ -221,10 +221,10 @@ const Scene4TakeoffBoost: React.FC = () => {
                 </text>
                 <text
                   x={0}
-                  y={122}
+                  y={104}
                   textAnchor="middle"
                   fill={powerPct > 85 ? '#FDA4AF' : '#FFFFFF'}
-                  fontSize={28}
+                  fontSize={26}
                   fontWeight={900}
                   fontFamily={DEFAULT_FONT_FAMILY}
                   style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -389,7 +389,7 @@ const Scene5TowerCongestion: React.FC = () => {
               opacity={0.75}
             />
           ))}
-          <rect x={-40} y={1210} width={1160} height={350} fill="#07273B" />
+          <rect x={-40} y={1210} width={1160} height={820} fill="#07273B" />
 
           {GROUND_TOWERS.map((tower) => (
             <CellTower

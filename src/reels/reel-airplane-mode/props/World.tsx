@@ -107,13 +107,13 @@ export const AIR_PALETTES: Record<AirWorldMotif, AirWorldPalette> = {
     moteColor: '#E0F2FE',
   },
   goldenHorizon: {
-    top: '#0F3D5E',
-    mid: '#1B6B7F',
-    bottom: '#C96D4B',
-    halo: '#FDBA74',
+    top: '#0B2447',
+    mid: '#155078',
+    bottom: '#0C1E3E',
+    halo: '#38BDF8',
     haloInner: '#FEF08A',
-    cloudA: '#3B8296',
-    cloudB: '#E08C63',
+    cloudA: '#1E648E',
+    cloudB: '#3887B0',
     moteColor: '#FEF08A',
   },
   cabinSeatback: {
@@ -345,15 +345,20 @@ export const AirplaneWorldStage: React.FC<{
         }}
         preserveAspectRatio="none"
       >
+        <defs>
+          <radialGradient id={`airAtmoWash-${motif}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={palette.haloInner} stopOpacity={0.14} />
+            <stop offset="45%" stopColor={palette.halo} stopOpacity={0.1} />
+            <stop offset="100%" stopColor={palette.halo} stopOpacity={0} />
+          </radialGradient>
+        </defs>
         {showHalo ? (
-          <SteppedHalo
+          <ellipse
             cx={540}
             cy={haloY}
-            rx={760}
-            ry={760}
-            color={palette.halo}
-            innerColor={palette.haloInner}
-            opacity={0.64}
+            rx={680}
+            ry={620}
+            fill={`url(#airAtmoWash-${motif})`}
           />
         ) : null}
 

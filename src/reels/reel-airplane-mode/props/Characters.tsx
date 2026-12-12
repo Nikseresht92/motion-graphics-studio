@@ -262,15 +262,71 @@ export const KurzgesagtJet: React.FC<{
       {/* Coral accent cheatline */}
       <rect x={-166} y={9} width={332} height={7} rx={3.5} fill="#F43F5E" />
 
-      {/* Cockpit windshield glass */}
-      <path
-        d="M 164 -24 L 210 -12 C 218 -8 220 0 212 4 L 164 4 C 156 4 156 -24 164 -24 Z"
-        fill="#0F2654"
-      />
-      <path d="M 170 -20 L 200 -11 L 194 -4 L 168 -10 Z" fill="#38BDF8" opacity={0.55} />
+      {/* Cockpit windshield glass — transforms into expressive readable cartoon eyes when showFace is true */}
+      {showFace ? (
+        <g>
+          {/* Oversized dark sapphire visor frame */}
+          <path
+            d="M 142 -28 L 214 -12 C 224 -8 225 4 214 8 L 146 8 C 134 8 132 -28 142 -28 Z"
+            fill="#0F2654"
+          />
+          {mood === 'panicked' ? (
+            <g>
+              {/* Big wide panicked cartoon eyes right inside windshield */}
+              <circle cx={166} cy={-10} r={13.5} fill="#FFFFFF" />
+              <circle cx={197} cy={-5} r={12.5} fill="#FFFFFF" />
+              <circle cx={168 + Math.sin(frame * 1.9) * 2.2} cy={-9 + Math.cos(frame * 2.2) * 2} r={5.2} fill="#13103D" />
+              <circle cx={199 + Math.sin(frame * 1.9 + 1.5) * 2.2} cy={-4 + Math.cos(frame * 2.2 + 1) * 2} r={4.8} fill="#13103D" />
+              <circle cx={165} cy={-12} r={2.2} fill="#FFFFFF" />
+              <circle cx={196} cy={-7} r={2.0} fill="#FFFFFF" />
+              {/* Worried golden brows */}
+              <line x1={152} y1={-25} x2={176} y2={-28} stroke="#FACC15" strokeWidth={4.2} strokeLinecap="round" />
+              <line x1={188} y1={-22} x2={210} y2={-15} stroke="#FACC15" strokeWidth={4.2} strokeLinecap="round" />
+              {/* Wavy panicked nose mouth */}
+              <path
+                d="M 184 26 Q 192 18 200 26 Q 208 18 216 26"
+                fill="none"
+                stroke="#E11D48"
+                strokeWidth={4.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          ) : mood === 'proud' ? (
+            <g>
+              {/* Happy curved proud eyes inside windshield */}
+              <path d="M 154 -8 Q 167 -22 180 -8" fill="none" stroke="#FFFFFF" strokeWidth={5.2} strokeLinecap="round" />
+              <path d="M 188 -4 Q 199 -17 210 -4" fill="none" stroke="#FFFFFF" strokeWidth={5.2} strokeLinecap="round" />
+              {/* Big cheerful nose smile */}
+              <path d="M 184 22 Q 200 35 216 22" fill="none" stroke="#13103D" strokeWidth={4.8} strokeLinecap="round" />
+            </g>
+          ) : (
+            <g>
+              {/* Cheerful catchlight eyes inside windshield */}
+              <circle cx={167} cy={-9} r={11.5} fill="#FFFFFF" />
+              <circle cx={197} cy={-5} r={10.5} fill="#FFFFFF" />
+              <circle cx={170} cy={-8} r={5.4} fill="#13103D" />
+              <circle cx={200} cy={-4} r={5.0} fill="#13103D" />
+              <circle cx={166} cy={-12} r={2.8} fill="#FFFFFF" />
+              <circle cx={196} cy={-8} r={2.5} fill="#FFFFFF" />
+              <path d="M 184 21 Q 200 34 216 21" fill="none" stroke="#13103D" strokeWidth={4.6} strokeLinecap="round" />
+            </g>
+          )}
+          {/* Rosy cheek blush below windshield */}
+          <ellipse cx={162} cy={19} rx={11} ry={6} fill="#FB7185" opacity={0.48} />
+        </g>
+      ) : (
+        <g>
+          <path
+            d="M 164 -24 L 210 -12 C 218 -8 220 0 212 4 L 164 4 C 156 4 156 -24 164 -24 Z"
+            fill="#0F2654"
+          />
+          <path d="M 170 -20 L 200 -11 L 194 -4 L 168 -10 Z" fill="#38BDF8" opacity={0.55} />
+        </g>
+      )}
 
       {/* Cabin passenger windows */}
-      {Array.from({ length: 10 }, (_, idx) => (
+      {Array.from({ length: showFace ? 9 : 10 }, (_, idx) => (
         <rect
           key={`jw-${idx}`}
           x={-122 + idx * 26}
@@ -281,7 +337,7 @@ export const KurzgesagtJet: React.FC<{
           fill="#15326B"
         />
       ))}
-      {Array.from({ length: 10 }, (_, idx) => (
+      {Array.from({ length: showFace ? 9 : 10 }, (_, idx) => (
         <rect
           key={`jwg-${idx}`}
           x={-119 + idx * 26}
@@ -293,13 +349,6 @@ export const KurzgesagtJet: React.FC<{
           opacity={0.78}
         />
       ))}
-
-      {/* Optional cute cartoon nose face (for comedic Hook beat) */}
-      {showFace ? (
-        <g transform="translate(182, 20) scale(0.36)">
-          <KurzgesagtFace mood={mood} frame={frame} darkSurface={false} />
-        </g>
-      ) : null}
 
       {/* Near foreground swept wing */}
       <path d="M 48 16 L -54 96 L -102 96 L -38 16 Z" fill="#D5E4F7" />

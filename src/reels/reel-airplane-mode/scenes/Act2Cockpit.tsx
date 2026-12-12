@@ -29,9 +29,9 @@ const Scene2CarSpeaker: React.FC = () => {
     easing: Easing.inOut(Easing.cubic),
   });
   const cameraScale = isBuzzing
-    ? 1.17 + Math.sin(buzzLocal * 0.4) * 0.015
-    : interpolate(dollyT, [0, 1], [1.0, 1.15], clampOpts);
-  const cameraY = interpolate(dollyT, [0, 1], [0, -72], clampOpts);
+    ? 1.15 + Math.sin(buzzLocal * 0.4) * 0.014
+    : interpolate(dollyT, [0, 1], [1.0, 1.13], clampOpts);
+  const cameraY = interpolate(dollyT, [0, 1], [0, 44], clampOpts);
 
   const phoneEnter = spring({ frame: Math.max(0, frame - 8), fps, config: { damping: 15, stiffness: 155 } });
   const phoneX = interpolate(phoneEnter, [0, 1], [-120, 325], clampOpts);
@@ -53,36 +53,81 @@ const Scene2CarSpeaker: React.FC = () => {
       <svg viewBox="0 0 1080 1920" style={overlaySvgStyle}>
         <KurzgesagtAirDefs prefix="airS2" />
 
-        {/* Windshield twilight road horizon */}
-        <g opacity={0.6}>
-          <path d="M 0 760 L 1080 760 L 1080 860 L 0 860 Z" fill="#2A1242" />
-          <polygon points="480,760 600,760 760,920 320,920" fill="#1F1238" />
+        {/* Sculpted Car Interior Windshield + Dusk Highway Horizon */}
+        <g>
+          {/* Warm sunset twilight glow behind distant mountain silhouette */}
+          <ellipse cx={540} cy={765} rx={340} ry={175} fill="#FB923C" opacity={0.22} />
+          <ellipse cx={540} cy={765} rx={210} ry={115} fill="#FDE047" opacity={0.18} />
+          <path
+            d="M -40 765 Q 180 680 390 740 T 820 710 T 1120 755 L 1120 885 L -40 885 Z"
+            fill="#2B144A"
+          />
+          <path
+            d="M -40 788 Q 290 735 560 778 T 1120 760 L 1120 890 L -40 890 Z"
+            fill="#1D0E38"
+          />
+          {/* Perspective dusk highway vanishing smoothly to horizon */}
+          <polygon points="486,770 594,770 810,930 270,930" fill="#170C30" />
+          <line x1={486} y1={770} x2={270} y2={930} stroke="#6D28D9" strokeWidth={4} opacity={0.45} />
+          <line x1={594} y1={770} x2={810} y2={930} stroke="#6D28D9" strokeWidth={4} opacity={0.45} />
           <line
             x1={540}
-            y1={768}
+            y1={776}
             x2={540}
-            y2={910}
+            y2={920}
             stroke="#FDE047"
-            strokeWidth={5}
+            strokeWidth={5.5}
             strokeDasharray="18 18"
-            strokeDashoffset={-frame * 5}
+            strokeDashoffset={-frame * 5.5}
+            opacity={0.85}
           />
-          <circle cx={540} cy={752} r={92} fill="#FB923C" opacity={0.45} />
+
+          {/* Passing warm roadside streetlights on right */}
+          {[0, 1, 2].map((l) => {
+            const p = ((frame * 0.035 + l * 0.33) % 1 + 1) % 1;
+            const lx = 610 + p * 310;
+            const ly = 758 + p * 85;
+            return (
+              <g key={`sl-${l}`} opacity={Math.sin(p * Math.PI) * 0.78}>
+                <circle cx={lx} cy={ly} r={6 + p * 12} fill="#FDE047" opacity={0.32} />
+                <circle cx={lx} cy={ly} r={3 + p * 4} fill="#FEF9C3" />
+              </g>
+            );
+          })}
+
+          {/* Car Windshield A-Pillars & Overhead Rearview Mirror (clears 1·2·3 notch at every zoom) */}
+          <path d="M -80 -180 L 1160 -180 L 1160 278 Q 540 248 -80 278 Z" fill="#120B2B" />
+          <polygon points="-80,248 102,248 28,890 -80,890" fill="#120B2B" />
+          <polygon points="1160,248 978,248 1052,890 1160,890" fill="#120B2B" />
+          <rect x={530} y={258} width={20} height={82} fill="#0B071F" />
+          <rect x={445} y={332} width={190} height={46} rx={18} fill="#1E1547" stroke="#0B071F" strokeWidth={8} />
+          <rect x={460} y={344} width={160} height={22} rx={9} fill="#3B1D63" opacity={0.65} />
         </g>
 
-        {/* Sculpted Full-Bleed Car Dashboard Architecture */}
+        {/* Sculpted Full-Bleed Car Dashboard extending cleanly all the way past bottom of frame */}
         <g>
-          <path d="M -40 890 Q 540 820 1120 890 L 1120 1560 L -40 1560 Z" fill="#231645" />
-          <path d="M -40 890 Q 540 820 1120 890 L 1120 924 Q 540 854 -40 924 Z" fill="#4A2B7A" opacity={0.7} />
-          <rect x={48} y={960} width={984} height={415} rx={36} fill="#160D33" />
-          <rect x={48} y={960} width={984} height={18} rx={9} fill="#312061" opacity={0.65} />
+          {/* Upper curved dashboard cowl */}
+          <path d="M -40 895 Q 540 822 1120 895 L 1120 2020 L -40 2020 Z" fill="#211442" />
+          <path d="M -40 895 Q 540 822 1120 895 L 1120 928 Q 540 855 -40 928 Z" fill="#4C2D82" opacity={0.72} />
+
+          {/* Subtle Driver Steering Wheel Rim peeking on far left for instant car recognition */}
+          <g opacity={0.85}>
+            <circle cx={62} cy={1045} r={168} fill="none" stroke="#110A29" strokeWidth={28} />
+            <circle cx={62} cy={1045} r={168} fill="none" stroke="#312061" strokeWidth={6} opacity={0.6} />
+          </g>
+
+          {/* Center Dashboard Fascia Panel */}
+          <rect x={68} y={962} width={944} height={420} rx={36} fill="#150C32" />
+          <rect x={68} y={962} width={944} height={16} rx={8} fill="#312061" opacity={0.65} />
+          {/* Lower console trim shelf extending behind captions */}
+          <rect x={140} y={1402} width={800} height={580} rx={32} fill="#11092A" opacity={0.7} />
 
           {/* Left Car Stereo Deck */}
-          <g transform="translate(86, 1020)">
-            <rect x={0} y={0} width={450} height={275} rx={24} fill="#1E1547" />
-            <rect x={28} y={26} width={394} height={74} rx={12} fill="#0C0A24" />
+          <g transform="translate(104, 1022)">
+            <rect x={0} y={0} width={442} height={275} rx={24} fill="#1E1547" />
+            <rect x={26} y={26} width={390} height={74} rx={12} fill="#0C0A24" />
             <text
-              x={225}
+              x={221}
               y={74}
               textAnchor="middle"
               fill={isBuzzing ? '#FB7185' : '#FACC15'}
@@ -93,13 +138,13 @@ const Scene2CarSpeaker: React.FC = () => {
             >
               {isBuzzing ? '!! STATIC !!' : 'FM  98.4 MHz'}
             </text>
-            <circle cx={88} cy={190} r={44} fill="#110B2E" stroke="#6366F1" strokeWidth={5} />
-            <circle cx={88} cy={190} r={24} fill="#312E81" />
-            <line x1={88} y1={190} x2={106} y2={174} stroke="#FACC15" strokeWidth={5} strokeLinecap="round" />
+            <circle cx={86} cy={190} r={44} fill="#110B2E" stroke="#6366F1" strokeWidth={5} />
+            <circle cx={86} cy={190} r={24} fill="#312E81" />
+            <line x1={86} y1={190} x2={104} y2={174} stroke="#FACC15" strokeWidth={5} strokeLinecap="round" />
 
-            <circle cx={362} cy={190} r={44} fill="#110B2E" stroke="#6366F1" strokeWidth={5} />
-            <circle cx={362} cy={190} r={24} fill="#312E81" />
-            <line x1={362} y1={190} x2={344} y2={172} stroke="#38BDF8" strokeWidth={5} strokeLinecap="round" />
+            <circle cx={356} cy={190} r={44} fill="#110B2E" stroke="#6366F1" strokeWidth={5} />
+            <circle cx={356} cy={190} r={24} fill="#312E81" />
+            <line x1={356} y1={190} x2={338} y2={172} stroke="#38BDF8" strokeWidth={5} strokeLinecap="round" />
 
             {[0, 1, 2, 3, 4, 5].map((bar) => {
               const h = isBuzzing
@@ -108,7 +153,7 @@ const Scene2CarSpeaker: React.FC = () => {
               return (
                 <rect
                   key={`eq-${bar}`}
-                  x={156 + bar * 24}
+                  x={152 + bar * 24}
                   y={230 - h}
                   width={16}
                   height={h}
@@ -134,19 +179,34 @@ const Scene2CarSpeaker: React.FC = () => {
           </g>
         </g>
 
-        {/* Cartoon Phone resting right beside the car speaker */}
+        {/* Grounded Dashboard Phone Mount Stand holding the cartoon phone securely */}
+        <g transform={`translate(${phoneX}, 872)`}>
+          {/* Suction/mount base pad resting firmly on dashboard curve */}
+          <ellipse cx={0} cy={30} rx={118} ry={22} fill="#0C0720" opacity={0.65} />
+          <rect x={-48} y={-24} width={96} height={50} rx={14} fill="#160E38" />
+          <rect x={-124} y={-14} width={248} height={30} rx={14} fill="#2A1D5E" stroke="#4F46E5" strokeWidth={4} />
+        </g>
+
+        {/* Cartoon Phone docked firmly in dashboard cradle beside car speaker */}
         <KurzgesagtPhone
           x={phoneX}
-          y={765}
+          y={672}
           scale={0.78}
-          rotate={isBuzzing ? Math.sin(frame * 2.4) * 5.5 : -4 + dollyT * 2}
+          rotate={isBuzzing ? Math.sin(frame * 2.4) * 4.5 : -2 + dollyT * 1.5}
           frame={frame}
           mood={isBuzzing ? 'dizzy' : dollyT > 0.5 ? 'focused' : 'curious'}
           airplaneModeOn={false}
           antennaGlow
           antennaColor={isBuzzing ? '#F43F5E' : '#FB923C'}
+          showFloorShadow={false}
           stipplePrefix="airS2"
         />
+
+        {/* Foreground Cradle Grip Lip overlapping bottom bezel of phone */}
+        <g transform={`translate(${phoneX}, 868)`}>
+          <rect x={-114} y={-8} width={228} height={24} rx={12} fill="#38287A" />
+          <rect x={-56} y={-2} width={112} height={8} rx={4} fill="#6366F1" opacity={0.65} />
+        </g>
 
         {/* GSM RF Pulse Bolts jumping from Phone Antenna into Car Speaker */}
         <g opacity={interpolate(frame, [28, 46], [0, 1], clampOpts)}>
@@ -170,56 +230,72 @@ const Scene2CarSpeaker: React.FC = () => {
           })}
         </g>
 
-        {/* Beat 4: Full-Blast Acoustic Buzz Shockwaves + Floating Onomatopoeia */}
+        {/* Beat 4: Full-Blast Acoustic Buzz Shockwaves erupting directly FROM the Car Speaker Cone! */}
         {isBuzzing ? (
           <g>
             <PopBurst
               x={768}
-              y={965}
+              y={1158}
               localFrame={buzzLocal}
               color="#FB7185"
               secondary="#FACC15"
-              radius={165}
+              radius={210}
             />
-            {[0, 1, 2].map((w) => {
-              const prog = ((buzzLocal * 0.09 + w * 0.33) % 1 + 1) % 1;
-              const yOff = 960 - prog * 320;
-              return (
-                <path
-                  key={`bz-${w}`}
-                  d={`M 600 ${yOff} L 650 ${yOff - 36} L 700 ${yOff + 26} L 760 ${yOff - 42} L 820 ${yOff + 28} L 875 ${yOff - 32} L 925 ${yOff}`}
-                  fill="none"
-                  stroke={w % 2 === 0 ? '#FB7185' : '#FACC15'}
-                  strokeWidth={8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity={(1 - prog) * 0.95}
-                />
-              );
-            })}
+            {/* Expanding radial acoustic shockwave arcs blasting straight out of woofer (768, 1158) */}
+            <g transform="translate(768, 1158)">
+              {[0, 1, 2].map((w) => {
+                const prog = ((buzzLocal * 0.085 + w * 0.33) % 1 + 1) % 1;
+                const r = 165 + prog * 230;
+                const op = (1 - prog) * 0.92;
+                const jitter = Math.sin(frame * 2.4 + w * 2) * 8;
+                return (
+                  <g key={`bz-${w}`} opacity={op}>
+                    {/* Upper-left & upper-right jagged sound burst arcs originating from speaker */}
+                    <path
+                      d={`M ${-r * 0.72} ${-r * 0.68} L ${-r * 0.42} ${-r * 0.94 + jitter} L ${-r * 0.14} ${-r * 0.88 - jitter} L ${r * 0.14} ${-r * 1.02 + jitter} L ${r * 0.45} ${-r * 0.85 - jitter} L ${r * 0.7} ${-r * 0.65}`}
+                      fill="none"
+                      stroke={w % 2 === 0 ? '#FB7185' : '#FACC15'}
+                      strokeWidth={9 * (1 - prog * 0.35)}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={148 + prog * 70}
+                      fill="none"
+                      stroke="#FB7185"
+                      strokeWidth={5 * (1 - prog)}
+                      opacity={0.55}
+                    />
+                  </g>
+                );
+              })}
+            </g>
+            {/* Dynamic onomatopoeia popping right above the vibrating speaker */}
             <text
-              x={770}
-              y={585 + Math.sin(frame * 1.6) * 12}
+              x={785}
+              y={758 + Math.sin(frame * 1.6) * 11}
               textAnchor="middle"
               fill="#FDE047"
-              fontSize={76}
+              fontSize={74}
               fontWeight={900}
               fontFamily={DEFAULT_FONT_FAMILY}
-              transform="rotate(7 770 585)"
-              style={{ filter: 'drop-shadow(0 6px 0 rgba(22, 13, 51, 0.92))' }}
+              transform="rotate(6 785 758)"
+              style={{ filter: 'drop-shadow(0 6px 0 rgba(22, 13, 51, 0.94))' }}
             >
               تق‌تق!
             </text>
             <text
-              x={725}
-              y={695 + Math.cos(frame * 1.8) * 11}
+              x={745}
+              y={860 + Math.cos(frame * 1.8) * 10}
               textAnchor="middle"
               fill="#FB7185"
-              fontSize={64}
+              fontSize={62}
               fontWeight={900}
               fontFamily={DEFAULT_FONT_FAMILY}
-              transform="rotate(-6 725 695)"
-              style={{ filter: 'drop-shadow(0 6px 0 rgba(22, 13, 51, 0.92))' }}
+              transform="rotate(-5 745 860)"
+              style={{ filter: 'drop-shadow(0 6px 0 rgba(22, 13, 51, 0.94))' }}
             >
               وززز!
             </text>
@@ -300,20 +376,37 @@ const Scene3PilotHeadset: React.FC = () => {
             fill="#07102E"
           />
 
-          {/* Night Runway Approach Lights & Sculpted ATC Tower (safely inside Instagram right margin) */}
-          <g opacity={0.45 + landingT * 0.55}>
-            <rect x={86} y={565} width={908} height={105} fill="#0B1B4A" />
-            <polygon points="485,565 595,565 735,670 345,670" fill="#172554" />
+          {/* Night Runway Approach with real perspective asphalt, threshold stripes & edge glow */}
+          <g opacity={0.55 + landingT * 0.45}>
+            {/* Distant airfield horizon ground & faint airport skyline */}
+            <rect x={86} y={562} width={908} height={110} fill="#0A1B47" />
+            <line x1={86} y1={562} x2={994} y2={562} stroke="#38BDF8" strokeWidth={2.5} opacity={0.35} />
+            {/* Perspective dark asphalt runway trapezoid */}
+            <polygon points="494,562 586,562 778,672 302,672" fill="#1E2B52" />
+            {/* Crisp white runway side boundary markings */}
+            <line x1={496} y1={562} x2={318} y2={672} stroke="#94A3B8" strokeWidth={4} opacity={0.75} />
+            <line x1={584} y1={562} x2={762} y2={672} stroke="#94A3B8" strokeWidth={4} opacity={0.75} />
+            {/* Runway threshold piano-key markings */}
+            {[-95, -62, -30, 30, 62, 95].map((tx, tIdx) => (
+              <polygon
+                key={`pk-${tIdx}`}
+                points={`${540 + tx * 0.85},644 ${540 + tx * 0.85 + 14},644 ${540 + tx},666 ${540 + tx - 14},666`}
+                fill="#E2E8F0"
+                opacity={0.55}
+              />
+            ))}
             {[0, 1, 2, 3, 4].map((row) => {
               const p = ((row * 0.22 + frame * 0.022) % 1 + 1) % 1;
-              const y = 570 + p * 95;
-              const spread = 46 + p * 145;
-              const r = 3 + p * 5;
+              const y = 568 + p * 98;
+              const spread = 46 + p * 168;
+              const r = 3 + p * 5.2;
               return (
                 <g key={`rw-${row}`}>
-                  <circle cx={540 - spread} cy={y} r={r} fill="#FACC15" />
-                  <circle cx={540 + spread} cy={y} r={r} fill="#FACC15" />
-                  <rect x={537} y={y - 2} width={6} height={8 + p * 8} rx={3} fill="#FFFFFF" opacity={0.85} />
+                  <circle cx={540 - spread} cy={y} r={r * 2.1} fill="#FACC15" opacity={0.22} />
+                  <circle cx={540 + spread} cy={y} r={r * 2.1} fill="#FACC15" opacity={0.22} />
+                  <circle cx={540 - spread} cy={y} r={r} fill="#FEF08A" />
+                  <circle cx={540 + spread} cy={y} r={r} fill="#FEF08A" />
+                  <rect x={537} y={y - 2} width={6} height={9 + p * 10} rx={3} fill="#FFFFFF" opacity={0.9} />
                 </g>
               );
             })}
@@ -376,18 +469,76 @@ const Scene3PilotHeadset: React.FC = () => {
           stipplePrefix="airS3"
         />
 
-        {/* Cockpit Instrument Glare Shield Foreground */}
+        {/* Rich Kurzgesagt Glass-Cockpit Glare Shield & Avionics Deck (Full-bleed symmetric!) */}
         <g>
-          <path d="M 44 920 Q 540 886 1036 920 L 1036 1020 L 44 1020 Z" fill="#0B1336" />
-          <g transform="translate(215, 962)">
-            <circle cx={0} cy={0} r={34} fill="#0284C7" stroke="#475569" strokeWidth={4} />
-            <path d="M -32 4 A 32 32 0 0 0 32 4 Z" fill="#92400E" />
-            <line x1={-22} y1={0} x2={22} y2={0} stroke="#FACC15" strokeWidth={3.5} />
+          {/* Sculpted glare-shield hood with soft rim highlight */}
+          <path d="M -40 916 Q 540 878 1120 916 L 1120 1024 L -40 1024 Z" fill="#0B1438" />
+          <path d="M -40 916 Q 540 878 1120 916 L 1120 928 Q 540 890 -40 928 Z" fill="#233B7D" opacity={0.75} />
+
+          {/* 1. Left Primary Flight Display (PFD) Screen */}
+          <g transform="translate(86, 932)">
+            <rect x={0} y={0} width={156} height={78} rx={12} fill="#142352" stroke="#334E88" strokeWidth={3.5} />
+            <clipPath id="airS3PfdClip">
+              <rect x={8} y={8} width={140} height={62} rx={7} />
+            </clipPath>
+            <g clipPath="url(#airS3PfdClip)">
+              <rect x={8} y={8} width={140} height={31} fill="#0284C7" />
+              <rect x={8} y={39} width={140} height={31} fill="#92400E" />
+              <line x1={14} y1={39} x2={142} y2={39} stroke="#FFFFFF" strokeWidth={2.5} opacity={0.85} />
+              <path d="M 52 39 L 68 39 L 74 45 L 82 45 L 88 39 L 104 39" fill="none" stroke="#FACC15" strokeWidth={4} strokeLinecap="round" />
+            </g>
           </g>
-          <g transform="translate(815, 962)">
-            <circle cx={0} cy={0} r={34} fill="#0F172A" stroke="#475569" strokeWidth={4} />
-            <line x1={0} y1={0} x2={16} y2={-14} stroke="#34D399" strokeWidth={4} strokeLinecap="round" />
-            <circle cx={0} cy={0} r={4} fill="#FFFFFF" />
+
+          {/* 2. Center-Left Navigation Radar Screen */}
+          <g transform="translate(268, 932)">
+            <rect x={0} y={0} width={144} height={78} rx={12} fill="#081330" stroke="#334E88" strokeWidth={3.5} />
+            <path d="M 32 68 A 42 42 0 0 1 112 68" fill="none" stroke="#34D399" strokeWidth={2.2} strokeDasharray="5 5" opacity={0.65} />
+            <path d="M 50 68 A 24 24 0 0 1 94 68" fill="none" stroke="#34D399" strokeWidth={2} opacity={0.5} />
+            <line x1={72} y1={66} x2={72} y2={16} stroke="#38BDF8" strokeWidth={2.5} strokeDasharray="6 4" opacity={0.75} />
+            <polygon points="72,46 64,60 80,60" fill="#FACC15" />
+          </g>
+
+          {/* 3. Center Warning Annunciators & Dual Engine Throttle Levers */}
+          <g transform="translate(468, 926)">
+            <rect x={0} y={4} width={144} height={82} rx={12} fill="#0E1B44" stroke="#263E7A" strokeWidth={3} />
+            {/* Master Caution / Comms Warning LEDs */}
+            <rect x={14} y={14} width={22} height={11} rx={4} fill={isLanding ? '#F43F5E' : '#FACC15'} opacity={0.7 + Math.sin(frame * 0.6) * 0.3} />
+            <rect x={44} y={14} width={22} height={11} rx={4} fill="#34D399" opacity={0.85} />
+            <rect x={78} y={14} width={22} height={11} rx={4} fill="#38BDF8" opacity={0.8} />
+            <rect x={108} y={14} width={22} height={11} rx={4} fill={staticLevel > 0.35 ? '#F43F5E' : '#64748B'} opacity={0.85} />
+            {/* Dual throttle tracks + handles */}
+            <rect x={44} y={34} width={10} height={42} rx={5} fill="#060B22" />
+            <rect x={90} y={34} width={10} height={42} rx={5} fill="#060B22" />
+            <rect x={34} y={42} width={30} height={14} rx={6} fill="#94A3B8" />
+            <rect x={80} y={42} width={30} height={14} rx={6} fill="#94A3B8" />
+          </g>
+
+          {/* 4. Center-Right VHF Radio Comms Interference Monitor */}
+          <g transform="translate(668, 932)">
+            <rect x={0} y={0} width={144} height={78} rx={12} fill="#081330" stroke="#334E88" strokeWidth={3.5} />
+            {[0, 1, 2, 3, 4, 5, 6].map((b) => {
+              const bh = 12 + Math.abs(Math.sin(frame * 0.9 + b * 1.1)) * (18 + staticLevel * 34);
+              return (
+                <rect
+                  key={`ccom-${b}`}
+                  x={16 + b * 17}
+                  y={66 - bh}
+                  width={11}
+                  height={bh}
+                  rx={4}
+                  fill={isLanding || staticLevel > 0.45 ? '#FB7185' : '#34D399'}
+                />
+              );
+            })}
+          </g>
+
+          {/* 5. Far-Right Standby Altimeter & Attitude Gauge */}
+          <g transform="translate(888, 971)">
+            <circle cx={0} cy={0} r={37} fill="#0F172A" stroke="#475569" strokeWidth={4} />
+            <circle cx={0} cy={0} r={28} fill="none" stroke="#38BDF8" strokeWidth={2.2} strokeDasharray="4 8" opacity={0.6} />
+            <line x1={0} y1={0} x2={16} y2={-15} stroke="#34D399" strokeWidth={4} strokeLinecap="round" />
+            <line x1={0} y1={0} x2={-12} y2={-8} stroke="#FACC15" strokeWidth={3.5} strokeLinecap="round" />
+            <circle cx={0} cy={0} r={4.5} fill="#FFFFFF" />
           </g>
         </g>
 
@@ -494,20 +645,34 @@ const Scene3PilotHeadset: React.FC = () => {
           </g>
         ) : null}
 
-        {/* Lively Varied Kurzgesagt Cabin Passenger Swarm with Hair, Glasses & Screen Uplight */}
-        <g opacity={1 - landingT * 0.48}>
-          <rect x={44} y={1020} width={920} height={360} rx={24} fill="#0E1B47" />
-          <line x1={84} y1={1026} x2={920} y2={1026} stroke="#38BDF8" strokeWidth={3} opacity={0.45} />
+        {/* Connected Full-Bleed Airplane Cabin Rows with Lively Kurzgesagt Passengers */}
+        <g opacity={1 - landingT * 0.45}>
+          {/* Full-bleed dark cabin floor extending cleanly beneath captions */}
+          <rect x={-40} y={1020} width={1160} height={960} fill="#0D1942" />
+          <line x1={-40} y1={1024} x2={1120} y2={1024} stroke="#38BDF8" strokeWidth={4} opacity={0.5} />
+
+          {/* Continuous Row 1 & Row 2 airplane seat rails + armrests (real cabin rows, not floating squares!) */}
+          <rect x={82} y={1144} width={826} height={54} rx={18} fill="#142357" />
+          <rect x={162} y={1258} width={666} height={54} rx={18} fill="#142357" />
+          <line x1={82} y1={1198} x2={908} y2={1198} stroke="#233A7E" strokeWidth={8} strokeLinecap="round" />
+          <line x1={162} y1={1312} x2={828} y2={1312} stroke="#233A7E" strokeWidth={8} strokeLinecap="round" />
 
           {CABIN_PASSENGERS.map((p, idx) => {
-            const bob = Math.sin(frame * 0.14 + p.phase) * 4;
+            const bob = Math.sin(frame * 0.14 + p.phase) * 3.5;
             const waveProg = ((frame * 0.055 + idx * 0.17) % 1 + 1) % 1;
             return (
               <g key={`pax-${idx}`} transform={`translate(${p.x}, ${p.y + bob})`}>
-                {/* Seat headrest */}
-                <rect x={-38} y={-70} width={76} height={76} rx={18} fill="#1B2E6B" />
+                {/* Sculpted airplane seat headrest + white antimacassar cloth */}
+                <path
+                  d="M -42 -62 C -42 -76 -26 -82 0 -82 C 26 -82 42 -76 42 -62 L 46 14 L -46 14 Z"
+                  fill="#1C3172"
+                />
+                <path d="M -26 -78 L 26 -78 L 22 -56 L -22 -56 Z" fill="#93C5FD" opacity={0.22} />
+                {/* Seat armrests */}
+                <rect x={-48} y={-8} width={10} height={24} rx={5} fill="#0F1B44" />
+                <rect x={38} y={-8} width={10} height={24} rx={5} fill="#0F1B44" />
                 {/* Shoulders / shirt */}
-                <path d="M -31 8 C -31 -15 31 -15 31 8 Z" fill={p.shirt} />
+                <path d="M -31 12 C -31 -14 31 -14 31 12 Z" fill={p.shirt} />
 
                 {/* Back hair for bob/bun */}
                 {p.style === 'bob' ? (

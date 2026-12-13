@@ -36,10 +36,20 @@ import { ReelChargingCableV2 } from './reels/reel-charging-cable-v2';
 import { VIDEO_CONFIG as CHARGING_CABLE_V2_VIDEO_CONFIG } from './reels/reel-charging-cable-v2/timings';
 import { ReelAncR50i } from './reels/reel-anc-r50i';
 import { VIDEO_CONFIG as ANC_R50I_VIDEO_CONFIG } from './reels/reel-anc-r50i/timings';
+import { ReelAncR50iV2 } from './reels/reel-anc-r50i-v2';
+import { VIDEO_CONFIG as ANC_R50I_V2_VIDEO_CONFIG } from './reels/reel-anc-r50i-v2/timings';
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={ANC_R50I_V2_VIDEO_CONFIG.id}
+        component={ReelAncR50iV2}
+        durationInFrames={ANC_R50I_V2_VIDEO_CONFIG.durationInFrames}
+        fps={ANC_R50I_V2_VIDEO_CONFIG.fps}
+        width={ANC_R50I_V2_VIDEO_CONFIG.width}
+        height={ANC_R50I_V2_VIDEO_CONFIG.height}
+      />
       <Composition
         id={ANC_R50I_VIDEO_CONFIG.id}
         component={ReelAncR50i}

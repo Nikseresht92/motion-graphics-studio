@@ -5,7 +5,9 @@ import {
   REALISTIC_TOWERS,
   computeBatteryDrainState,
   computeCabinInterference,
+  computeFinaleCardLift,
   computeHookJetPitch,
+  computeTakeoffClimbState,
   computeTowerHandoffState,
   getActiveTroubleStage,
   getSceneIndexAtFrame,
@@ -101,3 +103,18 @@ test('V3 battery drain, RF TX power, cabin interference, and pitch curves remain
   assert.ok(computeHookJetPitch(10) > 10);
   assert.ok(Math.abs(computeHookJetPitch(CUES.s1Flip + 40)) < 1);
 });
+
+test('V3 3D takeoff climb retracts landing gear and finale safety card lifts cleanly', () => {
+  const groundRoll = computeTakeoffClimbState(10);
+  const climbing = computeTakeoffClimbState(160);
+  assert.equal(groundRoll.gearDeploy, 1);
+  assert.ok(climbing.altitude > groundRoll.altitude + 4);
+  assert.equal(climbing.gearDeploy, 0);
+  assert.ok(climbing.txBoostRatio > groundRoll.txBoostRatio);
+
+  const tucked = computeFinaleCardLift(0);
+  const lifted = computeFinaleCardLift(90);
+  assert.equal(tucked.liftProgress, 0);
+  assert.equal(lifted.liftProgress, 1);
+});
+

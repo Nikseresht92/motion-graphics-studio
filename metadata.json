@@ -1,0 +1,8 @@
+{
+  "name": "MotionGraphics Studio",
+  "description": "Procedural 3D Instagram Reels motion graphics studio with synced Persian voiceover narration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

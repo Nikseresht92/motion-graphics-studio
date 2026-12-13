@@ -1,23 +1,18 @@
 import React, { useMemo } from 'react';
-import { AbsoluteFill, Sequence, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { AudioMixer, CinemaEngine, EngineQuality, createTheme } from '../../engine';
 import {
-  CinemaFilmGrain,
   CinematicTransition,
   DOC,
   DocChapterRibbon,
   DocSubtitleBar,
+  Scene3DHudOverlay,
 } from './props/DocStage';
-import { Act1Hook } from './scenes/Act1Hook';
-import { Act2Cockpit } from './scenes/Act2Cockpit';
-import { Act3Ground } from './scenes/Act3Ground';
-import { Act4BatteryAndFinale } from './scenes/Act4BatteryAndFinale';
+import { Airplane3DCanvas } from './three/Airplane3DCanvas';
 import {
   AUDIO_ASSETS,
   BGM_DUCK_WINDOWS,
-  CUES,
   SFX_CUES,
-  TOTAL_DURATION_FRAMES,
   VOICEOVER_RATE,
 } from './timings';
 
@@ -28,8 +23,8 @@ export interface ReelAirplaneModeV3Props {
 }
 
 const AIRPLANE_V3_THEME = createTheme('cosmicIndigo', {
-  id: 'airplaneModeRealistic2DV3',
-  name: 'Airplane Mode V3 — Realistic 2D Documentary',
+  id: 'airplaneMode3DV3',
+  name: 'Airplane Mode V3 — Procedural 3D Documentary',
   bgTop: DOC.obsidian,
   bgMid: DOC.panelSolid,
   bgBottom: DOC.obsidian,
@@ -81,22 +76,24 @@ const AirplaneModeV3Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         muted={muted}
       />
 
-      <Sequence from={CUES.s1Start} durationInFrames={CUES.s2Start - CUES.s1Start} name="V3-Act1-Hook">
-        <Act1Hook />
-      </Sequence>
-      <Sequence from={CUES.s2Start} durationInFrames={CUES.s4Start - CUES.s2Start} name="V3-Act2-Cockpit">
-        <Act2Cockpit />
-      </Sequence>
-      <Sequence from={CUES.s4Start} durationInFrames={CUES.s6Start - CUES.s4Start} name="V3-Act3-Ground">
-        <Act3Ground />
-      </Sequence>
-      <Sequence from={CUES.s6Start} durationInFrames={TOTAL_DURATION_FRAMES - CUES.s6Start} name="V3-Act4-BatteryAndFinale">
-        <Act4BatteryAndFinale />
-      </Sequence>
+      {/* 100% Procedural Three.js 3D World (Zero .jpg / .png raster images) */}
+      <Airplane3DCanvas />
+
+      {/* Subtle cinema edge vignette */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse 84% 78% at 50% 45%, rgba(0,0,0,0) 60%, rgba(4,8,18,0.4) 100%)',
+          pointerEvents: 'none',
+          zIndex: 20,
+        }}
+      />
 
       <CinematicTransition frame={frame} />
-      <CinemaFilmGrain />
       <DocChapterRibbon frame={frame} />
+      <Scene3DHudOverlay frame={frame} />
       <DocSubtitleBar />
     </AbsoluteFill>
   );

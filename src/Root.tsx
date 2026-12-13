@@ -26,14 +26,36 @@ import { ReelAirplaneModeV2 } from './reels/reel-airplane-mode-v2';
 import { VIDEO_CONFIG as AIRPLANE_V2_VIDEO_CONFIG } from './reels/reel-airplane-mode-v2/timings';
 import { ReelAirplaneModeV3 } from './reels/reel-airplane-mode-v3';
 import { VIDEO_CONFIG as AIRPLANE_V3_VIDEO_CONFIG } from './reels/reel-airplane-mode-v3/timings';
+import { ReelVoiceRecording } from './reels/reel-voice-recording';
+import { VIDEO_CONFIG as VOICE_REC_VIDEO_CONFIG } from './reels/reel-voice-recording/timings';
+import { ReelVoiceRecordingV2 } from './reels/reel-voice-recording-v2';
+import { VIDEO_CONFIG as VOICE_REC_V2_VIDEO_CONFIG } from './reels/reel-voice-recording-v2/timings';
 import { ReelBluetooth } from './reels/reel-bluetooth';
 import { VIDEO_CONFIG as BLUETOOTH_VIDEO_CONFIG } from './reels/reel-bluetooth/timings';
 import { ReelChargingCableV2 } from './reels/reel-charging-cable-v2';
 import { VIDEO_CONFIG as CHARGING_CABLE_V2_VIDEO_CONFIG } from './reels/reel-charging-cable-v2/timings';
+import { ReelAncR50i } from './reels/reel-anc-r50i';
+import { VIDEO_CONFIG as ANC_R50I_VIDEO_CONFIG } from './reels/reel-anc-r50i/timings';
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={ANC_R50I_VIDEO_CONFIG.id}
+        component={ReelAncR50i}
+        durationInFrames={ANC_R50I_VIDEO_CONFIG.durationInFrames}
+        fps={ANC_R50I_VIDEO_CONFIG.fps}
+        width={ANC_R50I_VIDEO_CONFIG.width}
+        height={ANC_R50I_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={VOICE_REC_V2_VIDEO_CONFIG.id}
+        component={ReelVoiceRecordingV2}
+        durationInFrames={VOICE_REC_V2_VIDEO_CONFIG.durationInFrames}
+        fps={VOICE_REC_V2_VIDEO_CONFIG.fps}
+        width={VOICE_REC_V2_VIDEO_CONFIG.width}
+        height={VOICE_REC_V2_VIDEO_CONFIG.height}
+      />
       <Composition
         id={AIRPLANE_V3_VIDEO_CONFIG.id}
         component={ReelAirplaneModeV3}
@@ -41,6 +63,14 @@ export const RemotionRoot: React.FC = () => {
         fps={AIRPLANE_V3_VIDEO_CONFIG.fps}
         width={AIRPLANE_V3_VIDEO_CONFIG.width}
         height={AIRPLANE_V3_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={VOICE_REC_VIDEO_CONFIG.id}
+        component={ReelVoiceRecording}
+        durationInFrames={VOICE_REC_VIDEO_CONFIG.durationInFrames}
+        fps={VOICE_REC_VIDEO_CONFIG.fps}
+        width={VOICE_REC_VIDEO_CONFIG.width}
+        height={VOICE_REC_VIDEO_CONFIG.height}
       />
       <Composition
         id={AIRPLANE_V2_VIDEO_CONFIG.id}

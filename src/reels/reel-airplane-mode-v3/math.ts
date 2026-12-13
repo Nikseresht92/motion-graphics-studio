@@ -195,3 +195,49 @@ export const computeHookJetPitch = (localFrame: number): number => {
   const eased = 1 - Math.pow(1 - recoverT, 3);
   return 28 * (1 - eased) - Math.sin(recoverT * Math.PI) * 5;
 };
+
+export interface TakeoffClimbState {
+  altitude: number;
+  pitchRad: number;
+  gearDeploy: number; // 1 = down, 0 = retracted
+  txBoostRatio: number;
+}
+
+export const computeTakeoffClimbState = (localFrame: number): TakeoffClimbState => {
+  const takeoffOffset = CUES.s4Takeoff - CUES.s4Start; // 60f
+  if (localFrame < takeoffOffset) {
+    const roll = Math.max(0, Math.min(1, localFrame / Math.max(1, takeoffOffset)));
+    return {
+      altitude: 0.72,
+      pitchRad: roll * 0.05,
+      gearDeploy: 1,
+      txBoostRatio: 0.25 + roll * 0.25,
+    };
+  }
+  const climbLocal = localFrame - takeoffOffset;
+  const climbT = Math.max(0, Math.min(1, climbLocal / 140));
+  const eased = 1 - Math.pow(1 - climbT, 2.2);
+  const gearDeploy = Math.max(0, Math.min(1, 1 - (climbLocal - 24) / 48));
+  return {
+    altitude: 0.72 + eased * 8.4,
+    pitchRad: 0.05 + Math.sin(Math.min(1, climbT * 1.35) * (Math.PI / 2)) * 0.34,
+    gearDeploy,
+    txBoostRatio: Math.min(1, 0.5 + climbT * 0.65),
+  };
+};
+
+export interface FinaleCardState {
+  liftProgress: number; // 0 in pocket -> 1 presented to viewer
+  tiltAngleRad: number;
+}
+
+export const computeFinaleCardLift = (localFrame: number): FinaleCardState => {
+  const t = Math.max(0, Math.min(1, (localFrame - 14) / 56));
+  const eased = 1 - Math.pow(1 - t, 3);
+  const gentleInspect = Math.sin(Math.max(0, localFrame - 70) * 0.045) * 0.14;
+  return {
+    liftProgress: eased,
+    tiltAngleRad: -0.22 * (1 - eased) + gentleInspect,
+  };
+};
+

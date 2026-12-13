@@ -3,6 +3,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { generateVoiceRecordingV2Narration } from './tts-service.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -188,9 +189,41 @@ function proxyRequest(req, res, attempt = 0) {
   req.pipe(proxyReq);
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   req.setTimeout(0);
   res.setTimeout(0);
+
+  if (req.method === 'POST' && req.url === '/api/tts/generate-voiceover') {
+    try {
+      const chunks = [];
+      for await (const chunk of req) {
+        chunks.push(chunk);
+      }
+      const rawBody = Buffer.concat(chunks).toString('utf8').trim();
+      const body = rawBody ? JSON.parse(rawBody) : {};
+      const voiceName = typeof body.voiceName === 'string' ? body.voiceName : 'Nika';
+      const model =
+        typeof body.model === 'string' ? body.model : 'gemini-3.8-flash-tts';
+      const edgeVoiceName =
+        typeof body.edgeVoiceName === 'string' ? body.edgeVoiceName : 'fa-IR-DilaraNeural';
+      const provider = typeof body.provider === 'string' ? body.provider : 'gemini';
+      const result = await generateVoiceRecordingV2Narration({
+        projectRoot: PROJECT_ROOT,
+        provider,
+        model,
+        voiceName,
+        edgeVoiceName,
+      });
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: message }));
+    }
+    return;
+  }
+
   proxyRequest(req, res);
 });
 

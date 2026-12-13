@@ -22,6 +22,10 @@ import { ReelChargingCable } from './reels/reel-charging-cable';
 import { VIDEO_CONFIG as CHARGING_CABLE_VIDEO_CONFIG } from './reels/reel-charging-cable/timings';
 import { ReelAirplaneMode } from './reels/reel-airplane-mode';
 import { VIDEO_CONFIG as AIRPLANE_VIDEO_CONFIG } from './reels/reel-airplane-mode/timings';
+import { ReelAirplaneModeV2 } from './reels/reel-airplane-mode-v2';
+import { VIDEO_CONFIG as AIRPLANE_V2_VIDEO_CONFIG } from './reels/reel-airplane-mode-v2/timings';
+import { ReelAirplaneModeV3 } from './reels/reel-airplane-mode-v3';
+import { VIDEO_CONFIG as AIRPLANE_V3_VIDEO_CONFIG } from './reels/reel-airplane-mode-v3/timings';
 import { ReelBluetooth } from './reels/reel-bluetooth';
 import { VIDEO_CONFIG as BLUETOOTH_VIDEO_CONFIG } from './reels/reel-bluetooth/timings';
 import { ReelChargingCableV2 } from './reels/reel-charging-cable-v2';
@@ -30,6 +34,22 @@ import { VIDEO_CONFIG as CHARGING_CABLE_V2_VIDEO_CONFIG } from './reels/reel-cha
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={AIRPLANE_V3_VIDEO_CONFIG.id}
+        component={ReelAirplaneModeV3}
+        durationInFrames={AIRPLANE_V3_VIDEO_CONFIG.durationInFrames}
+        fps={AIRPLANE_V3_VIDEO_CONFIG.fps}
+        width={AIRPLANE_V3_VIDEO_CONFIG.width}
+        height={AIRPLANE_V3_VIDEO_CONFIG.height}
+      />
+      <Composition
+        id={AIRPLANE_V2_VIDEO_CONFIG.id}
+        component={ReelAirplaneModeV2}
+        durationInFrames={AIRPLANE_V2_VIDEO_CONFIG.durationInFrames}
+        fps={AIRPLANE_V2_VIDEO_CONFIG.fps}
+        width={AIRPLANE_V2_VIDEO_CONFIG.width}
+        height={AIRPLANE_V2_VIDEO_CONFIG.height}
+      />
       <Composition
         id={AIRPLANE_VIDEO_CONFIG.id}
         component={ReelAirplaneMode}

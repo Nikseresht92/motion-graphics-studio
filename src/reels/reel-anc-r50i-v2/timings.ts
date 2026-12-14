@@ -35,17 +35,40 @@ export {
   TOTAL_DURATION_FRAMES,
 };
 
+/**
+ * True Instagram Reels Asymmetric Safe Zone for V2:
+ * - Clears top Reels header (0..260)
+ * - Clears bottom caption/audio stack (1480..1920)
+ * - Clears right-hand Like/Comment/Share/More rail (928..1080 -> 152px margin)
+ * - Optical safe stage spans X: 64..928 (width 864, centerX 496)
+ */
+export const V2_SAFE_ZONE = {
+  top: 260,
+  bottom: 440,
+  left: 64,
+  right: 152,
+  width: 864,
+  height: 1220,
+  stageHeight: 1080,
+  subtitleTop: 1354,
+  subtitleHeight: 120,
+  centerX: 496,
+  centerY: 800,
+} as const;
+
 export const V2_PALETTE = {
   bg: '#060911',
   bgDeep: '#04060B',
-  surface: '#111827',
+  surface: '#101726',
   surfaceLight: '#1E293B',
-  noiseRed: '#FF3B5C',
-  noiseRedGlow: 'rgba(255,59,92,0.45)',
-  antiMint: '#1DF2A8',
-  antiMintGlow: 'rgba(29,242,168,0.45)',
-  spikeAmber: '#FFB830',
-  spikeAmberGlow: 'rgba(255,184,48,0.45)',
+  noiseRed: '#FF4557',
+  noiseRedGlow: 'rgba(255,69,87,0.45)',
+  antiMint: '#10E89A',
+  antiMintGlow: 'rgba(16,232,154,0.44)',
+  soundcoreBlue: '#1FA2FF',
+  soundcoreBlueGlow: 'rgba(31,162,255,0.42)',
+  spikeAmber: '#F59E0B',
+  spikeAmberGlow: 'rgba(245,158,11,0.44)',
   textPrimary: '#F8FAFC',
   textMuted: '#94A3B8',
   hairline: 'rgba(255,255,255,0.1)',

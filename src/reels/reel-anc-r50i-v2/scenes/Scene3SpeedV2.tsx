@@ -11,13 +11,10 @@ import {
   getShakeV2,
 } from '../components/PureMotionKit';
 import { SculptedEarbudSvg } from '../components/VectorHardware';
-import { V2_PALETTE } from '../timings';
+import { V2_PALETTE, V2_SAFE_ZONE } from '../timings';
 
 const SPEED_MULTIPLIER_STEPS = ['5,000×', '10,000×', '15,000×', '20,000×'] as const;
 
-/**
- * Generates an SVG polygon path for a pointy-top hexagon centered at (cx, cy).
- */
 function buildHexPoints(cx: number, cy: number, r: number): string {
   const pts: string[] = [];
   for (let i = 0; i < 6; i++) {
@@ -33,30 +30,31 @@ interface HexCellSpec {
   readonly distFromImpact: number;
 }
 
-// Curved hexagonal energy lattice aligned along the 3C shield arc (impact at x=446, y=870)
+const SHIELD_IMPACT_X = 412;
+const SHIELD_IMPACT_Y = 865;
 const SHIELD_HEX_CELLS: readonly HexCellSpec[] = [
-  // Primary front arc column
-  ...[590, 660, 730, 800, 870, 940, 1010, 1080, 1150].map((cy) => {
-    const norm = (cy - 870) / 300;
-    const cx = 424 + norm * norm * 88;
-    return { cx, cy, distFromImpact: Math.hypot(cx - 446, cy - 870) };
+  ...[590, 658, 726, 794, 862, 930, 998, 1066, 1134].map((cy) => {
+    const norm = (cy - SHIELD_IMPACT_Y) / 290;
+    const cx = 392 + norm * norm * 82;
+    return { cx, cy, distFromImpact: Math.hypot(cx - SHIELD_IMPACT_X, cy - SHIELD_IMPACT_Y) };
   }),
-  // Secondary recessed armor column
-  ...[625, 695, 765, 835, 905, 975, 1045, 1115].map((cy) => {
-    const norm = (cy - 870) / 300;
-    const cx = 468 + norm * norm * 84;
-    return { cx, cy, distFromImpact: Math.hypot(cx - 446, cy - 870) };
+  ...[624, 692, 760, 828, 896, 964, 1032, 1100].map((cy) => {
+    const norm = (cy - SHIELD_IMPACT_Y) / 290;
+    const cx = 434 + norm * norm * 78;
+    return { cx, cy, distFromImpact: Math.hypot(cx - SHIELD_IMPACT_X, cy - SHIELD_IMPACT_Y) };
   }),
 ];
 
+const SHUTTER_BLADES = 8;
+const PULSE_TICK_COUNT = 44;
+
 /**
- * V2 Scene 3 (Speed — 15 Microseconds): Global frames 390..690 — Volumetric Precision Motion
- * - 3A [390..540]: 3D acoustic tunnel depth rings + Vernier ~5mm caliper + chronometer orbital
- *   ring locking cleanly onto `0.000015 s` at frame 480.
- * - 3B [540..600]: Sculpted 2.5D animated vector eye with curved eyelashes, corneal glass sweep,
- *   and slow-motion shutter arc vs. 4 rapid phase-lock emerald ring collapses (`20,000×`).
- * - 3C [600..690]: Curved Hexagonal Honeycomb Energy Lattice dynamically illuminating outward
- *   from the crimson impact point while shattering incoming noise into volumetric light shards.
+ * V2 Scene 3 (Speed — 15 Microseconds): Global frames 390..690
+ * - 3A (390..540): Vernier ~5mm acoustic tunnel + 0.000015 s tabular chronometer.
+ * - 3B (540..600) REBUILT FROM SCRATCH: Replaces vector human eye with an industrial Swiss-chronograph
+ *   8-blade optical aperture shutter (1 slow blink = 0.300000 s) contrasted against a blazing 44-tick
+ *   high-frequency emerald micro-pulse train & rapid phase-lock collapses (`20,000×`).
+ * - 3C (600..690): Curved hexagonal honeycomb forcefield protecting the sculpted R50i NC earbud.
  */
 export const Scene3SpeedV2: React.FC = () => {
   const localFrame = useCurrentFrame(); // 0..300
@@ -67,27 +65,29 @@ export const Scene3SpeedV2: React.FC = () => {
   const is3B = globalFrame >= TIMELINE.s3B.from && globalFrame < TIMELINE.s3C.from;
   const is3C = globalFrame >= TIMELINE.s3C.from;
 
-  const cut = getCutV2(localFrame, TIMELINE.scene3.durationInFrames, { entry: 'zoom' });
+  const cut = getCutV2(localFrame, TIMELINE.scene3.durationInFrames, { entry: 'tunnelPush' });
   const counterText = formatMicrosecondCounter(globalFrame);
   const isCounterLocked = globalFrame >= KEY_FRAMES.s3CounterLock;
   const lockSpring = spring({
     frame: Math.max(0, globalFrame - KEY_FRAMES.s3CounterLock),
     fps,
-    config: { damping: 11, stiffness: 260 },
+    config: { damping: 12, stiffness: 250 },
   });
-  const shakeLock = getShakeV2(globalFrame, KEY_FRAMES.s3CounterLock, 10, 10);
+  const shakeLock = getShakeV2(globalFrame, KEY_FRAMES.s3CounterLock, 9, 9);
 
   const travelProgress = ((localFrame * 2.8) % 100) / 100;
 
-  // 3B Pure Vector Animated Eye Blink
+  // 3B Industrial Optical Aperture Shutter (1 slow blink cycle across 60 frames)
   const f3B = Math.max(0, globalFrame - TIMELINE.s3B.from);
-  const blinkClosed = Math.pow(Math.max(0, Math.sin((f3B / 60) * Math.PI)), 2.6);
-  const eyeOpenness = 1 - blinkClosed; // 1 = wide open, 0 = shut
-  const upperLidControlY = interpolate(eyeOpenness, [0, 1], [170, 34]);
-  const lowerLidControlY = interpolate(eyeOpenness, [0, 1], [170, 306]);
-  const pupilRadius = 35 + Math.sin(f3B * 0.14) * 3.5;
+  const blinkProgress = interpolate(f3B, [0, 58], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const shutterClose = Math.pow(Math.max(0, Math.sin(blinkProgress * Math.PI)), 2.0);
+  const apertureRadius = interpolate(shutterClose, [0, 1], [66, 6]);
+  const arcCircumference = 2 * Math.PI * 124;
 
-  // 3B Rapid 4-Cycle Wave Cancellation (true 20,000x scale)
+  // 3B Rapid 4-Cycle Wave Cancellation + Micro-Pulse Train (20,000x)
   const cycleIndex = Math.min(3, Math.floor(f3B / 15));
   const cycleLocal = f3B % 15;
   const rapidCancel = interpolate(cycleLocal, [6, 13], [0, 1], {
@@ -102,7 +102,7 @@ export const Scene3SpeedV2: React.FC = () => {
 
   // 3C Hexagonal Forcefield Shield Impact
   const f3C = Math.max(0, globalFrame - TIMELINE.s3C.from);
-  const redApproachEnd = interpolate(f3C, [0, 32], [0.06, 0.41], {
+  const redApproachEnd = interpolate(f3C, [0, 32], [0.06, 0.38], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -111,7 +111,7 @@ export const Scene3SpeedV2: React.FC = () => {
     extrapolateRight: 'clamp',
   });
   const impactRippleRadius = f3C >= 30 ? (f3C - 30) * 14 : -100;
-  const shakeShield = getShakeV2(globalFrame, 632, 8, 9);
+  const shakeShield = getShakeV2(globalFrame, 632, 7, 9);
 
   return (
     <AbsoluteFill
@@ -127,8 +127,7 @@ export const Scene3SpeedV2: React.FC = () => {
       {/* ===================== 3A: 3D TUNNEL + VERNIER 5mm + 0.000015 s CHRONOMETER ===================== */}
       {is3A ? (
         <SafeStageV2 style={{ justifyContent: 'space-between', paddingTop: 42, paddingBottom: 56 }}>
-          {/* Precision Animated Vernier Acoustic Scale + 3D Tunnel Slices */}
-          <svg width={920} height={220} viewBox="0 0 920 220" style={{ overflow: 'visible' }}>
+          <svg width={864} height={220} viewBox="0 0 864 220" style={{ overflow: 'visible' }}>
             <defs>
               <linearGradient id="v2VernierGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor={V2_PALETTE.noiseRed} />
@@ -137,12 +136,12 @@ export const Scene3SpeedV2: React.FC = () => {
               </linearGradient>
             </defs>
 
-            {/* 3D Cylindrical Acoustic Tunnel Perspective Ellipses */}
             {[0, 1, 2, 3, 4].map((idx) => {
-              const tx = 190 + idx * 135;
-              const rx = 20 + idx * 2;
-              const ry = 54 + idx * 4;
-              const pulseNear = Math.max(0, 1 - Math.abs(134 + travelProgress * 652 - tx) / 110);
+              const tx = 172 + idx * 130;
+              const rx = 18 + idx * 2;
+              const ry = 50 + idx * 4;
+              const photonX = 116 + travelProgress * 632;
+              const pulseNear = Math.max(0, 1 - Math.abs(photonX - tx) / 105);
               return (
                 <ellipse
                   key={idx}
@@ -152,15 +151,14 @@ export const Scene3SpeedV2: React.FC = () => {
                   ry={ry}
                   fill="none"
                   stroke={pulseNear > 0.25 ? V2_PALETTE.antiMint : 'rgba(255,255,255,0.12)'}
-                  strokeWidth={1.5 + pulseNear * 2}
+                  strokeWidth={1.4 + pulseNear * 1.8}
                   opacity={0.28 + pulseNear * 0.65}
                 />
               );
             })}
 
-            {/* Caliper tick marks along 5mm acoustic tunnel */}
             {Array.from({ length: 21 }).map((_, idx) => {
-              const tx = 110 + (idx / 20) * 700;
+              const tx = 96 + (idx / 20) * 672;
               const isMajor = idx % 5 === 0;
               return (
                 <line
@@ -169,79 +167,77 @@ export const Scene3SpeedV2: React.FC = () => {
                   y1={114}
                   x2={tx}
                   y2={isMajor ? 136 : 126}
-                  stroke={isMajor ? 'rgba(29,242,168,0.78)' : 'rgba(255,255,255,0.22)'}
-                  strokeWidth={isMajor ? 2.5 : 1.5}
+                  stroke={isMajor ? 'rgba(16,232,154,0.78)' : 'rgba(255,255,255,0.2)'}
+                  strokeWidth={isMajor ? 2.4 : 1.4}
                 />
               );
             })}
 
-            {/* Mic & Eardrum nodes */}
-            <circle cx={110} cy={102} r={12} fill={V2_PALETTE.noiseRed} />
+            <circle cx={96} cy={102} r={11} fill={V2_PALETTE.noiseRed} />
             <circle
-              cx={110}
+              cx={96}
               cy={102}
-              r={24}
+              r={22}
               fill="none"
               stroke={V2_PALETTE.noiseRed}
-              strokeWidth={2}
+              strokeWidth={1.8}
               opacity={0.48}
             />
-            <circle cx={810} cy={102} r={12} fill={V2_PALETTE.antiMint} />
+            <circle cx={768} cy={102} r={11} fill={V2_PALETTE.antiMint} />
             <circle
-              cx={810}
+              cx={768}
               cy={102}
-              r={24}
+              r={22}
               fill="none"
               stroke={V2_PALETTE.antiMint}
-              strokeWidth={2}
+              strokeWidth={1.8}
               opacity={0.58}
             />
 
             <line
-              x1={134}
+              x1={116}
               y1={102}
-              x2={786}
+              x2={748}
               y2={102}
               stroke="url(#v2VernierGrad)"
-              strokeWidth={3.5}
+              strokeWidth={3.2}
               strokeDasharray="10 8"
               opacity={0.78}
             />
 
-            {/* Racing acoustic wavefront photon with volumetric trail */}
             <line
-              x1={Math.max(134, 134 + travelProgress * 652 - 110)}
+              x1={Math.max(116, 116 + travelProgress * 632 - 104)}
               y1={102}
-              x2={134 + travelProgress * 652}
+              x2={116 + travelProgress * 632}
               y2={102}
               stroke="#FFFFFF"
-              strokeWidth={5.5}
+              strokeWidth={5}
               strokeLinecap="round"
               opacity={0.9}
             />
             <circle
-              cx={134 + travelProgress * 652}
+              cx={116 + travelProgress * 632}
               cy={102}
-              r={9.5}
+              r={9}
               fill="#FFFFFF"
-              style={{ filter: `drop-shadow(0 0 18px ${V2_PALETTE.antiMint})` }}
+              style={{ filter: `drop-shadow(0 0 16px ${V2_PALETTE.antiMint})` }}
             />
 
             <path
-              d="M 110 54 L 110 34 L 810 34 L 810 54"
+              d="M 96 54 L 96 34 L 768 34 L 768 54"
               fill="none"
-              stroke="rgba(29,242,168,0.58)"
+              stroke="rgba(16,232,154,0.55)"
               strokeWidth={2}
             />
-            <rect x={382} y={14} width={156} height={38} rx={8} fill={V2_PALETTE.bg} />
+            <rect x={356} y={14} width={152} height={38} rx={8} fill={V2_PALETTE.bg} />
             <text
-              x={460}
+              x={432}
               y={41}
               textAnchor="middle"
               direction="ltr"
               unicodeBidi="isolate"
               fill={V2_PALETTE.antiMint}
-              fontSize={28}
+              fontSize={27}
               fontWeight={900}
               fontFamily={ANC_THEME.monoFamily}
             >
@@ -249,22 +245,22 @@ export const Scene3SpeedV2: React.FC = () => {
             </text>
 
             <text
-              x={110}
+              x={96}
               y={186}
               textAnchor="middle"
               fill="#E2E8F0"
-              fontSize={26}
+              fontSize={25}
               fontWeight={800}
               fontFamily={ANC_THEME.fontFamily}
             >
               میکروفون
             </text>
             <text
-              x={810}
+              x={768}
               y={186}
               textAnchor="middle"
               fill="#E2E8F0"
-              fontSize={26}
+              fontSize={25}
               fontWeight={800}
               fontFamily={ANC_THEME.fontFamily}
             >
@@ -272,34 +268,32 @@ export const Scene3SpeedV2: React.FC = () => {
             </text>
           </svg>
 
-          {/* COLOSSAL Tabular Counter + Precision Chronometer Orbital Dial */}
           <div
             style={{
               position: 'relative',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 28,
-              transform: `scale(${isCounterLocked ? 1 + lockSpring * 0.06 : 1})`,
+              gap: 26,
+              transform: `scale(${isCounterLocked ? 1 + lockSpring * 0.05 : 1})`,
             }}
           >
-            {/* Segmented Precision Chronometer Ring behind readout */}
             <svg
-              width={660}
-              height={340}
-              viewBox="0 0 660 340"
+              width={620}
+              height={320}
+              viewBox="0 0 620 320"
               style={{
                 position: 'absolute',
-                top: -102,
+                top: -96,
                 pointerEvents: 'none',
-                opacity: isCounterLocked ? 0.52 : 0.25,
+                opacity: isCounterLocked ? 0.5 : 0.24,
               }}
             >
-              <g transform={`rotate(${isCounterLocked ? 0 : localFrame * 4} 330 170)`}>
+              <g transform={`rotate(${isCounterLocked ? 0 : localFrame * 4} 310 160)`}>
                 <circle
-                  cx={330}
-                  cy={170}
-                  r={156}
+                  cx={310}
+                  cy={160}
+                  r={148}
                   fill="none"
                   stroke={isCounterLocked ? V2_PALETTE.antiMint : '#94A3B8'}
                   strokeWidth={2}
@@ -307,12 +301,12 @@ export const Scene3SpeedV2: React.FC = () => {
                 />
               </g>
               <circle
-                cx={330}
-                cy={170}
-                r={132}
+                cx={310}
+                cy={160}
+                r={124}
                 fill="none"
                 stroke={isCounterLocked ? V2_PALETTE.antiMint : 'rgba(255,255,255,0.12)'}
-                strokeWidth={1.5}
+                strokeWidth={1.4}
               />
             </svg>
 
@@ -321,13 +315,13 @@ export const Scene3SpeedV2: React.FC = () => {
                 position: 'relative',
                 zIndex: 2,
                 fontFamily: ANC_THEME.monoFamily,
-                fontSize: 124,
+                fontSize: 112,
                 fontWeight: 900,
                 letterSpacing: '-0.03em',
                 fontVariantNumeric: 'tabular-nums',
                 color: isCounterLocked ? V2_PALETTE.antiMint : '#FFFFFF',
                 textShadow: isCounterLocked
-                  ? `0 0 58px rgba(29,242,168,0.88), 0 8px 30px rgba(0,0,0,0.95)`
+                  ? '0 0 50px rgba(16,232,154,0.82), 0 8px 30px rgba(0,0,0,0.95)'
                   : '0 8px 30px rgba(0,0,0,0.95)',
                 lineHeight: 1,
               }}
@@ -337,17 +331,17 @@ export const Scene3SpeedV2: React.FC = () => {
 
             <div
               style={{
-                width: `${isCounterLocked ? lockSpring * 680 : 120}px`,
-                height: 4,
+                width: `${isCounterLocked ? lockSpring * 620 : 120}px`,
+                height: 3.5,
                 borderRadius: 99,
                 background: `linear-gradient(90deg, transparent 0%, ${V2_PALETTE.antiMint} 30%, #FFFFFF 50%, ${V2_PALETTE.antiMint} 70%, transparent 100%)`,
-                boxShadow: `0 0 24px ${V2_PALETTE.antiMint}`,
+                boxShadow: `0 0 22px ${V2_PALETTE.antiMint}`,
               }}
             />
 
             <div
               style={{
-                fontSize: 74,
+                fontSize: 68,
                 fontWeight: 900,
                 color: '#FFFFFF',
                 textAlign: 'center',
@@ -363,215 +357,239 @@ export const Scene3SpeedV2: React.FC = () => {
         </SafeStageV2>
       ) : null}
 
-      {/* ===================== 3B: SCULPTED VECTOR EYE BLINK vs 20,000x PHASE-LOCK ===================== */}
+      {/* ===================== 3B REBUILT: OPTICAL APERTURE SHUTTER vs 20,000x MICRO-PULSE TRAIN ===================== */}
       {is3B ? (
-        <AbsoluteFill>
-          {/* TOP HALF (Y: 256..796): Sculpted Animated Vector Human Eye with Eyelashes & Corneal Sweep */}
+        <SafeStageV2 style={{ justifyContent: 'space-between', paddingTop: 14, paddingBottom: 22 }}>
+          {/* TOP HALF: Precision Industrial Mechanical Shutter (1 Slow Human Blink = 0.300000 s) */}
           <div
             style={{
-              position: 'absolute',
-              left: 0,
-              top: 256,
-              width: 1080,
-              height: 540,
+              position: 'relative',
+              width: '100%',
+              height: 492,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              justifyContent: 'center',
-              background:
-                'radial-gradient(64% 64% at 50% 54%, rgba(255,184,48,0.11) 0%, #060911 72%)',
+              justifyContent: 'space-between',
+              padding: '8px 0 18px',
             }}
           >
             <div
               style={{
                 position: 'absolute',
-                top: 24,
-                left: 80,
-                right: 80,
+                inset: -30,
+                background:
+                  'radial-gradient(56% 58% at 50% 52%, rgba(245,158,11,0.11) 0%, transparent 72%)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* Header row */}
+            <div
+              style={{
+                width: '100%',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'baseline',
               }}
             >
-              <span style={{ fontSize: 38, fontWeight: 900, color: '#FFFFFF' }}>۱ پلک زدن</span>
+              <span style={{ fontSize: 36, fontWeight: 900, color: '#FFFFFF' }}>۱ پلک زدن انسان</span>
               <LtrSpan
                 style={{
                   fontFamily: ANC_THEME.monoFamily,
                   fontSize: 28,
-                  fontWeight: 800,
-                  color: '#94A3B8',
+                  fontWeight: 900,
+                  color: V2_PALETTE.spikeAmber,
                 }}
               >
                 0.300000 s
               </LtrSpan>
             </div>
 
-            <svg width={680} height={360} viewBox="0 0 680 360" style={{ marginTop: 32 }}>
+            {/* Precision 8-Blade Mechanical Optical Aperture Dial */}
+            <svg width={320} height={310} viewBox="0 0 320 310" style={{ overflow: 'visible' }}>
               <defs>
-                <clipPath id="v2EyeClip">
-                  <path
-                    d={`M 76 180 Q 340 ${upperLidControlY + 10} 604 180 Q 340 ${lowerLidControlY + 10} 76 180 Z`}
-                  />
-                </clipPath>
-                <radialGradient id="v2Sclera" cx="50%" cy="46%" r="56%">
-                  <stop offset="0%" stopColor="#F8FAFC" />
-                  <stop offset="68%" stopColor="#CBD5E1" />
-                  <stop offset="100%" stopColor="#334155" />
+                <radialGradient id="v2ShutterHousing" cx="35%" cy="25%" r="75%">
+                  <stop offset="0%" stopColor="#3B475E" />
+                  <stop offset="55%" stopColor="#172030" />
+                  <stop offset="100%" stopColor="#080C14" />
                 </radialGradient>
-                <radialGradient id="v2IrisGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="22%" stopColor="#0F172A" />
-                  <stop offset="48%" stopColor="#D97706" />
-                  <stop offset="76%" stopColor="#059669" />
-                  <stop offset="100%" stopColor="#043927" />
-                </radialGradient>
-                <linearGradient id="v2CorneaSweep" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-                  <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.34" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                <linearGradient id="v2BladeMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#334155" />
+                  <stop offset="50%" stopColor="#1E293B" />
+                  <stop offset="100%" stopColor="#0B101A" />
                 </linearGradient>
+                <clipPath id="v2ApertureCircle">
+                  <circle cx={160} cy={155} r={104} />
+                </clipPath>
               </defs>
 
-              {/* Clipped Eyeball + Intricate Radial Iris Fibers + Glass Cornea Sweep */}
-              <g clipPath="url(#v2EyeClip)">
-                <rect x={60} y={24} width={560} height={312} fill="url(#v2Sclera)" />
-
-                {/* Subtle warm anatomical tear-duct highlight */}
-                <ellipse cx={102} cy={180} rx={26} ry={16} fill="#FCA5A5" opacity={0.28} />
-
-                {/* Iris Disk + Limbal Ring */}
-                <circle
-                  cx={340}
-                  cy={180}
-                  r={98}
-                  fill="url(#v2IrisGrad)"
-                  stroke="#022C22"
-                  strokeWidth={5}
-                />
-                {/* 36 Fine Radial Iris Fibers */}
-                {Array.from({ length: 36 }).map((_, i) => {
-                  const ang = (i / 36) * Math.PI * 2;
-                  const r1 = pupilRadius + 4;
-                  const r2 = i % 2 === 0 ? 94 : 80;
-                  return (
-                    <line
-                      key={i}
-                      x1={340 + Math.cos(ang) * r1}
-                      y1={180 + Math.sin(ang) * r1}
-                      x2={340 + Math.cos(ang) * r2}
-                      y2={180 + Math.sin(ang) * r2}
-                      stroke={i % 3 === 0 ? '#FDE68A' : V2_PALETTE.antiMint}
-                      strokeWidth={i % 2 === 0 ? 2 : 1.2}
-                      opacity={0.5}
-                    />
-                  );
-                })}
-                {/* Deep Responsive Pupil */}
-                <circle cx={340} cy={180} r={pupilRadius} fill="#020408" />
-
-                {/* Sweeping Corneal Glass Light Reflection */}
-                <rect
-                  x={150 + f3B * 6.5}
-                  y={60}
-                  width={68}
-                  height={240}
-                  fill="url(#v2CorneaSweep)"
-                  transform="rotate(22 340 180)"
-                />
-
-                {/* Specular Studio Catchlights */}
-                <ellipse
-                  cx={304}
-                  cy={146}
-                  rx={24}
-                  ry={15}
-                  fill="#FFFFFF"
-                  opacity={0.88}
-                  transform="rotate(-24 304 146)"
-                />
-                <circle cx={376} cy={206} r={7.5} fill={V2_PALETTE.antiMint} opacity={0.78} />
-              </g>
-
-              {/* Sculpted Curved Upper Eyelashes tracking eyelid openness */}
-              {Array.from({ length: 9 }).map((_, i) => {
-                const t = 0.16 + (i / 8) * 0.68;
-                const bx = (1 - t) * (1 - t) * 76 + 2 * (1 - t) * t * 340 + t * t * 604;
-                const by =
-                  (1 - t) * (1 - t) * 180 +
-                  2 * (1 - t) * t * (upperLidControlY + 10) +
-                  t * t * 180;
-                const spread = (t - 0.5) * 48;
-                const lashLen = 22 * (0.45 + eyeOpenness * 0.55);
+              {/* Outer calibrated tick ring */}
+              {Array.from({ length: 24 }).map((_, i) => {
+                const ang = (i / 24) * Math.PI * 2;
+                const major = i % 6 === 0;
                 return (
-                  <path
+                  <line
                     key={i}
-                    d={`M ${bx} ${by} Q ${bx + spread * 0.5} ${by - lashLen * 0.6} ${bx + spread} ${by - lashLen}`}
-                    fill="none"
-                    stroke="rgba(248,250,252,0.75)"
-                    strokeWidth={2.6}
+                    x1={160 + Math.cos(ang) * 134}
+                    y1={155 + Math.sin(ang) * 134}
+                    x2={160 + Math.cos(ang) * (major ? 146 : 140)}
+                    y2={155 + Math.sin(ang) * (major ? 146 : 140)}
+                    stroke={major ? 'rgba(245,158,11,0.7)' : 'rgba(255,255,255,0.18)'}
+                    strokeWidth={major ? 2.4 : 1.3}
                     strokeLinecap="round"
                   />
                 );
               })}
 
-              {/* Crisp Anatomical Upper & Lower Eyelid Contours */}
-              <path
-                d={`M 76 180 Q 340 ${upperLidControlY + 10} 604 180`}
+              {/* Slow sweeping amber chronograph progress arc (0 -> 0.30s) */}
+              <circle
+                cx={160}
+                cy={155}
+                r={124}
                 fill="none"
-                stroke="#F8FAFC"
-                strokeWidth={5.2}
-                strokeLinecap="round"
+                stroke="rgba(255,255,255,0.08)"
+                strokeWidth={5}
               />
-              <path
-                d={`M 76 180 Q 340 ${lowerLidControlY + 10} 604 180`}
+              <circle
+                cx={160}
+                cy={155}
+                r={124}
                 fill="none"
-                stroke="rgba(148,163,184,0.68)"
-                strokeWidth={3.5}
+                stroke={V2_PALETTE.spikeAmber}
+                strokeWidth={5}
                 strokeLinecap="round"
+                strokeDasharray={arcCircumference}
+                strokeDashoffset={arcCircumference * (1 - blinkProgress)}
+                transform="rotate(-90 160 155)"
+                style={{ filter: `drop-shadow(0 0 12px ${V2_PALETTE.spikeAmber})` }}
               />
-              {/* Upper eyelid anatomical crease */}
-              <path
-                d={`M 108 ${156 - eyeOpenness * 14} Q 340 ${upperLidControlY - 18} 572 ${156 - eyeOpenness * 14}`}
-                fill="none"
-                stroke="rgba(255,255,255,0.18)"
+
+              {/* Dark machined barrel bezel */}
+              <circle
+                cx={160}
+                cy={155}
+                r={110}
+                fill="url(#v2ShutterHousing)"
+                stroke="rgba(255,255,255,0.22)"
                 strokeWidth={2}
-                strokeLinecap="round"
               />
+
+              {/* 8 Interlocking Titanium Iris Aperture Blades closing slowly */}
+              <g clipPath="url(#v2ApertureCircle)">
+                <circle cx={160} cy={155} r={104} fill="#04070D" />
+                <circle
+                  cx={160}
+                  cy={155}
+                  r={apertureRadius}
+                  fill="rgba(245,158,11,0.14)"
+                  stroke={V2_PALETTE.spikeAmber}
+                  strokeWidth={2}
+                />
+                {Array.from({ length: SHUTTER_BLADES }).map((_, i) => {
+                  const baseAngle = (i / SHUTTER_BLADES) * 360;
+                  const swing = interpolate(shutterClose, [0, 1], [34, 6]);
+                  return (
+                    <g key={i} transform={`rotate(${baseAngle} 160 155)`}>
+                      <path
+                        d={`M 160 ${155 - apertureRadius} L 270 ${155 - apertureRadius - 52} L 270 ${155 + 90} Z`}
+                        fill="url(#v2BladeMetal)"
+                        stroke="rgba(255,255,255,0.22)"
+                        strokeWidth={1.3}
+                        transform={`rotate(${swing} 160 ${155 - apertureRadius})`}
+                      />
+                    </g>
+                  );
+                })}
+                {/* Inner optical glass glint */}
+                <circle
+                  cx={146}
+                  cy={142}
+                  r={Math.max(0, apertureRadius * 0.28)}
+                  fill="#FFFFFF"
+                  opacity={0.35 * (1 - shutterClose)}
+                />
+              </g>
             </svg>
+
+            {/* Single slow human-blink timeline bar */}
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+                direction: 'ltr',
+              }}
+            >
+              <div
+                style={{
+                  flex: 1,
+                  height: 8,
+                  borderRadius: 99,
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    width: `${blinkProgress * 100}%`,
+                    height: '100%',
+                    borderRadius: 99,
+                    background: `linear-gradient(90deg, rgba(245,158,11,0.5) 0%, ${V2_PALETTE.spikeAmber} 100%)`,
+                    boxShadow: `0 0 14px ${V2_PALETTE.spikeAmber}`,
+                  }}
+                />
+              </div>
+              <LtrSpan
+                style={{
+                  fontFamily: ANC_THEME.monoFamily,
+                  fontSize: 22,
+                  fontWeight: 800,
+                  color: '#94A3B8',
+                  minWidth: 74,
+                  textAlign: 'right',
+                }}
+              >
+                1×
+              </LtrSpan>
+            </div>
           </div>
 
-          {/* Glowing Emerald Split Beam */}
+          {/* Translucent Optical Glass Divider Beam */}
           <div
             style={{
-              position: 'absolute',
-              left: 0,
-              top: 795,
-              width: 1080,
-              height: 3,
-              background: `linear-gradient(90deg, transparent 0%, ${V2_PALETTE.antiMint} 20%, #FFFFFF 50%, ${V2_PALETTE.antiMint} 80%, transparent 100%)`,
-              boxShadow: `0 0 24px ${V2_PALETTE.antiMint}`,
-              zIndex: 10,
+              width: '100%',
+              height: 2.5,
+              borderRadius: 99,
+              background: `linear-gradient(90deg, transparent 0%, ${V2_PALETTE.antiMint} 24%, rgba(255,255,255,0.92) 50%, ${V2_PALETTE.antiMint} 76%, transparent 100%)`,
+              boxShadow: `0 0 22px ${V2_PALETTE.antiMint}`,
             }}
           />
 
-          {/* BOTTOM HALF (Y: 798..1338): Rapid Wave Cancellation + High-Speed Phase-Lock Rings */}
+          {/* BOTTOM HALF: High-Velocity 20,000x Micro-Pulse Train + Rapid Phase-Lock Wave Collapses */}
           <div
             style={{
-              position: 'absolute',
-              left: 0,
-              top: 798,
-              width: 1080,
-              height: 540,
-              background:
-                'radial-gradient(80% 70% at 50% 48%, rgba(29,242,168,0.14) 0%, #060911 74%)',
+              position: 'relative',
+              width: '100%',
+              height: 492,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              padding: '28px 0 36px',
+              padding: '20px 0 8px',
             }}
           >
             <div
               style={{
-                padding: '0 80px',
+                position: 'absolute',
+                inset: -30,
+                background:
+                  'radial-gradient(66% 58% at 50% 50%, rgba(16,232,154,0.12) 0%, transparent 74%)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            <div
+              style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -579,13 +597,13 @@ export const Scene3SpeedV2: React.FC = () => {
             >
               <span
                 style={{
-                  fontSize: 36,
+                  fontSize: 34,
                   fontWeight: 900,
                   color: V2_PALETTE.antiMint,
-                  textShadow: `0 0 24px rgba(29,242,168,0.5)`,
+                  textShadow: '0 0 22px rgba(16,232,154,0.45)',
                 }}
               >
-                سریع‌تر از پلک زدن
+                پردازش تراشه ANC
               </span>
 
               <LtrSpan
@@ -596,58 +614,67 @@ export const Scene3SpeedV2: React.FC = () => {
                   color: '#FFFFFF',
                   fontVariantNumeric: 'tabular-nums',
                   transform: `scale(${0.88 + rapidCountPop * 0.12})`,
-                  textShadow: `0 0 30px ${V2_PALETTE.antiMint}`,
+                  textShadow: `0 0 28px ${V2_PALETTE.antiMint}`,
                 }}
               >
                 {SPEED_MULTIPLIER_STEPS[cycleIndex]}
               </LtrSpan>
             </div>
 
-            <div style={{ position: 'relative', width: 1080, height: 220 }}>
-              {/* High-speed phase-lock emerald collapse ring pulsing each cycle */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 540 - (70 + rapidCancel * 110),
-                  top: 110 - (70 + rapidCancel * 110),
-                  width: (70 + rapidCancel * 110) * 2,
-                  height: (70 + rapidCancel * 110) * 2,
-                  borderRadius: '50%',
-                  border: `2.5px solid ${V2_PALETTE.antiMint}`,
-                  opacity: (1 - rapidCancel) * 0.45,
-                  pointerEvents: 'none',
-                }}
-              />
+            {/* Blazing 44-tick high-frequency emerald micro-pulse laser array */}
+            <svg width={V2_SAFE_ZONE.width} height={74} viewBox="0 0 864 74">
+              {Array.from({ length: PULSE_TICK_COUNT }).map((_, i) => {
+                const x = 10 + (i / (PULSE_TICK_COUNT - 1)) * 844;
+                const wave = (Math.sin(f3B * 0.85 - i * 0.55) + 1) * 0.5;
+                const active = i / PULSE_TICK_COUNT <= blinkProgress + 0.12;
+                const h = active ? 16 + wave * 48 : 8;
+                return (
+                  <rect
+                    key={i}
+                    x={x - 3}
+                    y={37 - h / 2}
+                    width={6}
+                    height={h}
+                    rx={3}
+                    fill={wave > 0.78 && active ? '#FFFFFF' : V2_PALETTE.antiMint}
+                    opacity={active ? 0.35 + wave * 0.65 : 0.12}
+                  />
+                );
+              })}
+            </svg>
+
+            {/* Rapid 4-cycle destructive wave collapse */}
+            <div style={{ position: 'relative', width: V2_SAFE_ZONE.width, height: 196 }}>
               <SineWave
-                width={1080}
-                height={220}
-                amplitude={76}
+                width={V2_SAFE_ZONE.width}
+                height={196}
+                amplitude={66}
                 frequency={4.6}
-                phase={f3B * 0.65 + cycleIndex * 1.4}
+                phase={f3B * 0.68 + cycleIndex * 1.4}
                 color={V2_PALETTE.noiseRed}
-                strokeWidth={6}
+                strokeWidth={5.2}
                 cancelProgress={rapidCancel}
                 opacity={1 - rapidCancel * 0.9}
-                glowStrength={10}
+                glowStrength={9}
                 style={{ position: 'absolute', top: 0, left: 0 }}
               />
               <SineWave
-                width={1080}
-                height={220}
-                amplitude={76}
+                width={V2_SAFE_ZONE.width}
+                height={196}
+                amplitude={66}
                 frequency={4.6}
-                phase={f3B * 0.65 + cycleIndex * 1.4}
+                phase={f3B * 0.68 + cycleIndex * 1.4}
                 color={V2_PALETTE.antiMint}
-                strokeWidth={6}
+                strokeWidth={5.2}
                 invertPhase
                 cancelProgress={rapidCancel}
-                glowStrength={12}
+                glowStrength={11}
                 doubleRibbon
                 style={{ position: 'absolute', top: 0, left: 0 }}
               />
             </div>
 
-            <div style={{ padding: '0 80px', display: 'flex', gap: 14, direction: 'ltr' }}>
+            <div style={{ display: 'flex', gap: 12, direction: 'ltr' }}>
               {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
@@ -657,36 +684,35 @@ export const Scene3SpeedV2: React.FC = () => {
                     borderRadius: 99,
                     backgroundColor:
                       idx <= cycleIndex ? V2_PALETTE.antiMint : 'rgba(255,255,255,0.12)',
-                    boxShadow: idx === cycleIndex ? `0 0 18px ${V2_PALETTE.antiMint}` : 'none',
+                    boxShadow: idx === cycleIndex ? `0 0 16px ${V2_PALETTE.antiMint}` : 'none',
                   }}
                 />
               ))}
             </div>
           </div>
-        </AbsoluteFill>
+        </SafeStageV2>
       ) : null}
 
-      {/* ===================== 3C: CURVED HEXAGONAL HONEYCOMB FORCEFIELD BARRIER ===================== */}
+      {/* ===================== 3C: CURVED HEXAGONAL SHIELD + SAFE-ZONE PROTECTED EARBUD ===================== */}
       {is3C ? (
         <>
-          {/* Sculpted 3D Vector Earbud resting calmly behind the hex shield on the right */}
           <div
             style={{
               position: 'absolute',
-              top: 635,
-              left: 565,
+              top: 642,
+              left: 536,
               perspective: 1000,
               pointerEvents: 'none',
             }}
           >
             <div
               style={{
-                transform: `translateY(${Math.sin(f3C * 0.08) * 8}px) rotateY(${Math.sin(f3C * 0.05) * 8}deg) scale(1.06)`,
+                transform: `translateY(${Math.sin(f3C * 0.08) * 8}px) rotateY(${Math.sin(f3C * 0.05) * 8}deg)`,
               }}
             >
               <SculptedEarbudSvg
-                width={360}
-                height={480}
+                width={326}
+                height={440}
                 rimLeftColor={V2_PALETTE.antiMint}
                 rimRightColor={V2_PALETTE.antiMint}
                 specularPhase={(f3C * 0.015) % 1}
@@ -694,12 +720,11 @@ export const Scene3SpeedV2: React.FC = () => {
             </div>
           </div>
 
-          {/* Incoming Crimson Shockwave stopped cleanly at the barrier (x=440) */}
           <div
             style={{
               position: 'absolute',
               left: 0,
-              top: 720,
+              top: 715,
               width: 1080,
               height: 300,
               pointerEvents: 'none',
@@ -708,21 +733,20 @@ export const Scene3SpeedV2: React.FC = () => {
             <SineWave
               width={1080}
               height={300}
-              amplitude={76 * (1 - redDissolve * 0.85)}
+              amplitude={72 * (1 - redDissolve * 0.85)}
               frequency={3.8}
               phase={globalFrame * 0.3}
               color={V2_PALETTE.noiseRed}
-              strokeWidth={7}
-              jaggedness={0.44}
+              strokeWidth={6.5}
+              jaggedness={0.42}
               startRatio={0}
               endRatio={redApproachEnd}
               opacity={1 - redDissolve * 0.92}
-              glowStrength={12}
+              glowStrength={11}
               doubleRibbon
             />
           </div>
 
-          {/* Curved Hexagonal Honeycomb Lattice + Volumetric Arc + Shatter Shards */}
           <svg
             width={1080}
             height={1920}
@@ -738,7 +762,7 @@ export const Scene3SpeedV2: React.FC = () => {
                 <stop offset="100%" stopColor={V2_PALETTE.antiMint} stopOpacity="0" />
               </linearGradient>
               <filter id="v2ShieldGlow" x="-40%" y="-20%" width="180%" height="140%">
-                <feGaussianBlur stdDeviation="12" result="blur" />
+                <feGaussianBlur stdDeviation="11" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -746,62 +770,59 @@ export const Scene3SpeedV2: React.FC = () => {
               </filter>
             </defs>
 
-            {/* Reactive Hexagonal Honeycomb Forcefield Cells rippling outward from impact */}
             {SHIELD_HEX_CELLS.map((cell, idx) => {
-              const waveHit = Math.max(0, 1 - Math.abs(cell.distFromImpact - impactRippleRadius) / 90);
-              const baseOp = 0.24 + (1 - cell.distFromImpact / 380) * 0.22;
+              const waveHit = Math.max(0, 1 - Math.abs(cell.distFromImpact - impactRippleRadius) / 88);
+              const baseOp = 0.22 + (1 - cell.distFromImpact / 370) * 0.2;
               return (
                 <polygon
                   key={idx}
-                  points={buildHexPoints(cell.cx, cell.cy, 28)}
+                  points={buildHexPoints(cell.cx, cell.cy, 27)}
                   fill={V2_PALETTE.antiMint}
-                  fillOpacity={0.04 + waveHit * 0.32}
+                  fillOpacity={0.04 + waveHit * 0.3}
                   stroke={waveHit > 0.35 ? '#FFFFFF' : V2_PALETTE.antiMint}
-                  strokeWidth={1.6 + waveHit * 2.2}
+                  strokeWidth={1.5 + waveHit * 2}
                   opacity={Math.min(1, baseOp + waveHit * 0.72)}
                 />
               );
             })}
 
-            {/* Primary Curved Holographic Shield Arc */}
             <path
-              d="M 505 530 Q 392 870 505 1210"
+              d="M 470 535 Q 360 865 470 1195"
               fill="none"
               stroke={V2_PALETTE.antiMint}
-              strokeWidth={24}
+              strokeWidth={22}
               strokeLinecap="round"
-              opacity={0.24 + (1 - redDissolve) * 0.22}
+              opacity={0.22 + (1 - redDissolve) * 0.22}
               filter="url(#v2ShieldGlow)"
             />
             <path
-              d="M 505 530 Q 392 870 505 1210"
+              d="M 470 535 Q 360 865 470 1195"
               fill="none"
               stroke="url(#v2ShieldArc)"
-              strokeWidth={6}
+              strokeWidth={5.5}
               strokeLinecap="round"
               filter="url(#v2ShieldGlow)"
             />
 
-            {/* Impact Glow Core + Shattering Volumetric Light Shards */}
             {f3C >= 30 && f3C <= 78 ? (
               <>
                 <circle
-                  cx={446}
-                  cy={870}
-                  r={interpolate(f3C - 30, [0, 8, 36], [12, 48, 4], {
+                  cx={SHIELD_IMPACT_X}
+                  cy={SHIELD_IMPACT_Y}
+                  r={interpolate(f3C - 30, [0, 8, 36], [11, 44, 4], {
                     extrapolateLeft: 'clamp',
                     extrapolateRight: 'clamp',
                   })}
                   fill="#FFFFFF"
-                  opacity={interpolate(f3C - 30, [0, 6, 36], [0.9, 0.55, 0], {
+                  opacity={interpolate(f3C - 30, [0, 6, 36], [0.88, 0.52, 0], {
                     extrapolateLeft: 'clamp',
                     extrapolateRight: 'clamp',
                   })}
                   filter="url(#v2ShieldGlow)"
                 />
-                {[-155, -104, -58, -18, 22, 64, 112, 160, -82, 86].map((dy, idx) => {
+                {[-145, -96, -52, -16, 20, 60, 104, 148, -76, 80].map((dy, idx) => {
                   const dt = f3C - 30;
-                  const dist = interpolate(dt, [0, 42], [0, 170 + (idx % 3) * 52], {
+                  const dist = interpolate(dt, [0, 42], [0, 160 + (idx % 3) * 48], {
                     extrapolateLeft: 'clamp',
                     extrapolateRight: 'clamp',
                   });
@@ -812,10 +833,16 @@ export const Scene3SpeedV2: React.FC = () => {
                   return (
                     <circle
                       key={idx}
-                      cx={446 - dist * 0.78}
-                      cy={870 + dy * (0.4 + dt * 0.03)}
-                      r={Math.max(2, 6.8 - dt * 0.12)}
-                      fill={idx % 3 === 0 ? V2_PALETTE.noiseRed : idx % 2 === 0 ? V2_PALETTE.antiMint : '#FFFFFF'}
+                      cx={SHIELD_IMPACT_X - dist * 0.78}
+                      cy={SHIELD_IMPACT_Y + dy * (0.4 + dt * 0.03)}
+                      r={Math.max(2, 6.4 - dt * 0.12)}
+                      fill={
+                        idx % 3 === 0
+                          ? V2_PALETTE.noiseRed
+                          : idx % 2 === 0
+                            ? V2_PALETTE.antiMint
+                            : '#FFFFFF'
+                      }
                       opacity={op}
                     />
                   );
@@ -824,10 +851,10 @@ export const Scene3SpeedV2: React.FC = () => {
             ) : null}
           </svg>
 
-          <SafeStageV2 style={{ justifyContent: 'flex-start', paddingTop: 34 }}>
+          <SafeStageV2 style={{ justifyContent: 'flex-start', paddingTop: 32 }}>
             <div
               style={{
-                fontSize: 70,
+                fontSize: 66,
                 fontWeight: 900,
                 color: '#FFFFFF',
                 lineHeight: 1.2,

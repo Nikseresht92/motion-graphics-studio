@@ -9,15 +9,41 @@ import {
   getCutV2,
   getShakeV2,
 } from '../components/PureMotionKit';
-import { V2_PALETTE } from '../timings';
+import { V2_PALETTE, V2_SAFE_ZONE } from '../timings';
 
 /**
- * V2 Scene 2 (Mechanism): Global frames 150..390 (local 0..240) — Zack D. Films Precision X-Ray Cutaway
- * Layered Left-to-Right Animated Vector Cutaway:
- *  - Translucent polycarbonate shell with glass edge highlights + internal PCB micro-traces & golden vias
- *  - Traveling glowing signal packets racing from Outer Mic -> Pulsing Emerald DSP -> Copper Voice Coil
- *  - 2B [270..300]: Camera punch-zoom onto DSP core + animated +180° phase-mirror ring & vertical wave flip
- *  - 2C [300..390]: Flexing acoustic diaphragm emitting visible pressure wavefronts + full cancellation by f=375
+ * Generates an inline SVG sine path centered at (startX..endX, centerY) for direct through-DSP routing.
+ */
+function buildInlineWavePath(
+  startX: number,
+  endX: number,
+  centerY: number,
+  amplitude: number,
+  cycles: number,
+  phase: number,
+  scaleY = 1
+): string {
+  const steps = 48;
+  const pts: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = startX + (endX - startX) * t;
+    // Taper gently at both endpoints so wave connects seamlessly into the DSP silicon pins
+    const envelope = Math.sin(t * Math.PI);
+    const y = centerY + Math.sin(t * cycles * Math.PI * 2 - phase) * amplitude * envelope * scaleY;
+    pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+/**
+ * V2 Scene 2 (Mechanism): Global frames 150..390 (local 0..240)
+ * Upgrades:
+ *  - Replaces simple cartoon fan/car icons in 2A with sleek Apple/Zack D. industrial acoustic
+ *    telemetry emitters (120 Hz HVAC hum spectrum + 380 Hz urban rumble bars).
+ *  - Unifies the viewer's focal point during the rapid 1-second 2B beat: incoming red noise wave
+ *    feeds directly INTO the glowing DSP die, flips 180° inside the silicon core, and exits out
+ *    the right side as an inverted emerald anti-noise wave (no split top-vs-bottom attention!).
  */
 export const Scene2MechanismV2: React.FC = () => {
   const localFrame = useCurrentFrame(); // 0..240
@@ -27,8 +53,8 @@ export const Scene2MechanismV2: React.FC = () => {
   const is2B = globalFrame >= TIMELINE.s2B.from && globalFrame < TIMELINE.s2C.from;
   const is2C = globalFrame >= TIMELINE.s2C.from;
 
-  const cut = getCutV2(localFrame, TIMELINE.scene2.durationInFrames, { entry: 'zoom' });
-  const shakeDsp = getShakeV2(globalFrame, KEY_FRAMES.s2DspPulse, 10, 9);
+  const cut = getCutV2(localFrame, TIMELINE.scene2.durationInFrames, { entry: 'xrayMorph' });
+  const shakeDsp = getShakeV2(globalFrame, KEY_FRAMES.s2DspPulse, 9, 9);
 
   const morphReveal = spring({
     frame: localFrame,
@@ -39,18 +65,20 @@ export const Scene2MechanismV2: React.FC = () => {
   const zoomToDsp = spring({
     frame: Math.max(0, globalFrame - TIMELINE.s2B.from),
     fps,
-    config: { damping: 14, stiffness: 220 },
+    config: { damping: 15, stiffness: 220 },
   });
   const glideToDriver = spring({
     frame: Math.max(0, globalFrame - TIMELINE.s2C.from),
     fps,
-    config: { damping: 18, stiffness: 130 },
+    config: { damping: 18, stiffness: 135 },
   });
 
-  const rigScale = 0.96 + morphReveal * 0.06 + zoomToDsp * 0.46 - glideToDriver * 0.4;
-  const rigTx = zoomToDsp * 42 - glideToDriver * 70;
+  // Focused punch-in right onto the DSP core during 2B (no bottom wave to dodge!)
+  const rigScale = 0.94 + morphReveal * 0.06 + zoomToDsp * 0.36 - glideToDriver * 0.34;
+  const rigTx = zoomToDsp * 34 - glideToDriver * 54;
+  const rigTy = zoomToDsp * 24 - glideToDriver * 18;
 
-  // 2B exact 12-frame vertical flip (273..285)
+  // 2B exact 12-frame phase inversion (273..285)
   const flipProgress = interpolate(
     globalFrame,
     [KEY_FRAMES.s2DspPulse, KEY_FRAMES.s2FlipEnd],
@@ -62,7 +90,7 @@ export const Scene2MechanismV2: React.FC = () => {
   const dspPulse = interpolate(
     globalFrame,
     [KEY_FRAMES.s2DspPulse, KEY_FRAMES.s2DspPulse + 4, KEY_FRAMES.s2FlipEnd + 8],
-    [0, 1, 0.28],
+    [0, 1, 0.3],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
@@ -80,13 +108,27 @@ export const Scene2MechanismV2: React.FC = () => {
     config: { damping: 12, stiffness: 280 },
   });
 
-  const fanRotation = localFrame * 14;
   const wavePhase = globalFrame * 0.27;
   const driverVibeX = is2C ? Math.sin(globalFrame * 1.1) * 5 * (1 - cancelProgress) : 0;
-
-  // Deterministic glowing signal data packets racing along mic -> DSP -> driver buses
   const busInProgress = (localFrame * 0.045) % 1;
-  const busOutProgress = ((localFrame * 0.055) + 0.35) % 1;
+  const busOutProgress = (localFrame * 0.055 + 0.35) % 1;
+
+  const shellScale = 0.82 + morphReveal * 0.18;
+  const shellPivotX = 520;
+  const shellPivotY = 250;
+
+  // Direct through-DSP live wave paths for unified 2B focal point
+  const dspInputWave = buildInlineWavePath(270, 412, 248, 34, 2.2, wavePhase, 1);
+  const dspCoreWave = buildInlineWavePath(-42, 42, 0, 26, 1.5, wavePhase, flipScaleY);
+  const dspOutputWave = buildInlineWavePath(
+    524,
+    662,
+    248,
+    34 * Math.min(1, flipProgress * 1.35 + 0.25),
+    2.2,
+    wavePhase,
+    flipScaleY
+  );
 
   return (
     <AbsoluteFill
@@ -95,16 +137,16 @@ export const Scene2MechanismV2: React.FC = () => {
         transform: `translate(${shakeDsp.x + cut.tx}px, ${shakeDsp.y + cut.ty}px) scale(${cut.scale})`,
       }}
     >
-      <CutFlashV2 opacity={cut.flash} color={V2_PALETTE.noiseRed} />
+      <CutFlashV2 opacity={cut.flash} color={V2_PALETTE.antiMint} />
 
-      {/* Center Stage: Pure Procedural Left-to-Right Layered X-Ray Vector Earbud Cutaway */}
+      {/* Center Stage: Stemmed R50i NC Translucent X-Ray Cutaway strictly within X: 64..928 */}
       <div
         style={{
           position: 'absolute',
           left: 0,
-          top: 470,
+          top: 440,
           width: 1080,
-          height: 560,
+          height: 580,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -113,24 +155,28 @@ export const Scene2MechanismV2: React.FC = () => {
       >
         <svg
           width={1080}
-          height={560}
-          viewBox="0 0 1080 560"
+          height={580}
+          viewBox="0 0 1080 580"
           style={{
             overflow: 'visible',
-            transform: `translateX(${rigTx}px) scale(${rigScale})`,
+            transform: `translate(${rigTx}px, ${rigTy}px) scale(${rigScale})`,
           }}
         >
           <defs>
             <linearGradient id="v2CutShell" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#344056" />
-              <stop offset="32%" stopColor="#1B2434" />
-              <stop offset="76%" stopColor="#0E1420" />
+              <stop offset="0%" stopColor="#3B4861" />
+              <stop offset="34%" stopColor="#1D2638" />
+              <stop offset="76%" stopColor="#0E1522" />
               <stop offset="100%" stopColor="#070A10" />
+            </linearGradient>
+            <linearGradient id="v2CutStem" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2A354A" />
+              <stop offset="100%" stopColor="#0A0F18" />
             </linearGradient>
             <linearGradient id="v2GlassRim" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="rgba(255,255,255,0.08)" />
-              <stop offset="45%" stopColor="rgba(255,255,255,0.42)" />
-              <stop offset="100%" stopColor="rgba(29,242,168,0.22)" />
+              <stop offset="45%" stopColor="rgba(255,255,255,0.44)" />
+              <stop offset="100%" stopColor="rgba(16,232,154,0.24)" />
             </linearGradient>
             <linearGradient id="v2Copper" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#FBBF24" />
@@ -138,8 +184,8 @@ export const Scene2MechanismV2: React.FC = () => {
               <stop offset="100%" stopColor="#78350F" />
             </linearGradient>
             <radialGradient id="v2DspGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={V2_PALETTE.antiMint} stopOpacity={0.72 * (0.3 + dspPulse)} />
-              <stop offset="60%" stopColor={V2_PALETTE.antiMint} stopOpacity={0.18 * (0.3 + dspPulse)} />
+              <stop offset="0%" stopColor={V2_PALETTE.antiMint} stopOpacity={0.75 * (0.28 + dspPulse)} />
+              <stop offset="60%" stopColor={V2_PALETTE.antiMint} stopOpacity={0.18 * (0.28 + dspPulse)} />
               <stop offset="100%" stopColor={V2_PALETTE.antiMint} stopOpacity="0" />
             </radialGradient>
             <filter id="v2CutDrop" x="-15%" y="-15%" width="130%" height="135%">
@@ -147,335 +193,444 @@ export const Scene2MechanismV2: React.FC = () => {
             </filter>
           </defs>
 
-          {/* Animated External Noise Sources on FAR LEFT (2A only) */}
+          {/* SLEEK INDUSTRIAL ACOUSTIC TELEMETRY EMITTERS ON LEFT (Replaces simple cartoon icons!) */}
           {!is2B && !is2C ? (
             <g opacity={morphReveal}>
-              {/* Spinning AC Fan Rotor (top-left) */}
-              <g transform="translate(110 155)">
-                <circle
-                  cx={0}
-                  cy={0}
-                  r={46}
-                  fill="rgba(255,59,92,0.08)"
-                  stroke="rgba(255,59,92,0.5)"
-                  strokeWidth={2}
+              {/* 1. HVAC / AC Low-Frequency Acoustic Telemetry Module */}
+              <g transform="translate(122 142)">
+                <rect
+                  x={-54}
+                  y={-52}
+                  width={108}
+                  height={104}
+                  rx={18}
+                  fill="rgba(15,23,42,0.86)"
+                  stroke="rgba(255,69,87,0.44)"
+                  strokeWidth={1.8}
                 />
-                <g transform={`rotate(${fanRotation})`}>
-                  {[0, 90, 180, 270].map((deg) => (
-                    <path
-                      key={deg}
-                      d="M 0 0 C 12 -14 28 -18 34 -4 C 38 6 20 14 0 0 Z"
-                      fill={V2_PALETTE.noiseRed}
-                      opacity={0.85}
-                      transform={`rotate(${deg})`}
-                    />
-                  ))}
-                  <circle cx={0} cy={0} r={8} fill="#FFFFFF" />
-                </g>
-                <text
-                  x={0}
-                  y={72}
-                  textAnchor="middle"
-                  fill="#CBD5E1"
-                  fontSize={22}
-                  fontWeight={800}
-                  fontFamily={ANC_THEME.fontFamily}
-                >
-                  کولر
-                </text>
-              </g>
-
-              {/* Pulsing City Traffic Sound Rings (bottom-left) */}
-              <g transform="translate(110 385)">
-                <circle
-                  cx={0}
-                  cy={0}
-                  r={44}
-                  fill="rgba(255,59,92,0.08)"
-                  stroke="rgba(255,59,92,0.5)"
-                  strokeWidth={2}
-                />
-                <path
-                  d="M -22 6 L -16 -8 L 12 -8 L 22 6 L 26 6 L 26 16 L -26 16 L -26 6 Z"
-                  fill={V2_PALETTE.noiseRed}
-                  opacity={0.88}
-                />
-                <circle cx={-13} cy={17} r={5} fill="#060911" stroke="#FFFFFF" strokeWidth={2} />
-                <circle cx={13} cy={17} r={5} fill="#060911" stroke="#FFFFFF" strokeWidth={2} />
-                {[0, 1].map((idx) => {
-                  const r = 14 + ((localFrame * 1.6 + idx * 14) % 28);
+                {/* Live 5-bar low-frequency spectrum */}
+                {[-28, -14, 0, 14, 28].map((bx, idx) => {
+                  const h = 14 + Math.abs(Math.sin(localFrame * 0.22 + idx * 0.9)) * 28;
                   return (
-                    <path
+                    <rect
                       key={idx}
-                      d={`M ${28 + r * 0.5} ${-14 - r * 0.35} Q ${38 + r * 0.7} 0 ${28 + r * 0.5} ${14 + r * 0.35}`}
-                      fill="none"
-                      stroke={V2_PALETTE.noiseRed}
-                      strokeWidth={2.5}
-                      strokeLinecap="round"
-                      opacity={1 - r / 42}
+                      x={bx - 3.5}
+                      y={-10 - h / 2}
+                      width={7}
+                      height={h}
+                      rx={3.5}
+                      fill={V2_PALETTE.noiseRed}
+                      opacity={0.86}
                     />
                   );
                 })}
                 <text
                   x={0}
-                  y={72}
+                  y={32}
                   textAnchor="middle"
-                  fill="#CBD5E1"
-                  fontSize={22}
+                  direction="ltr"
+                  unicodeBidi="isolate"
+                  fill="#FDA4AF"
+                  fontSize={16}
                   fontWeight={800}
+                  fontFamily={ANC_THEME.monoFamily}
+                >
+                  120 Hz
+                </text>
+                <text
+                  x={0}
+                  y={76}
+                  textAnchor="middle"
+                  fill="#E2E8F0"
+                  fontSize={22}
+                  fontWeight={900}
                   fontFamily={ANC_THEME.fontFamily}
                 >
-                  خیابون
+                  صدای کولر
+                </text>
+              </g>
+
+              {/* 2. Urban Traffic Mid-Low Frequency Telemetry Module */}
+              <g transform="translate(122 356)">
+                <rect
+                  x={-54}
+                  y={-52}
+                  width={108}
+                  height={104}
+                  rx={18}
+                  fill="rgba(15,23,42,0.86)"
+                  stroke="rgba(255,69,87,0.44)"
+                  strokeWidth={1.8}
+                />
+                {/* Live pulsing acoustic pressure rings + rumble equalizer */}
+                {[-28, -14, 0, 14, 28].map((bx, idx) => {
+                  const h = 12 + Math.abs(Math.cos(localFrame * 0.3 - idx * 1.2)) * 30;
+                  return (
+                    <rect
+                      key={idx}
+                      x={bx - 3.5}
+                      y={-10 - h / 2}
+                      width={7}
+                      height={h}
+                      rx={3.5}
+                      fill={idx % 2 === 0 ? V2_PALETTE.noiseRed : '#FB7185'}
+                      opacity={0.88}
+                    />
+                  );
+                })}
+                <text
+                  x={0}
+                  y={32}
+                  textAnchor="middle"
+                  direction="ltr"
+                  unicodeBidi="isolate"
+                  fill="#FDA4AF"
+                  fontSize={16}
+                  fontWeight={800}
+                  fontFamily={ANC_THEME.monoFamily}
+                >
+                  380 Hz
+                </text>
+                <text
+                  x={0}
+                  y={76}
+                  textAnchor="middle"
+                  fill="#E2E8F0"
+                  fontSize={22}
+                  fontWeight={900}
+                  fontFamily={ANC_THEME.fontFamily}
+                >
+                  شلوغی خیابون
                 </text>
               </g>
             </g>
           ) : null}
 
-          {/* MAIN ANATOMICALLY ACCURATE EARBUD X-RAY HOUSING (Left -> Right) */}
+          {/* MAIN STEMMED R50i NC EARBUD X-RAY CUTAWAY */}
           <g
             filter="url(#v2CutDrop)"
-            transform={`scale(1 ${morphReveal})`}
-            style={{ transformOrigin: '540px 280px' }}
+            transform={`translate(${shellPivotX} ${shellPivotY}) scale(${shellScale}) translate(${-shellPivotX} ${-shellPivotY})`}
+            opacity={Math.min(1, morphReveal * 1.3)}
           >
-            {/* Outer Translucent Polycarbonate Cutaway Shell */}
+            {/* Recognizable Angled R50i NC Stem Extending Downward */}
             <path
-              d="M 250 150 C 250 105 320 82 470 86 L 690 96 C 770 102 820 156 820 280 C 820 404 770 458 690 464 L 470 474 C 320 478 250 455 250 410 Z"
+              d="M 278 338 L 376 346 L 408 530 C 412 552 396 566 372 566 L 348 566 C 324 566 308 552 304 530 Z"
+              fill="url(#v2CutStem)"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth={2.6}
+            />
+            <rect
+              x={318}
+              y={394}
+              width={48}
+              height={138}
+              rx={14}
+              fill="#0A1220"
+              stroke="rgba(16,232,154,0.3)"
+              strokeWidth={1.6}
+              transform="rotate(-9 342 463)"
+            />
+            <path
+              d="M 340 392 L 340 330 L 424 300"
+              fill="none"
+              stroke="#475569"
+              strokeWidth={2.4}
+              strokeDasharray="5 5"
+            />
+            <text
+              x={348}
+              y={476}
+              textAnchor="middle"
+              direction="ltr"
+              unicodeBidi="isolate"
+              fill="rgba(148,163,184,0.65)"
+              fontSize={16}
+              fontWeight={800}
+              fontFamily={ANC_THEME.monoFamily}
+              transform="rotate(-9 348 476)"
+            >
+              CELL
+            </text>
+
+            {/* Outer Translucent Polycarbonate Acoustic Chamber Head */}
+            <path
+              d="M 244 152 C 244 96 312 72 456 76 L 656 86 C 728 92 772 142 772 248 C 772 354 728 402 656 408 L 456 416 C 312 420 244 398 244 344 Z"
               fill="url(#v2CutShell)"
               stroke="rgba(255,255,255,0.24)"
-              strokeWidth={3}
+              strokeWidth={2.8}
             />
-            {/* Top Translucent Glass Specular Rim Highlight */}
             <path
-              d="M 294 106 C 352 94 420 92 472 94 L 688 104 C 736 108 770 128 790 162"
+              d="M 284 96 C 340 84 406 82 458 84 L 654 94 C 700 98 730 116 748 148"
               fill="none"
               stroke="url(#v2GlassRim)"
-              strokeWidth={3}
+              strokeWidth={2.8}
               strokeLinecap="round"
             />
 
-            {/* Inner Engineered Acoustic & PCB Chamber */}
             <path
-              d="M 278 170 C 278 134 338 114 470 118 L 680 126 C 742 132 786 176 786 280 C 786 384 742 428 680 434 L 470 442 C 338 446 278 426 278 390 Z"
+              d="M 270 168 C 270 124 328 104 456 108 L 646 116 C 704 122 742 162 742 248 C 742 334 704 374 646 380 L 456 388 C 328 392 270 372 270 328 Z"
               fill="#060A12"
               stroke="rgba(255,255,255,0.1)"
-              strokeWidth={1.8}
+              strokeWidth={1.6}
             />
 
-            {/* Internal PCB Micro-Traces + Golden Solder Vias (Zack D. Hardware Realism) */}
-            <g opacity={0.42}>
-              <path
-                d="M 296 226 L 348 226 L 372 250 L 424 250"
-                fill="none"
-                stroke="#475569"
-                strokeWidth={2}
-              />
-              <path
-                d="M 296 334 L 348 334 L 372 310 L 424 310"
-                fill="none"
-                stroke="#475569"
-                strokeWidth={2}
-              />
-              <path
-                d="M 546 246 L 598 246 L 622 222 L 664 222"
-                fill="none"
-                stroke="#475569"
-                strokeWidth={2}
-              />
-              <path
-                d="M 546 314 L 598 314 L 622 338 L 664 338"
-                fill="none"
-                stroke="#475569"
-                strokeWidth={2}
-              />
+            {/* Internal PCB Micro-Traces + Golden Solder Vias */}
+            <g opacity={is2B ? 0.22 : 0.42}>
+              <path d="M 288 198 L 336 198 L 358 220 L 412 220" fill="none" stroke="#475569" strokeWidth={2} />
+              <path d="M 288 298 L 336 298 L 358 276 L 412 276" fill="none" stroke="#475569" strokeWidth={2} />
+              <path d="M 526 218 L 574 218 L 596 196 L 634 196" fill="none" stroke="#475569" strokeWidth={2} />
+              <path d="M 526 278 L 574 278 L 596 300 L 634 300" fill="none" stroke="#475569" strokeWidth={2} />
               {[
-                [348, 226],
-                [348, 334],
-                [598, 246],
-                [598, 314],
-                [664, 222],
-                [664, 338],
+                [336, 198],
+                [336, 298],
+                [574, 218],
+                [574, 278],
+                [634, 196],
+                [634, 300],
               ].map(([vx, vy], idx) => (
                 <circle
                   key={idx}
                   cx={vx}
                   cy={vy}
-                  r={4.2}
+                  r={3.8}
                   fill="#060A12"
                   stroke="#F59E0B"
-                  strokeWidth={2}
+                  strokeWidth={1.8}
                 />
               ))}
             </g>
 
-            {/* 1. FAR LEFT: OUTER NOISE-CANCELING MICROPHONE GRILLE */}
+            {/* 1. OUTER FEEDFORWARD MICROPHONE GRILLE */}
             <g>
               <rect
-                x={236}
-                y={214}
-                width={38}
-                height={132}
-                rx={16}
+                x={230}
+                y={186}
+                width={36}
+                height={124}
+                rx={15}
                 fill="#1E293B"
-                stroke={is2B || is2C ? 'rgba(255,255,255,0.38)' : V2_PALETTE.noiseRed}
-                strokeWidth={3}
+                stroke={is2B || is2C ? 'rgba(255,255,255,0.36)' : V2_PALETTE.noiseRed}
+                strokeWidth={2.8}
               />
-              {[234, 252, 270, 288, 306, 324].map((my) => (
+              {[206, 222, 238, 254, 270, 286].map((my) => (
                 <line
                   key={my}
-                  x1={245}
+                  x1={239}
                   y1={my}
-                  x2={265}
+                  x2={257}
                   y2={my}
                   stroke={is2B || is2C ? '#94A3B8' : V2_PALETTE.noiseRed}
-                  strokeWidth={2.5}
+                  strokeWidth={2.4}
                   strokeLinecap="round"
                 />
               ))}
               {!is2B && !is2C ? (
                 <circle
-                  cx={246}
-                  cy={280}
-                  r={18 + ((localFrame * 1.8) % 34)}
+                  cx={242}
+                  cy={248}
+                  r={16 + ((localFrame * 1.8) % 32)}
                   fill="none"
                   stroke={V2_PALETTE.noiseRed}
-                  strokeWidth={2.5}
-                  opacity={1 - ((localFrame * 1.8) % 34) / 34}
+                  strokeWidth={2.4}
+                  opacity={1 - ((localFrame * 1.8) % 32) / 32}
                 />
               ) : null}
             </g>
 
-            {/* Primary Signal Bus + Traveling Glowing Data Packets */}
-            <path
-              d="M 274 280 L 420 280"
-              stroke={is2B || is2C ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed}
-              strokeWidth={3.5}
-              strokeDasharray="8 6"
-              strokeDashoffset={-localFrame * 3}
-              opacity={0.78}
-            />
-            <circle
-              cx={280 + busInProgress * 136}
-              cy={280}
-              r={6.5}
-              fill="#FFFFFF"
-              style={{
-                filter: `drop-shadow(0 0 12px ${is2B || is2C ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed})`,
-              }}
-            />
+            {/* Signal Buses OR Live Through-DSP Phase Inversion Waves during 2B */}
+            {is2B ? (
+              <g>
+                {/* Live RED noise wave entering LEFT of DSP */}
+                <path
+                  d={dspInputWave}
+                  fill="none"
+                  stroke={V2_PALETTE.noiseRed}
+                  strokeWidth={5.5}
+                  strokeLinecap="round"
+                  style={{ filter: `drop-shadow(0 0 12px ${V2_PALETTE.noiseRed})` }}
+                />
+                {/* Live INVERTED EMERALD anti-noise wave shooting RIGHT out of DSP */}
+                <path
+                  d={dspOutputWave}
+                  fill="none"
+                  stroke={isFlippedMint ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed}
+                  strokeWidth={6}
+                  strokeLinecap="round"
+                  style={{
+                    filter: `drop-shadow(0 0 14px ${isFlippedMint ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed})`,
+                  }}
+                />
+              </g>
+            ) : (
+              <>
+                <path
+                  d="M 266 248 L 410 248"
+                  stroke={is2C ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed}
+                  strokeWidth={3.2}
+                  strokeDasharray="8 6"
+                  strokeDashoffset={-localFrame * 3}
+                  opacity={0.78}
+                />
+                <circle
+                  cx={272 + busInProgress * 134}
+                  cy={248}
+                  r={6}
+                  fill="#FFFFFF"
+                  style={{
+                    filter: `drop-shadow(0 0 11px ${is2C ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed})`,
+                  }}
+                />
 
-            <path
-              d="M 550 280 L 670 280"
-              stroke={V2_PALETTE.antiMint}
-              strokeWidth={3.5}
-              strokeDasharray="8 6"
-              strokeDashoffset={-localFrame * 3.5}
-              opacity={is2B || is2C ? 0.96 : 0.34}
-            />
-            {is2B || is2C ? (
-              <circle
-                cx={554 + busOutProgress * 112}
-                cy={280}
-                r={6.5}
-                fill="#FFFFFF"
-                style={{ filter: `drop-shadow(0 0 12px ${V2_PALETTE.antiMint})` }}
-              />
-            ) : null}
+                <path
+                  d="M 526 248 L 638 248"
+                  stroke={V2_PALETTE.antiMint}
+                  strokeWidth={3.2}
+                  strokeDasharray="8 6"
+                  strokeDashoffset={-localFrame * 3.5}
+                  opacity={is2C ? 0.96 : 0.34}
+                />
+                {is2C ? (
+                  <circle
+                    cx={530 + busOutProgress * 104}
+                    cy={248}
+                    r={6}
+                    fill="#FFFFFF"
+                    style={{ filter: `drop-shadow(0 0 11px ${V2_PALETTE.antiMint})` }}
+                  />
+                ) : null}
+              </>
+            )}
 
-            {/* 2. CENTER: INTERNAL EMERALD DSP PROCESSOR CHIP */}
-            <g transform="translate(485 280)">
-              <circle cx={0} cy={0} r={126} fill="url(#v2DspGlow)" />
+            {/* 2. CENTER: EMERALD DSP PROCESSOR CHIP (Unified Single Focal Point in 2B!) */}
+            <g transform="translate(468 248)">
+              <circle cx={0} cy={0} r={124} fill="url(#v2DspGlow)" />
 
-              {/* 2B Phase-Mirror Rotating Ring around DSP silicon die */}
               {is2B ? (
                 <g transform={`rotate(${flipProgress * 180})`}>
                   <circle
                     cx={0}
                     cy={0}
-                    r={96}
+                    r={92}
                     fill="none"
                     stroke={isFlippedMint ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed}
-                    strokeWidth={3}
-                    strokeDasharray="24 14"
-                    opacity={0.85}
+                    strokeWidth={3.2}
+                    strokeDasharray="24 12"
+                    opacity={0.92}
                   />
-                  <circle cx={96} cy={0} r={6} fill="#FFFFFF" />
-                  <circle cx={-96} cy={0} r={6} fill={V2_PALETTE.antiMint} />
+                  <circle cx={92} cy={0} r={6} fill="#FFFFFF" />
+                  <circle cx={-92} cy={0} r={6} fill={V2_PALETTE.antiMint} />
                 </g>
               ) : null}
 
-              {/* Top & Bottom Metallic IC Pins */}
-              {[-42, -21, 0, 21, 42].map((p) => (
+              {[-38, -19, 0, 19, 38].map((p) => (
                 <g key={p}>
                   <line
                     x1={p}
-                    y1={-74}
+                    y1={-70}
                     x2={p}
-                    y2={-56}
+                    y2={-54}
                     stroke={is2B ? V2_PALETTE.antiMint : '#64748B'}
-                    strokeWidth={4}
+                    strokeWidth={3.6}
                     strokeLinecap="round"
                   />
                   <line
                     x1={p}
-                    y1={56}
+                    y1={54}
                     x2={p}
-                    y2={74}
+                    y2={70}
                     stroke={is2B ? V2_PALETTE.antiMint : '#64748B'}
-                    strokeWidth={4}
+                    strokeWidth={3.6}
                     strokeLinecap="round"
                   />
                 </g>
               ))}
-              {/* Silicon Die Package */}
               <rect
-                x={-60}
-                y={-60}
-                width={120}
-                height={120}
-                rx={20}
-                fill="#0D1624"
-                stroke={is2B || is2C ? V2_PALETTE.antiMint : 'rgba(29,242,168,0.45)'}
-                strokeWidth={is2B ? 4 : 2.5}
+                x={-56}
+                y={-56}
+                width={112}
+                height={112}
+                rx={18}
+                fill="#0A1220"
+                stroke={is2B || is2C ? V2_PALETTE.antiMint : 'rgba(16,232,154,0.45)'}
+                strokeWidth={is2B ? 4 : 2.4}
                 style={
                   is2B
-                    ? { filter: `drop-shadow(0 0 28px ${V2_PALETTE.antiMint})` }
+                    ? { filter: `drop-shadow(0 0 26px ${V2_PALETTE.antiMint})` }
                     : undefined
                 }
               />
               <rect
-                x={-42}
-                y={-42}
-                width={84}
-                height={84}
-                rx={12}
-                fill={is2B ? 'rgba(29,242,168,0.24)' : 'rgba(29,242,168,0.08)'}
+                x={-40}
+                y={-40}
+                width={80}
+                height={80}
+                rx={11}
+                fill={is2B ? 'rgba(16,232,154,0.2)' : 'rgba(16,232,154,0.08)'}
                 stroke={V2_PALETTE.antiMint}
-                strokeWidth={1.8}
+                strokeWidth={1.6}
               />
-              <text
-                x={0}
-                y={10}
-                textAnchor="middle"
-                direction="ltr"
-                unicodeBidi="isolate"
-                fill="#FFFFFF"
-                fontSize={30}
-                fontWeight={900}
-                fontFamily={ANC_THEME.monoFamily}
-              >
-                DSP
-              </text>
+
+              {/* Inside 2B: Live phase-flipping mini waveform right across the silicon core + 180° stamp */}
+              {is2B ? (
+                <>
+                  <line
+                    x1={-36}
+                    y1={0}
+                    x2={36}
+                    y2={0}
+                    stroke="rgba(255,255,255,0.2)"
+                    strokeWidth={1.2}
+                    strokeDasharray="3 3"
+                  />
+                  <path
+                    d={dspCoreWave}
+                    fill="none"
+                    stroke={isFlippedMint ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed}
+                    strokeWidth={4.5}
+                    strokeLinecap="round"
+                    style={{
+                      filter: `drop-shadow(0 0 10px ${isFlippedMint ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed})`,
+                    }}
+                  />
+                  <text
+                    x={0}
+                    y={-18}
+                    textAnchor="middle"
+                    direction="ltr"
+                    unicodeBidi="isolate"
+                    fill="#FFFFFF"
+                    fontSize={16}
+                    fontWeight={900}
+                    fontFamily={ANC_THEME.monoFamily}
+                  >
+                    {isFlippedMint ? '180° INV' : 'PHASE'}
+                  </text>
+                </>
+              ) : (
+                <text
+                  x={0}
+                  y={9}
+                  textAnchor="middle"
+                  direction="ltr"
+                  unicodeBidi="isolate"
+                  fill="#FFFFFF"
+                  fontSize={28}
+                  fontWeight={900}
+                  fontFamily={ANC_THEME.monoFamily}
+                >
+                  DSP
+                </text>
+              )}
             </g>
 
             {/* 3. CENTER-RIGHT: COPPER ACOUSTIC VOICE COIL & FLEXING DIAPHRAGM */}
-            <g transform={`translate(${706 + driverVibeX} 280)`}>
-              {/* Electromagnetic Flux Halo around Copper Coil when active in 2C */}
+            <g transform={`translate(${672 + driverVibeX} 248)`}>
               {is2C ? (
                 <ellipse
-                  cx={-21}
+                  cx={-18}
                   cy={0}
-                  rx={30 + Math.sin(localFrame * 0.4) * 5}
-                  ry={102}
+                  rx={26 + Math.sin(localFrame * 0.4) * 4}
+                  ry={92}
                   fill="none"
                   stroke={V2_PALETTE.antiMint}
                   strokeWidth={2}
@@ -484,50 +639,47 @@ export const Scene2MechanismV2: React.FC = () => {
                 />
               ) : null}
 
-              {/* Copper Voice Coil Housing */}
               <rect
-                x={-36}
-                y={-86}
-                width={30}
-                height={172}
-                rx={10}
+                x={-32}
+                y={-76}
+                width={26}
+                height={152}
+                rx={9}
                 fill="url(#v2Copper)"
                 stroke="#FDE68A"
-                strokeWidth={1.5}
+                strokeWidth={1.4}
               />
-              {[-64, -44, -24, -4, 16, 36, 56].map((cy) => (
+              {[-56, -38, -20, -2, 16, 34, 52].map((cy) => (
                 <line
                   key={cy}
-                  x1={-34}
+                  x1={-30}
                   y1={cy}
                   x2={-8}
                   y2={cy}
                   stroke="#FEF3C7"
-                  strokeWidth={2}
+                  strokeWidth={1.8}
                   opacity={0.5}
                 />
               ))}
-              {/* Acoustic Diaphragm Dome facing RIGHT */}
               <path
-                d={`M -6 -98 C ${44 + driverVibeX * 0.6} -76 ${58 + driverVibeX} -36 ${58 + driverVibeX} 0 C ${58 + driverVibeX} 36 ${44 + driverVibeX * 0.6} 76 -6 98 Z`}
+                d={`M -6 -88 C ${38 + driverVibeX * 0.6} -68 ${50 + driverVibeX} -32 ${50 + driverVibeX} 0 C ${50 + driverVibeX} 32 ${38 + driverVibeX * 0.6} 68 -6 88 Z`}
                 fill="#1E293B"
                 stroke={is2C ? V2_PALETTE.antiMint : 'rgba(255,255,255,0.34)'}
-                strokeWidth={2.5}
+                strokeWidth={2.4}
               />
 
-              {/* Curved Acoustic Pressure Wavefronts Emitting Outward Through Nozzle in 2C */}
               {is2C
                 ? [0, 1, 2].map((idx) => {
                     const p = ((localFrame * 2.2 + idx * 24) % 72) / 72;
-                    const xArc = 76 + p * 155;
-                    const halfH = 34 + p * 44;
+                    const xArc = 68 + p * 124;
+                    const halfH = 30 + p * 38;
                     return (
                       <path
                         key={idx}
-                        d={`M ${xArc} ${-halfH} Q ${xArc + 24} 0 ${xArc} ${halfH}`}
+                        d={`M ${xArc} ${-halfH} Q ${xArc + 20} 0 ${xArc} ${halfH}`}
                         fill="none"
                         stroke={V2_PALETTE.antiMint}
-                        strokeWidth={3.2 * (1 - p * 0.55)}
+                        strokeWidth={3 * (1 - p * 0.55)}
                         strokeLinecap="round"
                         opacity={(1 - p) * (0.9 - cancelProgress * 0.55)}
                       />
@@ -536,74 +688,55 @@ export const Scene2MechanismV2: React.FC = () => {
                 : null}
             </g>
 
-            {/* 4. FAR RIGHT: SOFT SILICONE EAR TIP POINTING TOWARD EAR */}
+            {/* 4. FAR RIGHT: SOFT SILICONE EAR TIP */}
             <path
-              d="M 816 176 C 884 146 954 184 958 280 C 954 376 884 414 816 384 Z"
+              d="M 768 158 C 826 132 886 164 890 248 C 886 332 826 364 768 338 Z"
               fill="#18202E"
               stroke="rgba(255,255,255,0.22)"
-              strokeWidth={2.5}
+              strokeWidth={2.4}
             />
             <ellipse
-              cx={942}
-              cy={280}
-              rx={16}
-              ry={58}
+              cx={876}
+              cy={248}
+              rx={14}
+              ry={50}
               fill="#05080F"
-              stroke="rgba(29,242,168,0.4)"
-              strokeWidth={2}
+              stroke="rgba(16,232,154,0.42)"
+              strokeWidth={1.8}
             />
           </g>
         </svg>
       </div>
 
-      {/* 2A: Red Noise Waves Flowing from Left Sources into Outer Mic */}
+      {/* 2A: Red Noise Waves Flowing from Telemetry Emitters into Outer Mic */}
       {!is2B && !is2C ? (
-        <div style={{ position: 'absolute', left: 0, top: 640, width: 1080, height: 220 }}>
+        <div style={{ position: 'absolute', left: 0, top: 576, width: 1080, height: 220 }}>
           <SineWave
             width={1080}
             height={220}
-            amplitude={48}
+            amplitude={42}
             frequency={4.2}
             phase={wavePhase}
             color={V2_PALETTE.noiseRed}
-            strokeWidth={6}
+            strokeWidth={5.5}
             jaggedness={0.44}
-            startRatio={0.04}
-            endRatio={0.25}
-            glowStrength={11}
+            startRatio={0.14}
+            endRatio={0.24}
+            glowStrength={10}
             doubleRibbon
           />
         </div>
       ) : null}
 
-      {/* 2B (FAST 30f): Full-Width 12-Frame Vertical Wave Flip (1 -> -1) */}
-      {is2B ? (
-        <div style={{ position: 'absolute', left: 0, top: 1015, width: 1080, height: 220 }}>
-          <SineWave
-            width={1080}
-            height={220}
-            amplitude={72}
-            frequency={3.2}
-            phase={wavePhase}
-            color={isFlippedMint ? V2_PALETTE.antiMint : V2_PALETTE.noiseRed}
-            strokeWidth={7.5}
-            jaggedness={0.34}
-            scaleY={flipScaleY}
-            glowStrength={14}
-            doubleRibbon
-          />
-        </div>
-      ) : null}
-
-      {/* 2C: Full-Width Destructive Interference Cancellation to 0 by frame 375 */}
+      {/* 2C: Destructive Interference Cancellation to 0 by frame 375 */}
       {is2C ? (
         <div
           style={{
             position: 'absolute',
-            left: 0,
-            top: 1015,
-            width: 1080,
-            height: 220,
+            left: V2_SAFE_ZONE.left,
+            top: 1064,
+            width: V2_SAFE_ZONE.width,
+            height: 200,
             pointerEvents: 'none',
           }}
         >
@@ -612,39 +745,39 @@ export const Scene2MechanismV2: React.FC = () => {
               position: 'absolute',
               left: 0,
               right: 0,
-              top: 109,
+              top: 99,
               height: 3,
               background: `linear-gradient(90deg, transparent 0%, ${V2_PALETTE.antiMint} 25%, #FFFFFF 50%, ${V2_PALETTE.antiMint} 75%, transparent 100%)`,
               opacity: 0.2 + cancelProgress * 0.8,
-              boxShadow: `0 0 ${34 * cancelProgress}px ${V2_PALETTE.antiMint}`,
+              boxShadow: `0 0 ${28 * cancelProgress}px ${V2_PALETTE.antiMint}`,
             }}
           />
           <SineWave
-            width={1080}
-            height={220}
-            amplitude={68}
-            frequency={3.4}
+            width={V2_SAFE_ZONE.width}
+            height={200}
+            amplitude={60}
+            frequency={3.2}
             phase={wavePhase}
             color={V2_PALETTE.noiseRed}
-            strokeWidth={6.5}
-            jaggedness={0.34}
+            strokeWidth={6}
+            jaggedness={0.32}
             cancelProgress={cancelProgress}
             opacity={1 - cancelProgress * 0.92}
-            glowStrength={11}
+            glowStrength={10}
             style={{ position: 'absolute', top: 0, left: 0 }}
           />
           <SineWave
-            width={1080}
-            height={220}
-            amplitude={68}
-            frequency={3.4}
+            width={V2_SAFE_ZONE.width}
+            height={200}
+            amplitude={60}
+            frequency={3.2}
             phase={wavePhase}
             color={V2_PALETTE.antiMint}
-            strokeWidth={6.5}
-            jaggedness={0.34}
+            strokeWidth={6}
+            jaggedness={0.32}
             invertPhase
             cancelProgress={cancelProgress}
-            glowStrength={13}
+            glowStrength={11}
             doubleRibbon
             style={{ position: 'absolute', top: 0, left: 0 }}
           />
@@ -652,17 +785,17 @@ export const Scene2MechanismV2: React.FC = () => {
       ) : null}
 
       {/* Minimalist Top Spatial Anchor */}
-      <SafeStageV2 style={{ justifyContent: 'flex-start', paddingTop: 34 }}>
+      <SafeStageV2 style={{ justifyContent: 'flex-start', paddingTop: 32 }}>
         <div
           style={{
-            fontSize: is2B ? 78 : 66,
+            fontSize: is2B ? 72 : 62,
             fontWeight: 900,
             color: is2B ? V2_PALETTE.antiMint : '#FFFFFF',
             lineHeight: 1.18,
             textAlign: 'center',
-            transform: is2B ? `scale(${0.86 + stamp2B * 0.14})` : undefined,
+            transform: is2B ? `scale(${0.88 + stamp2B * 0.12})` : undefined,
             textShadow: is2B
-              ? `0 0 40px rgba(29,242,168,0.7), 0 6px 24px rgba(0,0,0,0.95)`
+              ? '0 0 36px rgba(16,232,154,0.65), 0 6px 24px rgba(0,0,0,0.95)'
               : '0 6px 28px rgba(0,0,0,0.96)',
           }}
         >

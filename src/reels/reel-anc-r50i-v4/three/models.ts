@@ -3,7 +3,10 @@ import type { AncTextureSuite } from './proceduralTextures';
 
 const _dummy = new THREE.Object3D();
 const _color = new THREE.Color();
-const _mintLight = new THREE.Color(0xd1fae5);
+const _mintLight = new THREE.Color(0xa7f3d0);
+const _jadeMint = new THREE.Color(0x10d994);
+const _amberBright = new THREE.Color(0xeab308);
+const _crimsonHot = new THREE.Color(0xe84252);
 
 export interface EarbudRig {
   root: THREE.Group;
@@ -11,36 +14,50 @@ export interface EarbudRig {
   touchRingMat: THREE.MeshStandardMaterial;
   touchRippleMesh: THREE.Mesh;
   touchRippleMat: THREE.MeshBasicMaterial;
+  ledGlowSprite: THREE.Sprite;
 }
 
 export interface ChargingCaseRig {
   root: THREE.Group;
   lidPivot: THREE.Group;
   standTray: THREE.Group;
+  phoneStandSlot: THREE.Group;
+  badgeMesh: THREE.Mesh;
   shellMat: THREE.MeshPhysicalMaterial;
   lidMat: THREE.MeshPhysicalMaterial;
+  cradleMat: THREE.MeshStandardMaterial;
+  trayMat: THREE.MeshStandardMaterial;
   ledMat: THREE.MeshStandardMaterial;
   cavityGlowMat: THREE.MeshBasicMaterial;
   fakeInterior: THREE.Group;
   originalInterior: THREE.Group;
   xrayPlane: THREE.Mesh;
   xrayPlaneMat: THREE.MeshBasicMaterial;
+  readonly bottomY: number;
 }
 
 export interface DspChamberRig {
   root: THREE.Group;
-  coreCrystal: THREE.Mesh;
-  coreMat: THREE.MeshStandardMaterial;
-  inputPulse: THREE.Mesh;
-  outputPulse: THREE.Mesh;
+  waferBase: THREE.Mesh;
+  chipAssembly: THREE.Group;
+  coreTraceMat: THREE.MeshStandardMaterial;
+  outerRing: THREE.Mesh;
+  flipWaveGroup: THREE.Group;
+  flipWaveMesh: THREE.Mesh;
+  flipWaveMat: THREE.ShaderMaterial;
+  updateFlipWave: (phase: number, color: THREE.Color) => void;
+  flashRing: THREE.Mesh;
+  flashRingMat: THREE.MeshBasicMaterial;
 }
 
 export interface WaveRibbonsRig {
   root: THREE.Group;
-  noiseBars: THREE.InstancedMesh;
-  antiBars: THREE.InstancedMesh;
-  sumBars: THREE.InstancedMesh;
-  barCount: number;
+  noiseRibbon: THREE.Mesh;
+  antiRibbon: THREE.Mesh;
+  sumRibbon: THREE.Mesh;
+  zeroAxisLine: THREE.Mesh;
+  cancelFlashLine: THREE.Mesh;
+  cancelFlashMat: THREE.MeshBasicMaterial;
   update: (params: {
     phase: number;
     noiseAmp: number;
@@ -60,17 +77,29 @@ export interface ChronoRingsRig {
   outerRing: THREE.Group;
   midRing: THREE.Group;
   innerRing: THREE.Group;
-  blinkRing: THREE.Group;
+  sweepHand: THREE.Group;
+  lockPulseRing: THREE.Mesh;
+  lockPulseMat: THREE.MeshBasicMaterial;
+  blinkGroup: THREE.Group;
+  blinkTopLid: THREE.Group;
+  blinkBottomLid: THREE.Group;
+  blinkIrisCore: THREE.Mesh;
   ancTurbine: THREE.Group;
 }
 
 export interface EarSanctuaryRig {
   root: THREE.Group;
   shieldDome: THREE.Mesh;
-  shieldMat: THREE.MeshStandardMaterial;
+  shieldMat: THREE.ShaderMaterial;
+  shieldRim: THREE.Mesh;
   shieldRimMat: THREE.MeshBasicMaterial;
-  louvers: THREE.Mesh[];
+  coreOrb: THREE.Mesh;
   coreGlowMat: THREE.MeshStandardMaterial;
+  incomingRings: THREE.Mesh[];
+  louversGroup: THREE.Group;
+  louvers: THREE.Mesh[];
+  sunBeamsGroup: THREE.Group;
+  sunBeamMat: THREE.ShaderMaterial;
 }
 
 export interface SmartphoneRig {
@@ -82,7 +111,7 @@ export interface SmartphoneRig {
 export interface PriceMonolithRig {
   root: THREE.Group;
   shards: {
-    mesh: THREE.Mesh;
+    mesh: THREE.Group;
     basePos: THREE.Vector3;
     flyDir: THREE.Vector3;
     spinAxis: THREE.Vector3;
@@ -94,6 +123,7 @@ export interface BatteryCoreRig {
   budCellFill: THREE.Mesh;
   caseCellFill: THREE.Mesh;
   ringOrbit: THREE.Mesh;
+  dayNightOrbit: THREE.Group;
 }
 
 export interface AcousticParticlesRig {
@@ -120,153 +150,368 @@ export interface AcousticParticlesRig {
 }
 
 /**
- * Multi-part PBR Anker Soundcore R50i NC Earbud (8+ subcomponents, varied roughness/metalness)
+ * Helper to create a smooth rounded-rectangle 2D shape for beveled luxury enclosures.
+ */
+const makeRoundedRectShape = (w: number, h: number, r: number): THREE.Shape => {
+  const s = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw * 0.9, hh * 0.9);
+  s.moveTo(-hw + cr, -hh);
+  s.lineTo(hw - cr, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  s.lineTo(hw, hh - cr);
+  s.quadraticCurveTo(hw, hh, hw - cr, hh);
+  s.lineTo(-hw + cr, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  s.lineTo(-hw, -hh + cr);
+  s.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return s;
+};
+
+/**
+ * Creates a continuous, uniform-thickness 3D optical light ribbon BufferGeometry
+ * with per-vertex color support and custom GLSL core-to-halo falloff (zero equalizer bars).
+ */
+const createOpticalRibbon = (
+  segments: number,
+  initialColor: THREE.Color
+): {
+  mesh: THREE.Mesh;
+  geometry: THREE.BufferGeometry;
+  material: THREE.ShaderMaterial;
+  positions: Float32Array;
+  colors: Float32Array;
+  updateCurve: (
+    evalY: (u: number, x: number) => number,
+    evalColor: (u: number, x: number, y: number, out: THREE.Color) => void,
+    widthSpan: number,
+    halfThickness: number,
+    yOffset: number,
+    zOffset: number
+  ) => void;
+} => {
+  const vertCount = (segments + 1) * 2;
+  const positions = new Float32Array(vertCount * 3);
+  const colors = new Float32Array(vertCount * 3);
+  const uvs = new Float32Array(vertCount * 2);
+  const indices: number[] = [];
+
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    uvs[(i * 2 + 0) * 2 + 0] = u;
+    uvs[(i * 2 + 0) * 2 + 1] = 0;
+    uvs[(i * 2 + 1) * 2 + 0] = u;
+    uvs[(i * 2 + 1) * 2 + 1] = 1;
+
+    colors[(i * 2 + 0) * 3 + 0] = initialColor.r;
+    colors[(i * 2 + 0) * 3 + 1] = initialColor.g;
+    colors[(i * 2 + 0) * 3 + 2] = initialColor.b;
+    colors[(i * 2 + 1) * 3 + 0] = initialColor.r;
+    colors[(i * 2 + 1) * 3 + 1] = initialColor.g;
+    colors[(i * 2 + 1) * 3 + 2] = initialColor.b;
+
+    if (i < segments) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  const posAttr = new THREE.BufferAttribute(positions, 3);
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  const colAttr = new THREE.BufferAttribute(colors, 3);
+  colAttr.setUsage(THREE.DynamicDrawUsage);
+
+  geometry.setAttribute('position', posAttr);
+  geometry.setAttribute('aColor', colAttr);
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uOpacity: { value: 1.0 },
+    },
+    vertexShader: `
+      attribute vec3 aColor;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      void main() {
+        vUv = uv;
+        vColor = aColor;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      void main() {
+        float distFromCenter = abs(vUv.y - 0.5) * 2.0;
+        float core = exp(-distFromCenter * distFromCenter * 12.0);
+        float halo = pow(clamp(1.0 - distFromCenter, 0.0, 1.0), 2.1);
+        float endFade = smoothstep(0.0, 0.09, vUv.x) * smoothstep(1.0, 0.91, vUv.x);
+        vec3 col = mix(vColor, vec3(0.97, 0.99, 1.0), core * 0.72);
+        float alpha = clamp((core * 0.95 + halo * 0.52) * endFade * uOpacity, 0.0, 1.0);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+
+  // Pre-allocated scratch arrays for curve samples (zero per-frame allocations)
+  const sampleX = new Float32Array(segments + 1);
+  const sampleY = new Float32Array(segments + 1);
+
+  const updateCurve = (
+    evalY: (u: number, x: number) => number,
+    evalColor: (u: number, x: number, y: number, out: THREE.Color) => void,
+    widthSpan: number,
+    halfThickness: number,
+    yOffset: number,
+    zOffset: number
+  ) => {
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments;
+      const x = (u - 0.5) * widthSpan;
+      sampleX[i] = x;
+      sampleY[i] = evalY(u, x);
+    }
+
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments;
+      const x = sampleX[i];
+      const y = sampleY[i];
+
+      // Compute smooth curve tangent for uniform ribbon thickness even across steep transient spikes
+      const prev = Math.max(0, i - 1);
+      const next = Math.min(segments, i + 1);
+      const dx = sampleX[next] - sampleX[prev];
+      const dy = sampleY[next] - sampleY[prev];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+
+      const idx0 = (i * 2 + 0) * 3;
+      const idx1 = (i * 2 + 1) * 3;
+
+      positions[idx0 + 0] = x - nx * halfThickness;
+      positions[idx0 + 1] = y + yOffset - ny * halfThickness;
+      positions[idx0 + 2] = zOffset;
+
+      positions[idx1 + 0] = x + nx * halfThickness;
+      positions[idx1 + 1] = y + yOffset + ny * halfThickness;
+      positions[idx1 + 2] = zOffset;
+
+      evalColor(u, x, y, _color);
+      colors[idx0 + 0] = _color.r;
+      colors[idx0 + 1] = _color.g;
+      colors[idx0 + 2] = _color.b;
+      colors[idx1 + 0] = _color.r;
+      colors[idx1 + 1] = _color.g;
+      colors[idx1 + 2] = _color.b;
+    }
+
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+  };
+
+  return { mesh, geometry, material, positions, colors, updateCurve };
+};
+
+/**
+ * LUXURY SCULPTED Anker Soundcore R50i NC Earbud (matches Scene 1 industrial design):
+ * - Smooth LatheGeometry ergonomic acoustic chamber with glossy obsidian clearcoat
+ * - Sculpted beveled ExtrudeGeometry stem with satin anodized Soundcore plate
+ * - Machined brushed-chrome acoustic collar + gold charging pins
+ * - Soft matte charcoal double-flange silicone ear-tip
+ * - Precision CNC-machined MEMS mic grille + glowing status LED + touch ripple ring
  */
 export const createEarbud3D = (textures: AncTextureSuite, side: 'left' | 'right' = 'right'): EarbudRig => {
   const root = new THREE.Group();
   const flip = side === 'left' ? -1 : 1;
 
-  const obsidianMat = new THREE.MeshPhysicalMaterial({
-    color: 0x161a24,
-    roughness: 0.34,
-    metalness: 0.14,
-    bumpMap: textures.matteBump,
-    bumpScale: 0.008,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.38,
+  const bodyMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b101d,
+    roughness: 0.08,
+    metalness: 0.18,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
   });
 
-  const glossStemMat = new THREE.MeshPhysicalMaterial({
-    color: 0x1e2432,
-    roughness: 0.18,
-    metalness: 0.35,
-    clearcoat: 0.72,
-    clearcoatRoughness: 0.16,
+  const stemPlateMat = new THREE.MeshPhysicalMaterial({
+    color: 0x152033,
+    map: textures.realisticEarbudPlate,
+    roughness: 0.16,
+    metalness: 0.36,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.08,
   });
 
-  const siliconeMat = new THREE.MeshStandardMaterial({
-    color: 0x222733,
-    roughness: 0.78,
-    metalness: 0.02,
+  const chromeMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe2e8f0,
+    roughness: 0.12,
+    metalness: 0.96,
+    clearcoat: 0.5,
   });
 
-  const chromeMeshMat = new THREE.MeshStandardMaterial({
-    color: 0x8e99ad,
-    roughness: 0.25,
-    metalness: 0.88,
-  });
-
-  const brassMat = new THREE.MeshStandardMaterial({
-    color: 0xd9a84e,
-    roughness: 0.22,
+  const goldMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd4af37,
+    roughness: 0.2,
     metalness: 0.94,
   });
 
-  // 1. Acoustic chamber bulb (organic ovoid)
-  const bulbGeo = new THREE.SphereGeometry(0.46, 32, 24);
-  bulbGeo.scale(1.12, 0.96, 0.88);
-  const bulb = new THREE.Mesh(bulbGeo, obsidianMat);
-  bulb.position.set(0.12 * flip, 0.52, 0.06);
-  bulb.castShadow = true;
-  bulb.receiveShadow = true;
-  root.add(bulb);
+  const siliconeMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1e2532,
+    roughness: 0.64,
+    metalness: 0.02,
+    clearcoat: 0.06,
+  });
 
-  // 2. Sculpted stem (tapered rounded shaft)
-  const stemGeo = new THREE.CapsuleGeometry(0.145, 1.05, 12, 24);
-  stemGeo.scale(0.86, 1, 1.18);
-  const stem = new THREE.Mesh(stemGeo, glossStemMat);
-  stem.position.set(-0.08 * flip, -0.18, 0.02);
-  stem.rotation.z = -0.12 * flip;
-  stem.castShadow = true;
-  stem.receiveShadow = true;
-  root.add(stem);
+  // 1. Ergonomic Acoustic Head Chamber (smooth LatheGeometry contour)
+  const headPts: THREE.Vector2[] = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const angle = t * Math.PI;
+    const r = Math.max(0.002, Math.sin(angle) * 0.42 * (1 + 0.14 * Math.sin(angle * 2)));
+    const y = -Math.cos(angle) * 0.44;
+    headPts.push(new THREE.Vector2(r, y));
+  }
+  const headMesh = new THREE.Mesh(new THREE.LatheGeometry(headPts, 36), bodyMat);
+  headMesh.position.set(0.06 * flip, 0.54, 0);
+  headMesh.scale.set(1.02, 0.96, 1.15);
+  headMesh.rotation.z = -0.22 * flip;
+  headMesh.castShadow = true;
+  headMesh.receiveShadow = true;
+  root.add(headMesh);
 
-  // 3. Acoustic nozzle & angled silicone mushroom ear-tip (LatheGeometry)
-  const tipGroup = new THREE.Group();
-  tipGroup.position.set(0.52 * flip, 0.52, 0.16);
-  tipGroup.rotation.z = -Math.PI / 2 * flip;
-  tipGroup.rotation.x = 0.24;
+  // 2. Acoustic Nozzle + Double-Flange Silicone Ear Tip
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.24, 24), bodyMat);
+  nozzle.position.set(0.42 * flip, 0.52, 0.02);
+  nozzle.rotation.z = (-Math.PI / 2 - 0.18) * flip;
+  root.add(nozzle);
 
-  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.24, 24), obsidianMat);
-  nozzle.position.y = 0.04;
-  tipGroup.add(nozzle);
-
-  const tipPoints = [
-    new THREE.Vector2(0.12, 0.06),
-    new THREE.Vector2(0.32, 0.14),
-    new THREE.Vector2(0.36, 0.28),
-    new THREE.Vector2(0.28, 0.42),
-    new THREE.Vector2(0.16, 0.46),
-    new THREE.Vector2(0.12, 0.36),
+  const tipPts: THREE.Vector2[] = [
+    new THREE.Vector2(0.11, 0.0),
+    new THREE.Vector2(0.17, 0.03),
+    new THREE.Vector2(0.28, 0.14),
+    new THREE.Vector2(0.32, 0.26),
+    new THREE.Vector2(0.27, 0.36),
+    new THREE.Vector2(0.15, 0.40),
+    new THREE.Vector2(0.10, 0.34),
   ];
-  const tipGeo = new THREE.LatheGeometry(tipPoints, 28);
-  const tip = new THREE.Mesh(tipGeo, siliconeMat);
-  tip.castShadow = true;
-  tipGroup.add(tip);
+  const earTip = new THREE.Mesh(new THREE.LatheGeometry(tipPts, 32), siliconeMat);
+  earTip.position.set(0.46 * flip, 0.51, 0.02);
+  earTip.rotation.z = (-Math.PI / 2 - 0.18) * flip;
+  earTip.castShadow = true;
+  root.add(earTip);
 
-  // Internal acoustic mesh inside nozzle
-  const nozzleMesh = new THREE.Mesh(new THREE.CircleGeometry(0.12, 20), chromeMeshMat);
-  nozzleMesh.position.y = 0.36;
-  nozzleMesh.rotation.x = -Math.PI / 2;
-  tipGroup.add(nozzleMesh);
-
-  root.add(tipGroup);
-
-  // 4. External Feedforward MEMS Microphone Grille + Glowing Scan Halo (Focal Point for Scene 2A)
-  const micGroup = new THREE.Group();
-  micGroup.position.set(-0.22 * flip, 0.56, 0.26);
-  micGroup.rotation.y = -0.58 * flip;
-
-  const micBezel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.022, 12, 24), chromeMeshMat);
-  micGroup.add(micBezel);
-
-  const micMesh = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), chromeMeshMat);
-  micMesh.position.z = -0.008;
-  micGroup.add(micMesh);
-
-  const micGlowMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x10e89f,
-    emissiveIntensity: 0.4,
-    roughness: 0.2,
-    metalness: 0.2,
-    transparent: true,
-    opacity: 0.65,
+  // 3. Sculpted Beveled Stem (ExtrudeGeometry)
+  const stemShape = new THREE.Shape();
+  const sw = 0.145;
+  const sh = 0.62;
+  stemShape.moveTo(-sw, -sh);
+  stemShape.lineTo(sw, -sh);
+  stemShape.quadraticCurveTo(sw + 0.03, 0, sw * 0.92, sh);
+  stemShape.lineTo(-sw * 0.92, sh);
+  stemShape.quadraticCurveTo(-sw - 0.03, 0, -sw, -sh);
+  const stemGeo = new THREE.ExtrudeGeometry(stemShape, {
+    depth: 0.15,
+    bevelEnabled: true,
+    bevelThickness: 0.068,
+    bevelSize: 0.056,
+    bevelSegments: 8,
+    curveSegments: 16,
   });
-  const micHalo = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.012, 10, 28), micGlowMat);
-  micGroup.add(micHalo);
-  root.add(micGroup);
+  stemGeo.center();
+  const stemMesh = new THREE.Mesh(stemGeo, stemPlateMat);
+  stemMesh.position.set(-0.08 * flip, -0.16, 0);
+  stemMesh.rotation.z = 0.06 * flip;
+  stemMesh.castShadow = true;
+  stemMesh.receiveShadow = true;
+  root.add(stemMesh);
 
-  // 5. Capacitive Touch Sensor Ring on Stem + Expanding Touch Ripple (Focal Point for Scene 4B)
-  const touchRingMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
-    emissive: 0x10e89f,
-    emissiveIntensity: 0.2,
-    roughness: 0.2,
-    metalness: 0.85,
-  });
-  const touchRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.016, 12, 24), touchRingMat);
-  touchRing.position.set(-0.18 * flip, 0.12, 0.16);
-  touchRing.rotation.y = -0.45 * flip;
-  root.add(touchRing);
+  // 4. Machined Chrome Collar & Bottom Charging Cap + Gold Pins
+  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 16, 36), chromeMat);
+  collarRing.position.set(-0.02 * flip, 0.40, 0);
+  collarRing.rotation.x = Math.PI / 2;
+  collarRing.rotation.y = 0.2 * flip;
+  root.add(collarRing);
 
-  const touchRippleMat = new THREE.MeshBasicMaterial({
-    color: 0xffb020,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-  });
-  const touchRippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.23, 32), touchRippleMat);
-  touchRippleMesh.position.set(-0.22 * flip, 0.12, 0.21);
-  touchRippleMesh.rotation.y = -0.45 * flip;
-  root.add(touchRippleMesh);
+  const bottomCap = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 0.065, 24), chromeMat);
+  bottomCap.position.set(-0.115 * flip, -0.80, 0);
+  bottomCap.rotation.z = 0.06 * flip;
+  root.add(bottomCap);
 
-  // 6. Dual Gold-Plated Charging Contacts at Bottom of Stem
-  for (const offset of [-0.045, 0.045]) {
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 14), brassMat);
-    pin.position.set((-0.02 + offset) * flip, -0.78, 0.04);
+  for (const px of [-0.045, 0.045]) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.04, 14), goldMat);
+    pin.position.set(-0.115 * flip + px, -0.84, 0.01);
     root.add(pin);
   }
+
+  // 5. CNC-Machined MEMS Feedforward Mic Aperture + Inner Glow
+  const micBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.036, 24), chromeMat);
+  micBezel.position.set(-0.24 * flip, 0.54, 0.24);
+  micBezel.rotation.set(Math.PI / 2 - 0.18, 0, 0.34 * flip);
+  root.add(micBezel);
+
+  const micGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xe84252,
+    emissive: 0xe84252,
+    emissiveIntensity: 1.5,
+    roughness: 0.22,
+  });
+  const micCore = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.044, 20), micGlowMat);
+  micCore.position.set(-0.245 * flip, 0.54, 0.248);
+  micCore.rotation.set(Math.PI / 2 - 0.18, 0, 0.34 * flip);
+  root.add(micCore);
+
+  // 6. Luminous Capacitive Touch Sensor Ring + Expanding Touch Ripple (4B)
+  const touchRingMat = new THREE.MeshStandardMaterial({
+    color: 0x10d994,
+    emissive: 0x10d994,
+    emissiveIntensity: 1.7,
+    roughness: 0.18,
+  });
+  const touchRing = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.016, 16, 32), touchRingMat);
+  touchRing.position.set(-0.075 * flip, 0.10, 0.146);
+  touchRing.rotation.z = 0.06 * flip;
+  root.add(touchRing);
+
+  const ledGlowSprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: textures.glowSpriteMap,
+      color: 0x10d994,
+      transparent: true,
+      opacity: 0.48,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  );
+  ledGlowSprite.position.set(-0.075 * flip, 0.10, 0.19);
+  ledGlowSprite.scale.set(0.54, 0.54, 1);
+  root.add(ledGlowSprite);
+
+  const touchRippleMat = new THREE.MeshBasicMaterial({
+    color: 0xeab308,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const touchRippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.155, 48), touchRippleMat);
+  touchRippleMesh.position.set(-0.075 * flip, 0.10, 0.18);
+  root.add(touchRippleMesh);
 
   return {
     root,
@@ -274,296 +519,315 @@ export const createEarbud3D = (textures: AncTextureSuite, side: 'left' | 'right'
     touchRingMat,
     touchRippleMesh,
     touchRippleMat,
+    ledGlowSprite,
   };
 };
 
 /**
- * Multi-part PBR Anker Soundcore R50i NC Charging Case:
- * - Hinged pivoting upper lid
- * - Recessed cavity with pogo pins
- * - Engraved "soundcore" front badge
- * - Functional 3D sliding bottom pull-out phone stand tray (Scene 5C!)
- * - Switchable X-Ray transparent shell with Fake vs Original internal PCBs & batteries (Scene 6A!)
+ * LUXURY SCULPTED Anker Soundcore R50i NC Pebble Charging Case:
+ * - Rounded beveled obsidian clamshell with clearcoat finish + brushed titanium hinge
+ * - Hinged top lid with laser-etched `soundcore` emblem
+ * - Integrated sliding bottom smartphone stand tray (5C)
+ * - Authentic Fake vs Original teardown interiors + precision X-ray laser plane (6A)
  */
 export const createChargingCase3D = (textures: AncTextureSuite): ChargingCaseRig => {
   const root = new THREE.Group();
 
   const shellMat = new THREE.MeshPhysicalMaterial({
-    color: 0x151923,
-    roughness: 0.36,
-    metalness: 0.14,
-    bumpMap: textures.matteBump,
-    bumpScale: 0.01,
-    clearcoat: 0.26,
-    clearcoatRoughness: 0.42,
-    transparent: true,
-    opacity: 1,
+    color: 0x0d1320,
+    roughness: 0.16,
+    metalness: 0.16,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.08,
   });
 
   const lidMat = new THREE.MeshPhysicalMaterial({
-    color: 0x181d29,
-    roughness: 0.32,
-    metalness: 0.16,
-    bumpMap: textures.matteBump,
-    bumpScale: 0.01,
-    clearcoat: 0.32,
-    clearcoatRoughness: 0.36,
-    transparent: true,
-    opacity: 1,
+    color: 0x101828,
+    roughness: 0.15,
+    metalness: 0.18,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.07,
   });
 
-  const cavityMat = new THREE.MeshStandardMaterial({
-    color: 0x0c0f16,
-    roughness: 0.55,
-    metalness: 0.2,
+  const cradleMat = new THREE.MeshStandardMaterial({
+    color: 0x050810,
+    roughness: 0.45,
+    metalness: 0.12,
   });
 
-  const brassMat = new THREE.MeshStandardMaterial({
-    color: 0xe3b659,
-    roughness: 0.2,
-    metalness: 0.94,
+  const trayMat = new THREE.MeshStandardMaterial({
+    color: 0x1c2536,
+    roughness: 0.28,
+    metalness: 0.42,
   });
 
-  // Helper rounded rect shape for extruded pebble case profile
-  const makeRoundedRect = (w: number, h: number, r: number): THREE.Shape => {
-    const s = new THREE.Shape();
-    const hw = w / 2;
-    const hh = h / 2;
-    s.moveTo(-hw + r, -hh);
-    s.lineTo(hw - r, -hh);
-    s.quadraticCurveTo(hw, -hh, hw, -hh + r);
-    s.lineTo(hw, hh - r);
-    s.quadraticCurveTo(hw, hh, hw - r, hh);
-    s.lineTo(-hw + r, hh);
-    s.quadraticCurveTo(-hw, hh, -hw, hh - r);
-    s.lineTo(-hw, -hh + r);
-    s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
-    return s;
-  };
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    roughness: 0.16,
+    metalness: 0.92,
+  });
 
-  // Lower body shell (width 2.55, height 1.32, depth 1.2)
-  const lowerShape = makeRoundedRect(2.38, 1.15, 0.38);
+  // Lower Rounded Pebble Body (bottom rests at y = -0.98)
+  const lowerShape = makeRoundedRectShape(2.12, 1.06, 0.36);
   const lowerGeo = new THREE.ExtrudeGeometry(lowerShape, {
-    depth: 0.96,
+    depth: 0.94,
     bevelEnabled: true,
-    bevelThickness: 0.14,
-    bevelSize: 0.12,
+    bevelThickness: 0.16,
+    bevelSize: 0.14,
     bevelSegments: 8,
+    curveSegments: 16,
   });
   lowerGeo.center();
-  const lowerBody = new THREE.Mesh(lowerGeo, shellMat);
-  lowerBody.position.set(0, -0.24, 0);
-  lowerBody.castShadow = true;
-  lowerBody.receiveShadow = true;
-  root.add(lowerBody);
+  const lowerMesh = new THREE.Mesh(lowerGeo, shellMat);
+  lowerMesh.position.set(0, -0.32, 0);
+  lowerMesh.castShadow = true;
+  lowerMesh.receiveShadow = true;
+  root.add(lowerMesh);
 
-  // Recessed interior cradle plate & twin bud wells
-  const cradle = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.08, 0.94), cavityMat);
-  cradle.position.set(0, 0.42, 0);
-  root.add(cradle);
+  // Dark Sculpted Interior Cradle Recess
+  const cradleMesh = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.14, 0.86), cradleMat);
+  cradleMesh.position.set(0, 0.28, 0);
+  root.add(cradleMesh);
 
-  for (const xPos of [-0.54, 0.54]) {
-    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.12, 20), cavityMat);
-    well.position.set(xPos, 0.43, 0);
-    root.add(well);
-
-    // Dual brass pogo pins inside each well
-    for (const dx of [-0.07, 0.07]) {
-      const pogo = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.1, 12), brassMat);
-      pogo.position.set(xPos + dx, 0.47, 0.04);
-      root.add(pogo);
-    }
+  for (const sx of [-0.46, 0.46]) {
+    const dock = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.18, 24), cradleMat);
+    dock.position.set(sx, 0.27, 0.02);
+    root.add(dock);
   }
 
-  // Subtle emerald uplight strip inside the charging cradle
+  // Subtle Ambient Cavity Glow inside open charging case
   const cavityGlowMat = new THREE.MeshBasicMaterial({
-    color: 0x10e89f,
+    color: 0x10d994,
     transparent: true,
-    opacity: 0.0,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
   });
-  const cavityGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), cavityGlowMat);
+  const cavityGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.78), cavityGlowMat);
   cavityGlow.rotation.x = -Math.PI / 2;
-  cavityGlow.position.set(0, 0.475, 0);
+  cavityGlow.position.set(0, 0.36, 0);
   root.add(cavityGlow);
 
-  // Front Engraved Soundcore Wordmark Badge
-  const badgeMat = new THREE.MeshStandardMaterial({
-    map: textures.caseWordmark,
-    roughness: 0.38,
-    metalness: 0.24,
-  });
-  const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.74), badgeMat);
-  badge.position.set(0, -0.18, 0.632);
-  root.add(badge);
-
-  // Front LED status indicator slit
+  // Front Precision Status LED Strip
   const ledMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x10e89f,
-    emissiveIntensity: 1.5,
+    color: 0x10d994,
+    emissive: 0x10d994,
+    emissiveIntensity: 2.0,
     roughness: 0.2,
   });
-  const ledSlit = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.04), ledMat);
-  ledSlit.position.set(0, 0.26, 0.625);
-  root.add(ledSlit);
+  const frontLed = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.22, 8, 16), ledMat);
+  frontLed.rotation.z = Math.PI / 2;
+  frontLed.position.set(0, 0.06, 0.635);
+  root.add(frontLed);
 
-  // Hinged Upper Lid Group (pivot placed cleanly at rear hinge y=0.45, z=-0.58)
+  // Brushed-Titanium Rear Hinge Bar
+  const hingeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.38, 20), chromeMat);
+  hingeMesh.rotation.z = Math.PI / 2;
+  hingeMesh.position.set(0, 0.34, -0.58);
+  root.add(hingeMesh);
+
+  // Hinged Rounded Top Lid
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, 0.45, -0.58);
+  lidPivot.position.set(0, 0.34, -0.56);
 
-  const lidShape = makeRoundedRect(2.38, 0.56, 0.26);
+  const lidShape = makeRoundedRectShape(2.12, 0.42, 0.26);
   const lidGeo = new THREE.ExtrudeGeometry(lidShape, {
-    depth: 0.96,
+    depth: 0.94,
     bevelEnabled: true,
-    bevelThickness: 0.14,
-    bevelSize: 0.12,
+    bevelThickness: 0.15,
+    bevelSize: 0.14,
     bevelSegments: 8,
+    curveSegments: 16,
   });
   lidGeo.center();
   const lidMesh = new THREE.Mesh(lidGeo, lidMat);
-  lidMesh.position.set(0, 0.34, 0.58);
+  lidMesh.position.set(0, 0.26, 0.56);
   lidMesh.castShadow = true;
   lidMesh.receiveShadow = true;
   lidPivot.add(lidMesh);
 
-  // Brushed metallic hinge bar
-  const hinge = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.055, 0.055, 1.32, 16),
-    new THREE.MeshStandardMaterial({ color: 0x4b5568, roughness: 0.28, metalness: 0.85 })
-  );
-  hinge.rotation.z = Math.PI / 2;
-  hinge.position.set(0, 0, -0.02);
-  lidPivot.add(hinge);
-
+  // Laser-Etched Top Soundcore Wordmark Plaque
+  const badgeMat = new THREE.MeshStandardMaterial({
+    map: textures.caseWordmark,
+    roughness: 0.26,
+    metalness: 0.28,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  const badgeMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.38), badgeMat);
+  badgeMesh.rotation.x = -Math.PI / 2;
+  badgeMesh.position.set(0, 0.625, 0.56);
+  lidPivot.add(badgeMesh);
   root.add(lidPivot);
 
-  // FUNCTIONAL 3D PULL-OUT PHONE STAND TRAY (slides out forward from bottom-front of case in Scene 5C!)
+  // Integrated Sliding Built-In Smartphone Stand Tray (R50i NC signature feature in 5C)
   const standTray = new THREE.Group();
-  standTray.position.set(0, -0.82, 0.04);
+  standTray.position.set(0, -0.91, 0.02);
 
-  const trayMat = new THREE.MeshStandardMaterial({
-    color: 0x202736,
-    roughness: 0.42,
-    metalness: 0.28,
+  const trayBaseShape = makeRoundedRectShape(1.56, 0.1, 0.04);
+  const trayBaseGeo = new THREE.ExtrudeGeometry(trayBaseShape, {
+    depth: 1.06,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.025,
+    bevelSegments: 4,
   });
-  const rubberMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x0a5e42,
-    emissiveIntensity: 0.4,
-    roughness: 0.65,
-    metalness: 0.05,
-  });
+  trayBaseGeo.center();
+  const trayBase = new THREE.Mesh(trayBaseGeo, trayMat);
+  trayBase.castShadow = true;
+  standTray.add(trayBase);
 
-  const trayPlate = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.1, 1.02), trayMat);
-  trayPlate.castShadow = true;
-  standTray.add(trayPlate);
+  const frontLip = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.2, 0.08), trayMat);
+  frontLip.position.set(0, 0.09, 0.50);
+  standTray.add(frontLip);
 
-  // Raised rubberized catch-lip at the front edge of the stand tray that cradles the smartphone
-  const catchLip = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.22, 0.12), trayMat);
-  catchLip.position.set(0, 0.1, 0.48);
-  standTray.add(catchLip);
-
-  const gripAccent = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.04, 0.07), rubberMat);
-  gripAccent.position.set(0, 0.065, 0.34);
-  standTray.add(gripAccent);
-
+  const phoneStandSlot = new THREE.Group();
+  phoneStandSlot.position.set(0, 0.16, 0.34);
+  standTray.add(phoneStandSlot);
   root.add(standTray);
 
   // =========================================================================
-  // X-RAY INTERNAL HARDWARE ASSEMBLIES (Visible during Scene 6A X-Ray scan)
+  // X-RAY AUTHENTIC TEARDOWN INTERIORS: CHEAP COUNTERFEIT vs ORIGINAL (6A)
   // =========================================================================
-
-  // A. Counterfeit Sparse Interior (tiny cheap grey battery + hollow void + sloppy red wire)
   const fakeInterior = new THREE.Group();
-  fakeInterior.position.set(0, -0.24, 0);
   fakeInterior.visible = false;
 
-  const cheapCellMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
-    emissive: 0xff3b4e,
-    emissiveIntensity: 0.32,
-    roughness: 0.65,
-    metalness: 0.3,
+  // Tiny crooked silver-foil counterfeit pouch battery (no shielding, undersized capacity)
+  const fakePouchMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    emissive: 0xe84252,
+    emissiveIntensity: 0.26,
+    roughness: 0.34,
+    metalness: 0.72,
   });
-  const fakeCell = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.46, 0.38), cheapCellMat);
-  fakeCell.position.set(-0.56, -0.08, 0);
+  const fakePouchShape = makeRoundedRectShape(0.54, 0.22, 0.04);
+  const fakePouchGeo = new THREE.ExtrudeGeometry(fakePouchShape, {
+    depth: 0.32,
+    bevelEnabled: true,
+    bevelThickness: 0.02,
+    bevelSize: 0.02,
+    bevelSegments: 3,
+  });
+  fakePouchGeo.center();
+  const fakeCell = new THREE.Mesh(fakePouchGeo, fakePouchMat);
+  fakeCell.position.set(-0.42, -0.44, 0.06);
+  fakeCell.rotation.set(0.06, 0.14, -0.16);
   fakeInterior.add(fakeCell);
 
-  // Sloppy red warning wire across empty hollow void
-  const fakeWireCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.22, -0.04, 0.08),
-    new THREE.Vector3(0.15, 0.22, -0.14),
-    new THREE.Vector3(0.42, -0.18, 0.16),
-    new THREE.Vector3(0.75, 0.1, 0),
-  ]);
-  const fakeWire = new THREE.Mesh(
-    new THREE.TubeGeometry(fakeWireCurve, 20, 0.025, 8, false),
-    new THREE.MeshStandardMaterial({ color: 0xff3b4e, emissive: 0xff3b4e, emissiveIntensity: 0.8 })
-  );
-  fakeInterior.add(fakeWire);
-
-  // Tiny generic green unbranded PCB scrap
-  const fakePcb = new THREE.Mesh(
-    new THREE.BoxGeometry(0.45, 0.06, 0.36),
-    new THREE.MeshStandardMaterial({ color: 0x3b483d, roughness: 0.7 })
-  );
-  fakePcb.position.set(0.68, 0.14, 0);
-  fakeInterior.add(fakePcb);
-  root.add(fakeInterior);
-
-  // B. Authentic Dense Anker Interior (Full 45h dual battery pack + Gold ANC PCB + Copper shield)
-  const originalInterior = new THREE.Group();
-  originalInterior.position.set(0, -0.24, 0);
-  originalInterior.visible = false;
-
-  const origBatteryMat = new THREE.MeshStandardMaterial({
-    color: 0x1658d6,
-    emissive: 0x2e7bff,
-    emissiveIntensity: 0.55,
-    roughness: 0.28,
-    metalness: 0.52,
-  });
-  const origBattery = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.54, 0.72), origBatteryMat);
-  origBattery.position.set(0, -0.14, 0);
-  originalInterior.add(origBattery);
-
-  const origPcbMat = new THREE.MeshStandardMaterial({
-    map: textures.dspCircuit,
-    emissive: 0x10e89f,
-    emissiveIntensity: 0.45,
-    roughness: 0.24,
-    metalness: 0.65,
-  });
-  const origPcb = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.09, 0.78), origPcbMat);
-  origPcb.position.set(0, 0.26, 0);
-  originalInterior.add(origPcb);
-
-  // Central gold Anker authenticity silicon chip on top of PCB
-  const ankerChip = new THREE.Mesh(
-    new THREE.BoxGeometry(0.52, 0.1, 0.42),
+  // Tiny cheap generic red-tinted single-layer scrap PCB (missing DSP/protection ICs)
+  const fakeScrapPcb = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.06, 0.36),
     new THREE.MeshStandardMaterial({
-      color: 0xe7b95a,
-      emissive: 0x10e89f,
-      emissiveIntensity: 0.5,
-      roughness: 0.2,
-      metalness: 0.9,
+      color: 0x7f1d1d,
+      emissive: 0xe84252,
+      emissiveIntensity: 0.45,
+      roughness: 0.5,
     })
   );
-  ankerChip.position.set(0, 0.34, 0);
-  originalInterior.add(ankerChip);
+  fakeScrapPcb.position.set(-0.36, -0.06, -0.08);
+  fakeScrapPcb.rotation.z = 0.08;
+  fakeInterior.add(fakeScrapPcb);
+
+  // Sloppy loose red & blue unshielded wire curves rattling across the empty hollow interior
+  const redWireCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.22, -0.34, 0.14),
+    new THREE.Vector3(0.08, -0.18, 0.28),
+    new THREE.Vector3(0.32, -0.48, 0.12),
+    new THREE.Vector3(-0.18, -0.08, -0.04),
+  ]);
+  const redWire = new THREE.Mesh(
+    new THREE.TubeGeometry(redWireCurve, 28, 0.022, 8, false),
+    new THREE.MeshStandardMaterial({
+      color: 0xe84252,
+      emissive: 0xe84252,
+      emissiveIntensity: 0.65,
+      roughness: 0.4,
+    })
+  );
+  fakeInterior.add(redWire);
+
+  const blueWireCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.26, -0.42, -0.04),
+    new THREE.Vector3(0.14, -0.58, -0.18),
+    new THREE.Vector3(0.44, -0.26, -0.08),
+    new THREE.Vector3(-0.14, -0.04, -0.12),
+  ]);
+  const blueWire = new THREE.Mesh(
+    new THREE.TubeGeometry(blueWireCurve, 28, 0.02, 8, false),
+    new THREE.MeshStandardMaterial({
+      color: 0x3b82f6,
+      emissive: 0x2563eb,
+      emissiveIntensity: 0.35,
+      roughness: 0.45,
+    })
+  );
+  fakeInterior.add(blueWire);
+
+  // Cheap empty hollow molded plastic standoff ribs on the right half (no real cell)
+  const ribMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.72,
+    metalness: 0.05,
+  });
+  for (const rx of [0.24, 0.54, 0.80]) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.34, 0.56), ribMat);
+    rib.position.set(rx, -0.48, 0);
+    fakeInterior.add(rib);
+  }
+  root.add(fakeInterior);
+
+  // Precision Authentic Anker Soundcore Internal Assembly
+  const originalInterior = new THREE.Group();
+  originalInterior.visible = false;
+  const origPcbMat = new THREE.MeshStandardMaterial({
+    map: textures.dspCircuit,
+    emissive: 0x10d994,
+    emissiveIntensity: 0.42,
+    roughness: 0.24,
+    metalness: 0.45,
+  });
+  const origPcb = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.1, 0.78), origPcbMat);
+  origPcb.position.set(0, -0.04, 0);
+  originalInterior.add(origPcb);
+
+  const origBatteryMat = new THREE.MeshStandardMaterial({
+    color: 0x058c60,
+    emissive: 0x10d994,
+    emissiveIntensity: 0.55,
+    roughness: 0.22,
+    metalness: 0.55,
+  });
+  const origBattery = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.46, 0.72), origBatteryMat);
+  origBattery.position.set(0, -0.44, 0);
+  originalInterior.add(origBattery);
+
+  const origCoilMat = new THREE.MeshStandardMaterial({
+    color: 0xd4af37,
+    emissive: 0xb45309,
+    emissiveIntensity: 0.45,
+    roughness: 0.2,
+    metalness: 0.92,
+  });
+  const origCoil = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.036, 14, 36), origCoilMat);
+  origCoil.rotation.x = Math.PI / 2;
+  origCoil.position.set(0, -0.72, 0);
+  originalInterior.add(origCoil);
   root.add(originalInterior);
 
-  // C. Sweeping Cobalt X-Ray Scanner Curtain Plane
+  // Precision X-Ray Laser Scan Plane
   const xrayPlaneMat = new THREE.MeshBasicMaterial({
     map: textures.xrayGrid,
+    color: 0xe84252,
     transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
+    opacity: 0.82,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
+    side: THREE.DoubleSide,
   });
-  const xrayPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.5), xrayPlaneMat);
-  xrayPlane.rotation.y = Math.PI / 2;
+  const xrayPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.55), xrayPlaneMat);
+  xrayPlane.rotation.x = Math.PI / 2;
   xrayPlane.visible = false;
   root.add(xrayPlane);
 
@@ -571,156 +835,235 @@ export const createChargingCase3D = (textures: AncTextureSuite): ChargingCaseRig
     root,
     lidPivot,
     standTray,
+    phoneStandSlot,
+    badgeMesh,
     shellMat,
     lidMat,
+    cradleMat,
+    trayMat,
     ledMat,
     cavityGlowMat,
     fakeInterior,
     originalInterior,
     xrayPlane,
     xrayPlaneMat,
+    bottomY: -0.98,
   };
 };
 
 /**
- * Microscopic 3D Silicon DSP Phase-Inverter Chamber (Scene 2B Fly-Through)
+ * SCENE 2B: Industrial Machined QFN Silicon DSP Package (Zero Sci-Fi Crystals!)
+ * Precision beveled obsidian ceramic substrate + 24 brushed-gold perimeter leads +
+ * laser-etched silicon die top + smooth continuous 3D glowing wave ribbon physically inverting 180°.
  */
 export const createDspChamber3D = (textures: AncTextureSuite): DspChamberRig => {
   const root = new THREE.Group();
 
-  // Silicon substrate wafer floor
-  const waferMat = new THREE.MeshStandardMaterial({
+  const waferMat = new THREE.MeshPhysicalMaterial({
     map: textures.dspCircuit,
-    roughness: 0.32,
-    metalness: 0.62,
-    emissive: 0x0a2e25,
-    emissiveIntensity: 0.45,
+    roughness: 0.24,
+    metalness: 0.65,
+    clearcoat: 0.65,
   });
-  const wafer = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.18, 7.2), waferMat);
-  wafer.position.y = -0.65;
-  root.add(wafer);
+  const waferBase = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.84, 0.14, 48), waferMat);
+  waferBase.position.set(0, -0.78, 0);
+  root.add(waferBase);
 
-  // Central DSP IC silicon housing
-  const icBody = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 0.42, 1.75),
-    new THREE.MeshStandardMaterial({
-      color: 0x0f1520,
-      roughness: 0.26,
-      metalness: 0.5,
-    })
-  );
-  icBody.position.y = -0.35;
-  root.add(icBody);
-
-  // Gold gull-wing IC pins along all 4 sides
-  const pinMat = new THREE.MeshStandardMaterial({
-    color: 0xe7b95a,
+  const bezelMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
     roughness: 0.18,
+    metalness: 0.92,
+  });
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.02, 16, 72), bezelMat);
+  outerRing.rotation.x = Math.PI / 2;
+  outerRing.position.set(0, -0.68, 0);
+  root.add(outerRing);
+
+  // Real Industrial Machined QFN Silicon DSP Chip Assembly
+  const chipAssembly = new THREE.Group();
+  chipAssembly.position.set(0, -0.18, 0);
+
+  const substrateMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b101d,
+    roughness: 0.22,
+    metalness: 0.28,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.1,
+  });
+  const chipShape = makeRoundedRectShape(1.36, 1.36, 0.12);
+  const chipGeo = new THREE.ExtrudeGeometry(chipShape, {
+    depth: 0.18,
+    bevelEnabled: true,
+    bevelThickness: 0.032,
+    bevelSize: 0.028,
+    bevelSegments: 5,
+  });
+  chipGeo.center();
+  const chipBody = new THREE.Mesh(chipGeo, substrateMat);
+  chipBody.rotation.x = -Math.PI / 2;
+  chipBody.castShadow = true;
+  chipAssembly.add(chipBody);
+
+  // Laser-etched silicon die cap with crisp sapphire clearcoat
+  const dieCapMat = new THREE.MeshPhysicalMaterial({
+    map: textures.dspCircuit,
+    roughness: 0.12,
+    metalness: 0.42,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  const dieCap = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), dieCapMat);
+  dieCap.rotation.x = -Math.PI / 2;
+  dieCap.position.y = 0.128;
+  chipAssembly.add(dieCap);
+
+  // Brushed-titanium square retention bezel around the etched die
+  const bezelFrameMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdbe4ee,
+    roughness: 0.16,
     metalness: 0.94,
   });
-  for (let i = -3; i <= 3; i++) {
-    const offset = i * 0.22;
-    const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.36), pinMat);
-    p1.position.set(offset, -0.48, 1.02);
-    root.add(p1);
+  const frameBarH = new THREE.BoxGeometry(1.2, 0.036, 0.036);
+  const frameBarV = new THREE.BoxGeometry(0.036, 0.036, 1.2);
+  for (const s of [-0.58, 0.58]) {
+    const bh = new THREE.Mesh(frameBarH, bezelFrameMat);
+    bh.position.set(0, 0.126, s);
+    chipAssembly.add(bh);
 
-    const p2 = p1.clone();
-    p2.position.set(offset, -0.48, -1.02);
-    root.add(p2);
-
-    const p3 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.08), pinMat);
-    p3.position.set(1.02, -0.48, offset);
-    root.add(p3);
-
-    const p4 = p3.clone();
-    p4.position.set(-1.02, -0.48, offset);
-    root.add(p4);
+    const bv = new THREE.Mesh(frameBarV, bezelFrameMat);
+    bv.position.set(s, 0.126, 0);
+    chipAssembly.add(bv);
   }
 
-  // Central luminous Phase-Inverter Emerald Octahedron Core
-  const coreMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x10e89f,
+  // Luminous perimeter phase-trace rail (shifts coral-crimson -> jade-mint on 180° inversion)
+  const coreTraceMat = new THREE.MeshStandardMaterial({
+    color: 0xe84252,
+    emissive: 0xe84252,
     emissiveIntensity: 1.8,
-    roughness: 0.12,
-    metalness: 0.2,
+    roughness: 0.18,
   });
-  const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.44, 0), coreMat);
-  coreCrystal.position.y = 0.28;
-  root.add(coreCrystal);
+  const traceBarH = new THREE.BoxGeometry(1.06, 0.018, 0.018);
+  const traceBarV = new THREE.BoxGeometry(0.018, 0.018, 1.06);
+  for (const s of [-0.52, 0.52]) {
+    const th = new THREE.Mesh(traceBarH, coreTraceMat);
+    th.position.set(0, 0.132, s);
+    chipAssembly.add(th);
 
-  // Signal input pulse (crimson) & inverted output pulse (emerald)
-  const inputPulse = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 16, 16),
-    new THREE.MeshStandardMaterial({
-      color: 0xff3b4e,
-      emissive: 0xff3b4e,
-      emissiveIntensity: 2.2,
-    })
-  );
-  inputPulse.position.set(-2.4, 0.24, 0);
-  root.add(inputPulse);
+    const tv = new THREE.Mesh(traceBarV, coreTraceMat);
+    tv.position.set(s, 0.132, 0);
+    chipAssembly.add(tv);
+  }
 
-  const outputPulse = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 16, 16),
-    new THREE.MeshStandardMaterial({
-      color: 0x10e89f,
-      emissive: 0x10e89f,
-      emissiveIntensity: 2.2,
-    })
-  );
-  outputPulse.position.set(2.4, 0.24, 0);
-  root.add(outputPulse);
+  // 24 Brushed-Gold QFN Perimeter Gull-Wing Bond Leads (6 per side)
+  const pinMat = new THREE.MeshStandardMaterial({
+    color: 0xd4af37,
+    roughness: 0.22,
+    metalness: 0.94,
+  });
+  const pinGeoZ = new THREE.BoxGeometry(0.065, 0.045, 0.16);
+  const pinGeoX = new THREE.BoxGeometry(0.16, 0.045, 0.065);
+  for (let i = 0; i < 6; i++) {
+    const offset = (i - 2.5) * 0.19;
+    for (const side of [-1, 1]) {
+      const pz = new THREE.Mesh(pinGeoZ, pinMat);
+      pz.position.set(offset, -0.06, side * 0.74);
+      chipAssembly.add(pz);
+
+      const px = new THREE.Mesh(pinGeoX, pinMat);
+      px.position.set(side * 0.74, -0.06, offset);
+      chipAssembly.add(px);
+    }
+  }
+  root.add(chipAssembly);
+
+  // Continuous Smooth 3D Luminous Wave Ribbon that physically rotates 180° across the DSP die!
+  const flipWaveGroup = new THREE.Group();
+  flipWaveGroup.position.set(0, 0.42, 0.42);
+  const flipRibbon = createOpticalRibbon(96, _crimsonHot);
+  flipWaveGroup.add(flipRibbon.mesh);
+  root.add(flipWaveGroup);
+
+  const updateFlipWave: DspChamberRig['updateFlipWave'] = (phase, color) => {
+    flipRibbon.updateCurve(
+      (u) => Math.sin(u * Math.PI * 3.5 + phase) * 0.44 * Math.sin(u * Math.PI),
+      (_u, _x, _y, out) => {
+        out.copy(color);
+      },
+      3.15,
+      0.062,
+      0,
+      0
+    );
+  };
+  updateFlipWave(0, _crimsonHot);
+
+  const flashRingMat = new THREE.MeshBasicMaterial({
+    color: 0x6ee7b7,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const flashRing = new THREE.Mesh(new THREE.RingGeometry(0.76, 0.86, 64), flashRingMat);
+  flashRing.position.set(0, 0.25, 0.05);
+  root.add(flashRing);
 
   return {
     root,
-    coreCrystal,
-    coreMat,
-    inputPulse,
-    outputPulse,
+    waferBase,
+    chipAssembly,
+    coreTraceMat,
+    outerRing,
+    flipWaveGroup,
+    flipWaveMesh: flipRibbon.mesh,
+    flipWaveMat: flipRibbon.material,
+    updateFlipWave,
+    flashRing,
+    flashRingMat,
   };
 };
 
 /**
- * Volumetric 3D Acoustic Wave Ribbons (Instanced sculpted equalizer prisms forming crisp 3D sine waves)
+ * Smooth Continuous 3D Luminous Acoustic Wave Ribbons (Scenes 2A, 2C, 4A):
+ * True uniform-thickness glowing optical light ribbons (zero vertical MP3 equalizer sticks!)
+ * with real destructive interference math and transient spike color heat.
  */
 export const createWaveRibbons3D = (): WaveRibbonsRig => {
   const root = new THREE.Group();
-  const barCount = 52;
-  const barGeo = new THREE.BoxGeometry(0.08, 1, 0.12);
+  const segments = 128;
+  const widthSpan = 5.4;
 
-  const noiseMat = new THREE.MeshStandardMaterial({
-    color: 0xff3b4e,
-    emissive: 0xff223a,
-    emissiveIntensity: 0.9,
-    roughness: 0.25,
-    metalness: 0.3,
+  const noise = createOpticalRibbon(segments, _crimsonHot);
+  const anti = createOpticalRibbon(segments, _jadeMint);
+  const sum = createOpticalRibbon(segments, _mintLight);
+
+  root.add(noise.mesh, anti.mesh, sum.mesh);
+
+  // Razor-thin platinum zero-axis hairline
+  const zeroAxisLine = new THREE.Mesh(
+    new THREE.BoxGeometry(widthSpan + 0.4, 0.006, 0.006),
+    new THREE.MeshBasicMaterial({
+      color: 0x94a3b8,
+      transparent: true,
+      opacity: 0.3,
+    })
+  );
+  root.add(zeroAxisLine);
+
+  // Luminous white-jade zero-cancellation flash line (Scene 2C snap at f=375)
+  const cancelFlashMat = new THREE.MeshBasicMaterial({
+    color: 0xa7f3d0,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
-
-  const antiMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x09c785,
-    emissiveIntensity: 0.95,
-    roughness: 0.22,
-    metalness: 0.35,
-  });
-
-  const sumMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc,
-    emissive: 0x10e89f,
-    emissiveIntensity: 1.2,
-    roughness: 0.2,
-    metalness: 0.25,
-  });
-
-  const noiseBars = new THREE.InstancedMesh(barGeo, noiseMat, barCount);
-  const antiBars = new THREE.InstancedMesh(barGeo, antiMat, barCount);
-  const sumBars = new THREE.InstancedMesh(barGeo, sumMat, barCount);
-  noiseBars.frustumCulled = false;
-  antiBars.frustumCulled = false;
-  sumBars.frustumCulled = false;
-
-  root.add(noiseBars, antiBars, sumBars);
+  const cancelFlashLine = new THREE.Mesh(new THREE.BoxGeometry(widthSpan + 0.8, 0.045, 0.02), cancelFlashMat);
+  root.add(cancelFlashLine);
 
   const update: WaveRibbonsRig['update'] = ({
     phase,
@@ -734,136 +1077,299 @@ export const createWaveRibbons3D = (): WaveRibbonsRig => {
     ySpread,
     mode,
   }) => {
-    const span = 5.4;
-    for (let i = 0; i < barCount; i++) {
-      const u = i / (barCount - 1);
-      const x = (u - 0.5) * span;
-      const envelope = Math.sin(u * Math.PI);
-      const baseWave =
-        Math.sin(u * Math.PI * 4.5 + phase) * 0.72 +
-        Math.sin(u * Math.PI * 9.0 - phase * 1.4) * 0.28;
+    const damp = mode === 'collide' ? 1 - cancelProgress : 1;
 
-      let spike = 0;
-      if (mode === 'spike' && spikeIntensity > 0.001) {
-        const d = (u - spikeX) * 11;
-        spike = Math.exp(-(d * d)) * spikeIntensity * 1.95;
-      }
+    const evalBase = (u: number): number => {
+      const env = Math.sin(u * Math.PI);
+      return (
+        (Math.sin(u * Math.PI * 4.5 + phase) * 0.72 + Math.sin(u * Math.PI * 9.0 - phase * 1.4) * 0.28) * env
+      );
+    };
 
-      const nVal = (baseWave * noiseAmp + spike) * envelope;
-      const aVal = -baseWave * antiAmp * envelope;
-      const sVal = (nVal + aVal) * (1 - cancelProgress * 0.94);
+    const evalSpike = (x: number): number => {
+      if (mode !== 'spike' || spikeIntensity <= 0.01) return 0;
+      const dist = Math.abs(x - spikeX);
+      return Math.exp(-(dist * dist) / 0.048) * spikeIntensity * 1.48;
+    };
 
-      // Noise wave bar
-      const nScaleY = Math.max(0.04, Math.abs(nVal) * 1.35 + 0.05);
-      _dummy.position.set(x, ySpread * (1 - cancelProgress) + nVal * 0.45, -0.35);
-      _dummy.rotation.set(0, 0, 0);
-      _dummy.scale.set(1, nScaleY, 1);
-      _dummy.updateMatrix();
-      noiseBars.setMatrixAt(i, _dummy.matrix);
+    // 1. Incoming Noise Wave Ribbon (coral-crimson -> champagne-amber on 95 dB transient needle)
+    noise.material.uniforms.uOpacity.value = 1.0 - (mode === 'collide' ? cancelProgress * 0.55 : 0);
+    noise.updateCurve(
+      (u, x) => evalBase(u) * noiseAmp * damp + evalSpike(x),
+      (_u, x, _y, out) => {
+        const sp = evalSpike(x);
+        if (sp > 0.08) {
+          out.copy(_crimsonHot).lerp(_amberBright, Math.min(1, sp * 1.15));
+        } else {
+          out.copy(_crimsonHot);
+        }
+      },
+      widthSpan,
+      0.068,
+      ySpread,
+      0
+    );
 
-      // Anti-wave bar
-      const aScaleY = Math.max(0.001, (Math.abs(aVal) * 1.35 + 0.05) * antiVisible);
-      _dummy.position.set(x, -ySpread * (1 - cancelProgress) + aVal * 0.45, 0.35);
-      _dummy.scale.set(antiVisible > 0.02 ? 1 : 0.001, aScaleY, 1);
-      _dummy.updateMatrix();
-      antiBars.setMatrixAt(i, _dummy.matrix);
-
-      // Summed flatline bar
-      const sScaleY = Math.max(0.001, (Math.abs(sVal) * 1.2 + 0.06) * sumVisible);
-      _dummy.position.set(x, sVal * 0.35, 0);
-      _dummy.scale.set(sumVisible > 0.02 ? 1.08 : 0.001, sScaleY, 1.15);
-      _dummy.updateMatrix();
-      sumBars.setMatrixAt(i, _dummy.matrix);
+    // 2. Opposing 180° Jade-Mint Anti-Wave Ribbon
+    anti.mesh.visible = antiVisible > 0.01;
+    if (anti.mesh.visible) {
+      anti.material.uniforms.uOpacity.value = antiVisible * (1.0 - (mode === 'collide' ? cancelProgress * 0.55 : 0));
+      anti.updateCurve(
+        (u) => -evalBase(u) * antiAmp * damp,
+        (_u, _x, _y, out) => {
+          out.copy(_jadeMint);
+        },
+        widthSpan,
+        0.068,
+        -ySpread,
+        0.02
+      );
     }
 
-    noiseBars.instanceMatrix.needsUpdate = true;
-    antiBars.instanceMatrix.needsUpdate = true;
-    sumBars.instanceMatrix.needsUpdate = true;
+    // 3. Resultant Zero-Line Ribbon (flattens mathematically into a laser-still hairline at f=375)
+    sum.mesh.visible = sumVisible > 0.01;
+    if (sum.mesh.visible) {
+      sum.material.uniforms.uOpacity.value = sumVisible;
+      sum.updateCurve(
+        (u, x) => {
+          const ny = evalBase(u) * noiseAmp * damp + evalSpike(x);
+          const ay = -evalBase(u) * antiAmp * damp;
+          return (ny + ay) * (1 - cancelProgress * 0.96);
+        },
+        (_u, _x, _y, out) => {
+          out.copy(_mintLight);
+        },
+        widthSpan,
+        0.044 + (1 - cancelProgress) * 0.02,
+        0,
+        0.05
+      );
+    }
   };
 
   return {
     root,
-    noiseBars,
-    antiBars,
-    sumBars,
-    barCount,
+    noiseRibbon: noise.mesh,
+    antiRibbon: anti.mesh,
+    sumRibbon: sum.mesh,
+    zeroAxisLine,
+    cancelFlashLine,
+    cancelFlashMat,
     update,
   };
 };
 
 /**
- * 3D Precision Machined Chronograph & Speed Comparison Rings (Scene 3A & 3B)
+ * SCENE 3A & 3B: Luxury Swiss Precision Acoustic Chronograph (15 μs) +
+ * Sculpted Curved Almond Golden Blink Aperture vs Blinding Jade-Mint Photon Orbit (20,000×)
  */
-export const createChronoRings3D = (): ChronoRingsRig => {
+export const createChronoRings3D = (textures: AncTextureSuite): ChronoRingsRig => {
   const root = new THREE.Group();
 
-  const titaniumMat = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    roughness: 0.24,
-    metalness: 0.88,
+  const titaniumMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdbe4ee,
+    roughness: 0.16,
+    metalness: 0.94,
+    clearcoat: 0.45,
   });
 
-  const emeraldGlowMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x10e89f,
-    emissiveIntensity: 1.4,
+  const darkRingMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0c1322,
+    roughness: 0.22,
+    metalness: 0.72,
+    clearcoat: 0.8,
+  });
+
+  const emeraldMat = new THREE.MeshStandardMaterial({
+    color: 0x10d994,
+    emissive: 0x10d994,
+    emissiveIntensity: 2.0,
+    roughness: 0.15,
+  });
+
+  const goldMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd4af37,
+    emissive: 0x926c15,
+    emissiveIntensity: 0.28,
     roughness: 0.2,
-    metalness: 0.4,
+    metalness: 0.94,
   });
 
-  const amberGlowMat = new THREE.MeshStandardMaterial({
-    color: 0xffb020,
-    emissive: 0xff9500,
-    emissiveIntensity: 1.2,
-    roughness: 0.25,
-    metalness: 0.4,
-  });
-
-  // Outer machined dial ring with 24 ticks
+  // Outer Machined Chronograph Dial Ring + 60 Etched Radial Tick Marks
   const outerRing = new THREE.Group();
-  outerRing.add(new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.045, 16, 64), titaniumMat));
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2;
+  outerRing.add(new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.032, 18, 96), titaniumMat));
+  outerRing.add(new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.045, 16, 96), darkRingMat));
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2;
+    const isMajor = i % 5 === 0;
     const tick = new THREE.Mesh(
-      new THREE.BoxGeometry(0.04, i % 6 === 0 ? 0.22 : 0.11, 0.04),
-      i % 6 === 0 ? emeraldGlowMat : titaniumMat
+      new THREE.BoxGeometry(isMajor ? 0.026 : 0.011, isMajor ? 0.14 : 0.065, 0.02),
+      isMajor ? emeraldMat : titaniumMat
     );
-    tick.position.set(Math.cos(a) * 1.58, Math.sin(a) * 1.58, 0);
-    tick.rotation.z = a + Math.PI / 2;
+    const r = isMajor ? 1.32 : 1.36;
+    tick.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.03);
+    tick.rotation.z = a - Math.PI / 2;
     outerRing.add(tick);
   }
   root.add(outerRing);
 
-  // Mid emerald orbital arc ring
+  // Mid Gimbal Sapphire Ring with machined cylindrical index pins (zero sci-fi octahedrons)
   const midRing = new THREE.Group();
-  midRing.add(new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.032, 14, 48, Math.PI * 1.45), emeraldGlowMat));
+  midRing.add(new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.018, 16, 72), titaniumMat));
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.09, 16), emeraldMat);
+    pin.position.set(Math.cos(a) * 1.12, Math.sin(a) * 1.12, 0);
+    pin.rotation.z = a - Math.PI / 2;
+    midRing.add(pin);
+  }
   root.add(midRing);
 
-  // Inner high-speed microsecond ring
+  // Inner Precision Ring
   const innerRing = new THREE.Group();
-  innerRing.add(new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.025, 12, 40, Math.PI * 1.2), titaniumMat));
+  innerRing.add(new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.016, 14, 64), emeraldMat));
   root.add(innerRing);
 
-  // Scene 3B Slow Amber Eye-Blink Ring (Top/Left comparison)
-  const blinkRing = new THREE.Group();
-  blinkRing.add(new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.055, 16, 40), amberGlowMat));
-  blinkRing.position.set(-1.18, 0.32, 0);
-  blinkRing.visible = false;
-  root.add(blinkRing);
+  // Razor-Thin Luminous Jade Sweep Hand
+  const sweepHand = new THREE.Group();
+  const needle = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.32, 0.02), emeraldMat);
+  needle.position.set(0, 0.56, 0.05);
+  sweepHand.add(needle);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 24), titaniumMat);
+  hub.rotation.x = Math.PI / 2;
+  hub.position.z = 0.05;
+  sweepHand.add(hub);
+  root.add(sweepHand);
 
-  // Scene 3B Blazing 20,000x ANC Multi-Ring Turbine (Right comparison)
-  const ancTurbine = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const t = new THREE.Mesh(
-      new THREE.TorusGeometry(0.42 + i * 0.22, 0.035, 12, 40, Math.PI * 1.55),
-      emeraldGlowMat
+  // Lock Pulse Ring at f=480
+  const lockPulseMat = new THREE.MeshBasicMaterial({
+    color: 0x6ee7b7,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const lockPulseRing = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.62, 72), lockPulseMat);
+  root.add(lockPulseRing);
+
+  // =========================================================================
+  // Scene 3B: Sculpted Curved Almond Golden Blink Aperture (zero crude boxes!)
+  // =========================================================================
+  const blinkGroup = new THREE.Group();
+  blinkGroup.visible = false;
+
+  // Machined circular gold bezel frame
+  const eyeOuter = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.026, 18, 72), goldMat);
+  blinkGroup.add(eyeOuter);
+
+  // Sculpted obsidian outer housing ring so eyelid edges sit seamlessly inside the circular bezel
+  const eyeHousing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.04, 72), darkRingMat);
+  eyeHousing.position.z = 0.09;
+  blinkGroup.add(eyeHousing);
+
+  // Luminous golden iris aperture rings
+  const irisMat = new THREE.MeshStandardMaterial({
+    color: 0xeab308,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.95,
+    roughness: 0.22,
+    metalness: 0.68,
+  });
+  const blinkIrisCore = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.44, 56), irisMat);
+  blinkGroup.add(blinkIrisCore);
+
+  const irisThinRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.01, 12, 56), goldMat);
+  irisThinRing.position.z = 0.01;
+  blinkGroup.add(irisThinRing);
+
+  const lidMat = new THREE.MeshPhysicalMaterial({
+    color: 0x070b14,
+    roughness: 0.14,
+    metalness: 0.32,
+    clearcoat: 0.92,
+  });
+
+  // Helper to build a sculpted curved almond eyelid crescent (fits cleanly inside r = 0.96 circle)
+  const buildCurvedEyelid = (isTop: boolean): THREE.Group => {
+    const lidGrp = new THREE.Group();
+    const sgn = isTop ? 1 : -1;
+    const r = 0.95;
+
+    // Curved semicircular obsidian shutter lid whose inner lip curves gently like an almond eyelid
+    const lidShape = new THREE.Shape();
+    lidShape.moveTo(-r, 0);
+    // Inner curved eyelid margin
+    lidShape.quadraticCurveTo(0, sgn * 0.24, r, 0);
+    // Outer semicircular perimeter arc hugging the gold circular bezel
+    lidShape.absarc(0, 0, r, 0, Math.PI, !isTop);
+    lidShape.closePath();
+
+    const lidGeo = new THREE.ExtrudeGeometry(lidShape, {
+      depth: 0.06,
+      bevelEnabled: true,
+      bevelThickness: 0.016,
+      bevelSize: 0.014,
+      bevelSegments: 4,
+      curveSegments: 32,
+    });
+    const lidMesh = new THREE.Mesh(lidGeo, lidMat);
+    lidMesh.position.z = 0.02;
+    lidGrp.add(lidMesh);
+
+    // Matching delicate curved brushed-gold lash rim tracing the inner almond arc
+    const rimCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-r * 0.96, 0, 0.065),
+      new THREE.Vector3(0, sgn * 0.24, 0.065),
+      new THREE.Vector3(r * 0.96, 0, 0.065)
     );
-    t.rotation.x = i * 0.55;
-    t.rotation.y = i * 0.7;
-    ancTurbine.add(t);
-  }
-  ancTurbine.position.set(1.18, 0.32, 0);
+    const rimMesh = new THREE.Mesh(new THREE.TubeGeometry(rimCurve, 36, 0.016, 10, false), goldMat);
+    lidGrp.add(rimMesh);
+
+    return lidGrp;
+  };
+
+  // Upper & lower curved almond eyelids sweep vertically toward y=0 while scaling curve flat on closure
+  const blinkTopLid = buildCurvedEyelid(true);
+  blinkTopLid.position.set(0, 0.62, 0);
+  blinkGroup.add(blinkTopLid);
+
+  const blinkBottomLid = buildCurvedEyelid(false);
+  blinkBottomLid.position.set(0, -0.62, 0);
+  blinkGroup.add(blinkBottomLid);
+  root.add(blinkGroup);
+
+  // Scene 3B: Blindingly Fast Luminous Jade-Mint Photon Orbit (20,000× speed contrast!)
+  const ancTurbine = new THREE.Group();
   ancTurbine.visible = false;
+  const orbitTrack = new THREE.Mesh(
+    new THREE.TorusGeometry(1.42, 0.011, 12, 96),
+    new THREE.MeshBasicMaterial({
+      color: 0x10d994,
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  );
+  ancTurbine.add(orbitTrack);
+  for (let i = 0; i < 16; i++) {
+    const a = -i * 0.16;
+    const t = 1 - i / 16;
+    const sp = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: textures.glowSpriteMap,
+        color: i < 2 ? 0xd1fae5 : 0x10d994,
+        transparent: true,
+        opacity: t * 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    sp.position.set(Math.cos(a) * 1.42, Math.sin(a) * 1.42, 0.06);
+    sp.scale.setScalar(0.14 + t * 0.34);
+    ancTurbine.add(sp);
+  }
   root.add(ancTurbine);
 
   return {
@@ -871,190 +1377,306 @@ export const createChronoRings3D = (): ChronoRingsRig => {
     outerRing,
     midRing,
     innerRing,
-    blinkRing,
+    sweepHand,
+    lockPulseRing,
+    lockPulseMat,
+    blinkGroup,
+    blinkTopLid,
+    blinkBottomLid,
+    blinkIrisCore,
     ancTurbine,
   };
 };
 
 /**
- * 3D Bauhaus Architectural Ear Sanctuary + Curved Emerald Shield Dome + Mechanical Louvers (Scene 3C & 4A/4B)
+ * SCENE 3C & 4B: Custom GLSL Fresnel Jade-Mint Acoustic Shield Dome (3C) +
+ * Architectural Warm Brushed-Alabaster Daylight Louvers & Volumetric Golden Sunlight Shafts (4B)
  */
 export const createEarSanctuary3D = (): EarSanctuaryRig => {
   const root = new THREE.Group();
 
-  const ceramicMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0,
-    roughness: 0.34,
-    metalness: 0.16,
-  });
-
-  const obsidianMat = new THREE.MeshStandardMaterial({
-    color: 0x1e2536,
-    roughness: 0.36,
-    metalness: 0.45,
-  });
-
-  // Concentric sculpted acoustic chamber rings
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.11, 18, 48), ceramicMat);
-  ring1.position.z = -0.35;
-  root.add(ring1);
-
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.09, 16, 42), obsidianMat);
-  ring2.position.z = -0.58;
-  root.add(ring2);
-
-  const coreGlowMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x10e89f,
-    emissiveIntensity: 0.85,
-    roughness: 0.25,
-    metalness: 0.2,
-  });
-  const innerCore = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 24), coreGlowMat);
-  innerCore.position.z = -0.72;
-  root.add(innerCore);
-
-  // Mechanical Transparency Louvers (8 radial titanium blades that physically open at f=860!)
-  const louverMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
-    roughness: 0.26,
-    metalness: 0.84,
-  });
-  const louvers: THREE.Mesh[] = [];
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.05), louverMat);
-    blade.position.set(Math.cos(a) * 0.62, Math.sin(a) * 0.62, -0.18);
-    blade.rotation.z = a;
-    root.add(blade);
-    louvers.push(blade);
-  }
-
-  // Curved Emerald Acoustic Energy Shield Dome in front of the chamber
-  const shieldMat = new THREE.MeshStandardMaterial({
-    color: 0x10e89f,
-    emissive: 0x10e89f,
-    emissiveIntensity: 0.55,
-    roughness: 0.15,
-    metalness: 0.1,
+  // Custom GLSL Fresnel Translucent Jade-Mint Acoustic Shield Sphere (3C)
+  const shieldMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(0x10d994) },
+      uOpacity: { value: 0.88 },
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        float ndotv = abs(dot(normalize(vNormal), normalize(vViewPos)));
+        float fresnel = pow(1.0 - ndotv, 2.7);
+        vec3 col = mix(uColor, vec3(0.88, 1.0, 0.96), fresnel * 0.7);
+        float alpha = (0.04 + fresnel * 0.8) * uOpacity;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.28,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
-  const shieldGeo = new THREE.SphereGeometry(1.42, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.44);
-  const shieldDome = new THREE.Mesh(shieldGeo, shieldMat);
-  shieldDome.rotation.x = Math.PI / 2;
-  shieldDome.position.z = -0.18;
+  const shieldDome = new THREE.Mesh(new THREE.SphereGeometry(1.38, 48, 36), shieldMat);
   root.add(shieldDome);
 
   const shieldRimMat = new THREE.MeshBasicMaterial({
-    color: 0x10e89f,
+    color: 0x6ee7b7,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.58,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
-  const shieldRim = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.025, 12, 56), shieldRimMat);
-  shieldRim.position.z = 0.06;
+  const shieldRim = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.016, 16, 72), shieldRimMat);
   root.add(shieldRim);
+
+  // Calm Champagne-Gold Inner Sanctuary Core (protected eardrum stillness)
+  const coreGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfde68a,
+    emissive: 0xd97706,
+    emissiveIntensity: 1.05,
+    roughness: 0.14,
+    metalness: 0.42,
+  });
+  const coreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 24), coreGlowMat);
+  root.add(coreOrb);
+
+  // 4 Incoming Coral-Crimson Acoustic Threat Rings that dissolve upon hitting the shield!
+  const incomingRings: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) {
+    const r = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.02, 14, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0xe84252,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    r.rotation.y = Math.PI / 2;
+    incomingRings.push(r);
+    root.add(r);
+  }
+
+  // Scene 4B: Warm Architectural Brushed-Alabaster & Champagne Daylight Louvers
+  const louversGroup = new THREE.Group();
+  louversGroup.visible = false;
+  const louverMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe5dfd5,
+    roughness: 0.34,
+    metalness: 0.16,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.32,
+  });
+  const louverTrimMat = new THREE.MeshStandardMaterial({
+    color: 0xd4af37,
+    roughness: 0.26,
+    metalness: 0.88,
+  });
+
+  // Tapered aerodynamic architectural slat cross-section
+  const slatShape = makeRoundedRectShape(0.54, 0.055, 0.024);
+  const slatGeo = new THREE.ExtrudeGeometry(slatShape, {
+    depth: 4.8,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.012,
+    bevelSegments: 3,
+  });
+  slatGeo.center();
+  slatGeo.rotateX(Math.PI / 2);
+
+  const louvers: THREE.Mesh[] = [];
+  for (let i = 0; i < 7; i++) {
+    const blade = new THREE.Mesh(slatGeo, louverMat);
+    blade.position.set((i - 3) * 0.62, 0.1, -1.65);
+    // Delicate brushed-champagne accent edge along each architectural louver
+    const edgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.016, 4.82, 0.062), louverTrimMat);
+    edgeStrip.position.set(0.27, 0, 0);
+    blade.add(edgeStrip);
+    louvers.push(blade);
+    louversGroup.add(blade);
+  }
+
+  // Soft Diagonal Volumetric Golden Sunlight Shafts streaming through open slats (4B)
+  const sunBeamsGroup = new THREE.Group();
+  const sunBeamMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uOpacity: { value: 0.0 },
+      uColor: { value: new THREE.Color(0xfff3d1) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uOpacity;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      void main() {
+        float across = sin(vUv.x * 3.14159265);
+        float along = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
+        float alpha = pow(across, 1.6) * along * uOpacity;
+        gl_FragColor = vec4(uColor, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const beamGeo = new THREE.PlaneGeometry(0.78, 5.2);
+  for (let i = 0; i < 4; i++) {
+    const beam = new THREE.Mesh(beamGeo, sunBeamMat);
+    beam.position.set(-1.35 + i * 0.92, 0.35, -1.15 + (i % 2) * 0.15);
+    beam.rotation.z = -0.34;
+    sunBeamsGroup.add(beam);
+  }
+  louversGroup.add(sunBeamsGroup);
+  root.add(louversGroup);
 
   return {
     root,
     shieldDome,
     shieldMat,
+    shieldRim,
     shieldRimMat,
-    louvers,
+    coreOrb,
     coreGlowMat,
+    incomingRings,
+    louversGroup,
+    louvers,
+    sunBeamsGroup,
+    sunBeamMat,
   };
 };
 
 /**
- * Brushed Titanium 3D Smartphone (swaps between Cinema Sunset screen in 5C and Soundcore App in 6A)
+ * Sleek Brushed-Titanium & Sapphire-Glass Smartphone (Scenes 5C & 6A)
  */
 export const createSmartphone3D = (textures: AncTextureSuite): SmartphoneRig => {
   const root = new THREE.Group();
 
-  const titaniumMat = new THREE.MeshStandardMaterial({
-    color: 0xb4becf,
-    roughness: 0.24,
-    metalness: 0.9,
-  });
-  const bezelMat = new THREE.MeshStandardMaterial({
-    color: 0x0b0f18,
-    roughness: 0.14,
-    metalness: 0.2,
+  const frameMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1a2232,
+    roughness: 0.2,
+    metalness: 0.88,
+    clearcoat: 0.65,
   });
 
-  // Portrait default chassis: width 1.62, height 3.24, thickness 0.14
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.66, 3.28, 0.14), titaniumMat);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  root.add(body);
+  const phoneShape = makeRoundedRectShape(1.52, 2.94, 0.22);
+  const bodyGeo = new THREE.ExtrudeGeometry(phoneShape, {
+    depth: 0.09,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.022,
+    bevelSegments: 6,
+    curveSegments: 14,
+  });
+  bodyGeo.center();
+  const bodyMesh = new THREE.Mesh(bodyGeo, frameMat);
+  bodyMesh.castShadow = true;
+  root.add(bodyMesh);
 
-  const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(1.56, 3.16, 0.02), bezelMat);
-  frontGlass.position.z = 0.072;
-  root.add(frontGlass);
-
-  // Rear camera bump
-  const camIsland = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.06), bezelMat);
-  camIsland.position.set(-0.42, 1.12, -0.09);
-  root.add(camIsland);
-
-  // Cinema screen (rotated so when phone is landscape Z=-PI/2 it plays upright!)
+  // Landscape Cinema OLED Screen (Scene 5C) — exact native 2.76 x 1.38 geometry with scale = 1
   const cinemaMat = new THREE.MeshBasicMaterial({ map: textures.cinemaScreen });
-  const cinemaMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.04, 1.46), cinemaMat);
-  cinemaMesh.rotation.z = Math.PI / 2;
-  cinemaMesh.position.z = 0.086;
+  const cinemaMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.76, 1.38), cinemaMat);
+  cinemaMesh.position.set(0, 0, 0.074);
+  cinemaMesh.rotation.z = -Math.PI / 2;
   cinemaMesh.visible = false;
   root.add(cinemaMesh);
 
-  // Soundcore App portrait screen
+  // Portrait Soundcore App OLED Screen (Scene 6A)
   const appMat = new THREE.MeshBasicMaterial({ map: textures.soundcoreApp });
-  const appMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 3.04), appMat);
-  appMesh.position.z = 0.087;
-  appMesh.visible = false;
+  const appMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.78), appMat);
+  appMesh.position.set(0, 0, 0.074);
+  appMesh.visible = true;
   root.add(appMesh);
 
-  return {
-    root,
-    cinemaMesh,
-    appMesh,
-  };
+  return { root, cinemaMesh, appMesh };
 };
 
 /**
- * 3D Fracturing Flagship Price Monolith (10 pre-built obsidian-crimson shards that blast away at f=1002!)
+ * SCENE 5A: Fractured Dark-Obsidian Glass Price Monolith (+18M TOMAN)
+ * Shards hover seamlessly together as one cold luxury slab, then shatter gracefully at f=1002..1024!
  */
-export const createPriceMonolith3D = (): PriceMonolithRig => {
+export const createPriceMonolith3D = (textures: AncTextureSuite): PriceMonolithRig => {
   const root = new THREE.Group();
   const shards: PriceMonolithRig['shards'] = [];
 
-  const slabMat = new THREE.MeshStandardMaterial({
-    color: 0x1b1118,
-    emissive: 0x5c0c18,
-    emissiveIntensity: 0.45,
-    roughness: 0.32,
-    metalness: 0.48,
+  const cols = 3;
+  const rows = 4;
+  const totalW = 2.4;
+  const totalH = 2.8;
+  const shardW = totalW / cols;
+  const shardH = totalH / rows;
+
+  const sideMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b101d,
+    roughness: 0.14,
+    metalness: 0.65,
+    clearcoat: 0.9,
   });
 
-  const rows = 5;
-  const cols = 2;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.56, 0.42), slabMat);
-      const bx = (c - 0.5) * 1.24;
-      const by = (r - 2) * 0.6;
-      mesh.position.set(bx, by, 0);
-      mesh.castShadow = true;
-      root.add(mesh);
+      const cellGroup = new THREE.Group();
+      const bx = (c - (cols - 1) / 2) * shardW;
+      const by = (r - (rows - 1) / 2) * shardH;
 
+      const geo = new THREE.BoxGeometry(shardW - 0.018, shardH - 0.018, 0.24);
+      const uv = geo.attributes.uv;
+      const u0 = c / cols;
+      const u1 = (c + 1) / cols;
+      const v0 = r / rows;
+      const v1 = (r + 1) / rows;
+      uv.setXY(16, u0, v1);
+      uv.setXY(17, u1, v1);
+      uv.setXY(18, u0, v0);
+      uv.setXY(19, u1, v0);
+      uv.needsUpdate = true;
+
+      const frontMat = new THREE.MeshPhysicalMaterial({
+        map: textures.priceMonolith,
+        roughness: 0.18,
+        metalness: 0.35,
+        clearcoat: 0.85,
+      });
+
+      const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+      mesh.castShadow = true;
+      cellGroup.add(mesh);
+      cellGroup.position.set(bx, by, 0);
+      root.add(cellGroup);
+
+      const angle = Math.atan2(by + 0.15, bx + (c === 1 ? 0.22 : 0));
+      const speed = 2.4 + ((r * 3 + c) % 4) * 0.55;
       shards.push({
-        mesh,
+        mesh: cellGroup,
         basePos: new THREE.Vector3(bx, by, 0),
-        flyDir: new THREE.Vector3(
-          (c === 0 ? -1 : 1) * (2.6 + (r % 3) * 0.75),
-          (r - 2) * 1.15 + 0.4,
-          1.2 + (r % 2) * 0.8
-        ),
-        spinAxis: new THREE.Vector3(0.4 + c * 0.5, 0.8 - r * 0.15, 0.6).normalize(),
+        flyDir: new THREE.Vector3(Math.cos(angle) * speed, Math.sin(angle) * speed + 0.4, 1.4 + (r % 2) * 0.9),
+        spinAxis: new THREE.Vector3(
+          Math.sin(r * 1.7 + c),
+          Math.cos(c * 2.1 + r),
+          Math.sin((r + c) * 1.3)
+        ).normalize(),
       });
     }
   }
@@ -1063,226 +1685,172 @@ export const createPriceMonolith3D = (): PriceMonolithRig => {
 };
 
 /**
- * Glowing 3D Dual-Cell 45h Energy Core (Scene 5B: 10h emerald buds + 35h cobalt case)
+ * SCENE 5B: Luxury Frosted-Glass Twin Energy Pillars (10h Earbuds + 35h Case = 45h)
+ * + Brushed-Gold Orbital Sun/Moon Cycle Arc
  */
 export const createBatteryCore3D = (): BatteryCoreRig => {
   const root = new THREE.Group();
 
-  const glassShellMat = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    roughness: 0.16,
-    metalness: 0.25,
+  const glassShellMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0.08,
+    metalness: 0.05,
+    transmission: 0.65,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.34,
+    clearcoat: 1.0,
   });
 
-  // Left cell (10h Emerald Earbuds)
-  const leftShell = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.35, 24), glassShellMat);
-  leftShell.position.set(-0.92, 0, 0);
-  root.add(leftShell);
+  const capMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1a2232,
+    roughness: 0.2,
+    metalness: 0.88,
+  });
 
-  const budCellFill = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.34, 0.34, 1.2, 24),
-    new THREE.MeshStandardMaterial({
-      color: 0x10e89f,
-      emissive: 0x10e89f,
-      emissiveIntensity: 1.2,
-      roughness: 0.2,
-    })
-  );
-  budCellFill.position.set(-0.92, -0.58, 0);
-  root.add(budCellFill);
+  const buildPillar = (x: number, height: number, fillHex: number): THREE.Mesh => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, 0);
 
-  // Right larger cell (35h Cobalt Case)
-  const rightShell = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 2.05, 24), glassShellMat);
-  rightShell.position.set(0.82, 0.12, 0);
-  root.add(rightShell);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, height, 32), glassShellMat);
+    shell.position.y = height / 2;
+    g.add(shell);
 
-  const caseCellFill = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.49, 0.49, 1.88, 24),
-    new THREE.MeshStandardMaterial({
-      color: 0x2e7bff,
-      emissive: 0x2e7bff,
-      emissiveIntensity: 1.25,
-      roughness: 0.2,
-    })
-  );
-  caseCellFill.position.set(0.82, -0.82, 0);
-  root.add(caseCellFill);
+    const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 32), capMat);
+    botCap.position.y = 0.04;
+    g.add(botCap);
 
-  // Connecting energy orbit ring
+    const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 32), capMat);
+    topCap.position.y = height - 0.04;
+    g.add(topCap);
+
+    const fillGeo = new THREE.CylinderGeometry(0.185, 0.185, height - 0.16, 28);
+    fillGeo.translate(0, (height - 0.16) / 2, 0);
+    const fillMat = new THREE.MeshStandardMaterial({
+      color: fillHex,
+      emissive: fillHex,
+      emissiveIntensity: 0.72,
+      roughness: 0.16,
+      metalness: 0.15,
+    });
+    const fillMesh = new THREE.Mesh(fillGeo, fillMat);
+    fillMesh.position.y = 0.08;
+    g.add(fillMesh);
+
+    root.add(g);
+    return fillMesh;
+  };
+
+  // Left: 10h Earbuds pillar (jade-mint), Right: 35h Case pillar (deep cobalt)
+  const budCellFill = buildPillar(-0.46, 1.15, 0x058c60);
+  const caseCellFill = buildPillar(0.46, 1.92, 0x0284c7);
+
   const ringOrbit = new THREE.Mesh(
-    new THREE.TorusGeometry(1.72, 0.032, 12, 56),
+    new THREE.TorusGeometry(1.38, 0.015, 14, 72),
     new THREE.MeshStandardMaterial({
-      color: 0x10e89f,
-      emissive: 0x10e89f,
-      emissiveIntensity: 1.1,
+      color: 0xd4af37,
+      roughness: 0.2,
+      metalness: 0.92,
     })
   );
-  ringOrbit.rotation.x = Math.PI * 0.42;
+  ringOrbit.position.set(0, 0.95, -0.1);
+  ringOrbit.rotation.x = 1.15;
   root.add(ringOrbit);
 
-  return {
-    root,
-    budCellFill,
-    caseCellFill,
-    ringOrbit,
-  };
+  const dayNightOrbit = new THREE.Group();
+  dayNightOrbit.position.set(0, 0.95, -0.1);
+  const sunOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 20, 16),
+    new THREE.MeshStandardMaterial({ color: 0xeab308, emissive: 0xd97706, emissiveIntensity: 1.25 })
+  );
+  sunOrb.position.set(1.38, 0, 0);
+  dayNightOrbit.add(sunOrb);
+
+  const moonOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 20, 16),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.1 })
+  );
+  moonOrb.position.set(-1.38, 0, 0);
+  dayNightOrbit.add(moonOrb);
+  root.add(dayNightOrbit);
+
+  return { root, budCellFill, caseCellFill, ringOrbit, dayNightOrbit };
 };
 
 /**
- * 280-Particle Volumetric 3D Acoustic Particle Field (InstancedMesh, zero per-frame allocations)
+ * Physically-Motivated Acoustic Micro-Particles (used ONLY in 2A mic inflow, 4A transient burst, 4B sunlit motes)
  */
 export const createAcousticParticles3D = (): AcousticParticlesRig => {
-  const count = 280;
-  const geo = new THREE.OctahedronGeometry(0.055, 1);
-  const mat = new THREE.MeshStandardMaterial({
+  const count = 72;
+  const geo = new THREE.IcosahedronGeometry(0.026, 1);
+  const mat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
-    roughness: 0.25,
-    metalness: 0.2,
-    emissive: 0x222222,
-    emissiveIntensity: 0.55,
+    transparent: true,
+    opacity: 0.68,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
 
   const mesh = new THREE.InstancedMesh(geo, mat, count);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
 
-  // Deterministic seed table (4 floats per particle: angle, radius, yBias, speed)
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
-    const h1 = Math.sin(i * 12.9898 + 1.23) * 43758.5453;
-    const h2 = Math.sin(i * 78.233 + 4.56) * 43758.5453;
-    const h3 = Math.sin(i * 39.425 + 7.89) * 43758.5453;
-    const h4 = Math.sin(i * 93.117 + 2.34) * 43758.5453;
-    seeds[i * 4] = (h1 - Math.floor(h1)) * Math.PI * 2;
-    seeds[i * 4 + 1] = 0.65 + (h2 - Math.floor(h2)) * 2.75;
-    seeds[i * 4 + 2] = (h3 - Math.floor(h3) - 0.5) * 3.4;
-    seeds[i * 4 + 3] = 0.55 + (h4 - Math.floor(h4)) * 1.15;
+    seeds[i * 4 + 0] = Math.sin(i * 12.9898) * 0.5 + 0.5;
+    seeds[i * 4 + 1] = Math.sin(i * 78.233 + 1.3) * 0.5 + 0.5;
+    seeds[i * 4 + 2] = Math.sin(i * 37.719 + 2.7) * 0.5 + 0.5;
+    seeds[i * 4 + 3] = Math.sin(i * 93.173 + 0.5) * 0.5 + 0.5;
   }
 
-  const update: AcousticParticlesRig['update'] = ({
-    frame,
-    mode,
-    progress,
-    freezeFactor,
-    center,
-  }) => {
-    const t = frame * 0.045;
+  const update: AcousticParticlesRig['update'] = ({ frame, mode, progress, freezeFactor, center }) => {
+    const t = frame * 0.03 * (1 - freezeFactor * 0.94);
+
     for (let i = 0; i < count; i++) {
-      const a0 = seeds[i * 4];
-      const r0 = seeds[i * 4 + 1];
-      const y0 = seeds[i * 4 + 2];
-      const sp = seeds[i * 4 + 3];
+      const s0 = seeds[i * 4 + 0];
+      const s1 = seeds[i * 4 + 1];
+      const s2 = seeds[i * 4 + 2];
+      const s3 = seeds[i * 4 + 3];
 
       let x = center.x;
       let y = center.y;
       let z = center.z;
-      let sc = 1;
+      let sc = 0.45 + s3 * 0.65;
 
-      if (mode === 'hookStorm') {
-        const activeT = t * (1 - freezeFactor * 0.96);
-        const angle = a0 + activeT * sp * 1.35;
-        const rad = r0 * (1 + freezeFactor * 0.45) + Math.sin(activeT * 2 + i) * 0.22 * (1 - freezeFactor);
-        x += Math.cos(angle) * rad;
-        y += y0 * (1 - freezeFactor * 0.55) + Math.sin(activeT * 3 + a0) * 0.35 * (1 - freezeFactor);
-        z += Math.sin(angle) * rad;
-        sc = 0.72 + (1 - freezeFactor) * 0.65;
-        if (freezeFactor > 0.25) {
-          _color.setHex(0x10e89f).lerp(_mintLight, freezeFactor * 0.5);
-        } else {
-          _color.setHex(i % 5 === 0 ? 0xff9f43 : 0xff3b4e);
-        }
-      } else if (mode === 'micInflow') {
-        // Particles spiral inward toward the earbud's MEMS microphone
-        const cycle = (progress * 1.8 + sp * 0.7) % 1;
-        const rad = (1 - cycle) * (r0 + 1.1);
-        const angle = a0 + cycle * 4.5;
-        x += Math.cos(angle) * rad - 0.22;
-        y += Math.sin(angle) * rad * 0.72 + 0.52;
-        z += (1 - cycle) * 1.6 + 0.26;
-        sc = 0.45 + (1 - cycle) * 0.7;
-        _color.setHex(cycle > 0.65 ? 0x10e89f : 0xff3b4e);
-      } else if (mode === 'dspStream') {
-        const sideSign = i % 2 === 0 ? -1 : 1;
-        const lane = ((t * sp * 0.5 + (i % 20) * 0.05) % 1);
-        const px = sideSign < 0 ? -3.4 + lane * 3.2 : 0.2 + lane * 3.2;
-        x += px;
-        y += 0.25 + Math.sin(px * 2.4 + t * 2) * (sideSign < 0 ? 0.52 : -0.52);
-        z += ((i % 7) - 3) * 0.34;
-        sc = 0.72;
-        _color.setHex(sideSign < 0 ? 0xff3b4e : 0x10e89f);
-      } else if (mode === 'annihilate') {
-        const isAnti = i % 2 === 0;
-        const spread = (1 - freezeFactor) * 1.45;
-        const px = ((i / count) - 0.5) * 6.2;
-        const amp = Math.sin(px * 2.1 + t * 2.2) * (1 - freezeFactor * 0.96);
-        x += px;
-        y += (isAnti ? -spread : spread) + (isAnti ? -amp : amp) * 0.72;
-        z += Math.cos(a0) * 0.55 * (1 - freezeFactor * 0.8);
-        sc = 0.55 + (1 - freezeFactor) * 0.45;
-        _color.setHex(freezeFactor > 0.7 ? 0x10e89f : isAnti ? 0x10e89f : 0xff3b4e);
-      } else if (mode === 'chronoOrbit') {
-        const angle = a0 + t * sp * 3.6;
-        const rad = 1.05 + (i % 5) * 0.36;
-        x += Math.cos(angle) * rad;
-        y += Math.sin(angle) * rad;
-        z += Math.sin(angle * 2 + a0) * 0.48;
-        sc = 0.58;
-        _color.setHex(i % 6 === 0 ? 0x60a5fa : 0x10e89f);
-      } else if (mode === 'shieldDeflect') {
-        // Crimson particles approach from +Z and bounce radially off the dome at z~1.15
-        const cycle = (t * 0.42 * sp + (i % 19) * 0.052) % 1;
-        const hit = cycle > 0.5;
-        if (!hit) {
-          const k = cycle * 2;
-          x += Math.cos(a0) * (r0 * 0.45);
-          y += Math.sin(a0) * (r0 * 0.45);
-          z += 3.2 - k * 2.05;
-          _color.setHex(0xff3b4e);
-          sc = 0.78;
-        } else {
-          const k = (cycle - 0.5) * 2;
-          const deflectR = r0 * 0.45 + k * 2.4;
-          x += Math.cos(a0) * deflectR;
-          y += Math.sin(a0) * deflectR;
-          z += 1.15 + k * 0.8;
-          _color.setHex(0x10e89f);
-          sc = 0.75 * (1 - k * 0.7);
-        }
+      if (mode === 'micInflow') {
+        // Coral-amber sound droplets curving magnetically into the earbud MEMS mic!
+        const u = ((s0 + frame * 0.022) % 1 + 1) % 1;
+        const startX = -3.4 - s1 * 1.2;
+        const startY = (s2 - 0.5) * 2.4 + center.y;
+        const startZ = (s3 - 0.5) * 1.4;
+        const easeU = u * u;
+        x = startX + (center.x - startX) * easeU;
+        y = startY + (center.y - startY) * easeU + Math.sin(u * Math.PI * 3 + s1 * 6) * (1 - u) * 0.24;
+        z = startZ + (center.z - startZ) * easeU;
+        sc = (1 - easeU * 0.55) * (0.55 + s3 * 0.5);
+        _color.setHex(i % 3 === 0 ? 0xeab308 : 0xe84252);
       } else if (mode === 'spikeBurst') {
-        const burst = Math.max(0, Math.min(1, progress));
-        const rad = 0.3 + burst * (r0 + 1.8);
-        x += Math.cos(a0) * rad;
-        y += Math.sin(a0) * rad * 0.85;
-        z += 2.2 - burst * 3.2;
-        sc = 0.95 * (1 - burst * 0.4);
-        _color.setHex(i % 3 === 0 ? 0xffb020 : 0xff3b4e);
+        // Brief champagne-amber transient shock spray radiating from the 95 dB spike
+        const a = s0 * Math.PI * 2;
+        const r = 0.2 + progress * (1.1 + s2 * 2.2);
+        x = center.x + Math.cos(a) * r;
+        y = center.y + Math.sin(a) * r;
+        z = center.z + (s3 - 0.5) * 0.8;
+        sc = Math.max(0.01, (1 - progress * 0.8) * (0.45 + s1 * 0.65));
+        _color.setHex(i % 2 === 0 ? 0xeab308 : 0xf46a78);
       } else if (mode === 'goldenAmbient') {
-        const angle = a0 + t * 0.45 * sp;
-        x += Math.cos(angle) * (r0 * 1.1);
-        y += y0 * 0.85 + Math.sin(t + a0) * 0.35;
-        z += Math.sin(angle) * (r0 * 0.95);
-        sc = 0.62;
-        _color.setHex(i % 3 === 0 ? 0xffe08a : 0xffb020);
-      } else if (mode === 'xraySpark') {
-        const angle = a0 + t * 0.75 * sp;
-        x += Math.cos(angle) * (r0 * 1.05);
-        y += y0 * 0.75;
-        z += Math.sin(angle) * (r0 * 0.85);
-        sc = 0.48;
-        _color.setHex(progress > 0.5 ? 0x10e89f : 0x2e7bff);
+        // Gentle warm sunlit dust motes floating through open alabaster louvers
+        x = center.x + (s0 - 0.5) * 5.0 + Math.sin(t + s1 * 6) * 0.28;
+        y = center.y + (s1 - 0.5) * 4.2 + Math.cos(t * 0.8 + s2 * 6) * 0.22;
+        z = center.z + (s2 - 0.5) * 2.4;
+        sc = (0.35 + s3 * 0.55) * progress;
+        _color.setHex(0xfef3c7);
       } else {
-        // studioSubtle
-        const angle = a0 + t * 0.28 * sp;
-        x += Math.cos(angle) * (r0 * 1.45);
-        y += y0 * 0.9 + Math.sin(t * 0.6 + a0) * 0.25;
-        z += Math.sin(angle) * (r0 * 1.35) - 1.2;
-        sc = 0.36;
-        _color.setHex(i % 4 === 0 ? 0x10e89f : 0xd6cfc2);
+        sc = 0.0001;
+        _color.setHex(0x10d994);
       }
 
       _dummy.position.set(x, y, z);
-      _dummy.rotation.set(t * sp, a0, 0);
+      _dummy.rotation.set(0, 0, 0);
       _dummy.scale.setScalar(sc);
       _dummy.updateMatrix();
       mesh.setMatrixAt(i, _dummy.matrix);

@@ -4,10 +4,10 @@ import { Anc3DDirector } from './Anc3DDirector';
 
 /**
  * Deterministic Remotion <-> Three.js WebGL Stage:
- * - Mounts WebGLRenderer once per composition size
+ * - Uses a native <div> mount target inside <AbsoluteFill> for guaranteed DOM ref attachment
+ * - Wraps WebGL initialization safely so restricted environments degrade gracefully
  * - Renders synchronously on every Remotion frame inside useLayoutEffect
- * - Zero requestAnimationFrame, zero setTimeout, zero THREE.Clock
- * - Handles webglcontextlost / webglcontextrestored safely and disposes all GPU resources on unmount
+ * - Handles webglcontextlost / webglcontextrestored and disposes all GPU resources on unmount
  */
 export const Anc3DCanvas: React.FC = () => {
   const frame = useCurrentFrame();
@@ -21,10 +21,16 @@ export const Anc3DCanvas: React.FC = () => {
     const container = mountRef.current;
     if (!container) return;
 
-    const director = new Anc3DDirector(container, width, height);
-    directorRef.current = director;
+    let director: Anc3DDirector | null = null;
+    try {
+      director = new Anc3DDirector(container, width, height);
+    } catch {
+      return;
+    }
 
+    directorRef.current = director;
     const canvas = director.renderer.domElement;
+
     const onContextLost = (e: Event) => {
       e.preventDefault();
     };
@@ -40,7 +46,7 @@ export const Anc3DCanvas: React.FC = () => {
     return () => {
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
-      director.dispose();
+      director?.dispose();
       directorRef.current = null;
     };
   }, [width, height]);
@@ -50,14 +56,16 @@ export const Anc3DCanvas: React.FC = () => {
   }, [frame]);
 
   return (
-    <AbsoluteFill
-      ref={mountRef}
-      style={{
-        width,
-        height,
-        overflow: 'hidden',
-        pointerEvents: 'none',
-      }}
-    />
+    <AbsoluteFill style={{ backgroundColor: '#060A14', overflow: 'hidden', pointerEvents: 'none' }}>
+      <div
+        ref={mountRef}
+        style={{
+          width: '100%',
+          height: '100%',
+          position: 'absolute',
+          inset: 0,
+        }}
+      />
+    </AbsoluteFill>
   );
 };

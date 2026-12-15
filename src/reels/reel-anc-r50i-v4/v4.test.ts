@@ -8,6 +8,11 @@ import {
   TIMELINE,
   TOTAL_DURATION_FRAMES,
 } from '../reel-anc-r50i/cues';
+import {
+  isV4LightBackdrop,
+  projectWorldYToPixel,
+  V4_OPTICAL_STAGE,
+} from './layoutMath';
 
 const V4_DIR = path.resolve(process.cwd(), 'src/reels/reel-anc-r50i-v4');
 const ROOT_FILE = path.resolve(process.cwd(), 'src/Root.tsx');
@@ -27,7 +32,10 @@ const collectFiles = (dir: string): string[] => {
   return out;
 };
 
-describe('ReelAncR50iV4 Real-3D WebGL Invariants', () => {
+const stripComments = (src: string): string =>
+  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+describe('ReelAncR50iV4 Real-3D WebGL Invariants & Bug Regression Suite', () => {
   const files = collectFiles(V4_DIR);
 
   it('locks exact 1500f 50s timeline and 19 narration caption beats', () => {
@@ -59,10 +67,7 @@ describe('ReelAncR50iV4 Real-3D WebGL Invariants', () => {
     }
   });
 
-const stripComments = (src: string): string =>
-  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-
-  it('enforces 100% deterministic Remotion rendering (zero requestAnimationFrame, setTimeout, THREE.Clock, CSS transitions)', () => {
+  it('enforces 100% deterministic Remotion rendering (zero rAF, timers, THREE.Clock, CSS transitions)', () => {
     for (const file of files) {
       const content = stripComments(fs.readFileSync(file, 'utf8'));
       assert.doesNotMatch(content, /\brequestAnimationFrame\b/, `Found rAF in ${file}`);
@@ -81,6 +86,45 @@ const stripComments = (src: string): string =>
     }
     const subSource = fs.readFileSync(path.join(V4_DIR, 'components/AncV4SubtitleBar.tsx'), 'utf8');
     assert.match(subSource, /frame\s*>=\s*TIMELINE\.s6B\.from/);
+  });
+
+  it('projects 3D wave ribbons, travertine plinth, phone stand, and 6B hero strictly inside unobstructed safe window', () => {
+    const { fov, opticalLookY, plinthTopY, scene1WaveY, scene4WaveY, scene5CameraZ, scene6bHeroMinY, scene6bCameraZ } =
+      V4_OPTICAL_STAGE;
+
+    // Scene 1 wave ribbon must sit strictly above bottom HUD row (Y < 1210px)
+    const s1WavePx = projectWorldYToPixel(scene1WaveY, opticalLookY, 5.5, fov);
+    assert.ok(s1WavePx < 1210, `Scene 1 wave ribbon projected to Y=${s1WavePx.toFixed(0)}px (>= 1210px)`);
+
+    // Scene 4A wave ribbon must sit strictly above bottom HUD row (Y < 1210px)
+    const s4WavePx = projectWorldYToPixel(scene4WaveY, opticalLookY, 5.25, fov);
+    assert.ok(s4WavePx < 1210, `Scene 4A wave ribbon projected to Y=${s4WavePx.toFixed(0)}px (>= 1210px)`);
+
+    // Scene 5 plinth top & pull-out phone stand must sit strictly above bottom HUD row (Y < 1210px)
+    const plinthPx = projectWorldYToPixel(plinthTopY, opticalLookY, scene5CameraZ, fov);
+    assert.ok(plinthPx < 1210, `Scene 5 plinth projected to Y=${plinthPx.toFixed(0)}px (>= 1210px)`);
+
+    // Scene 6B hero earbud must remain cleanly ABOVE the CTA card (Y < 760px)
+    const s6bHeroPx = projectWorldYToPixel(scene6bHeroMinY, opticalLookY, scene6bCameraZ, fov);
+    assert.ok(s6bHeroPx < 760, `Scene 6B hero earbud projected to Y=${s6bHeroPx.toFixed(0)}px (>= 760px)`);
+  });
+
+  it('releases probe WebGL context cleanly, guards mount with native div ref, and aligns HUD contrast crossovers', () => {
+    const directorSrc = fs.readFileSync(path.join(V4_DIR, 'three/Anc3DDirector.ts'), 'utf8');
+    assert.match(directorSrc, /WEBGL_lose_context/);
+    assert.match(directorSrc, /loseContext\(\)/);
+
+    const canvasSrc = fs.readFileSync(path.join(V4_DIR, 'three/Anc3DCanvas.tsx'), 'utf8');
+    assert.match(canvasSrc, /<div[\s\S]*ref=\{mountRef\}/);
+    assert.match(canvasSrc, /try\s*\{/);
+
+    // Contrast alignment checks: dark at f=1019..1023, light at f=1024..1253, dark at f=1255+
+    assert.equal(isV4LightBackdrop(1020), false);
+    assert.equal(isV4LightBackdrop(1024), true);
+    assert.equal(isV4LightBackdrop(1253), true);
+    assert.equal(isV4LightBackdrop(1255), false);
+    assert.equal(isV4LightBackdrop(923), true);
+    assert.equal(isV4LightBackdrop(925), false);
   });
 
   it('registers ReelAncR50iV4 as the top default composition in src/Root.tsx without removing V3/V2/V1', () => {

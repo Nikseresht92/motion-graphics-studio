@@ -42,10 +42,20 @@ import { ReelAncR50iV3 } from './reels/reel-anc-r50i-v3';
 import { VIDEO_CONFIG as ANC_R50I_V3_VIDEO_CONFIG } from './reels/reel-anc-r50i-v3/timings';
 import { ReelAncR50iV4 } from './reels/reel-anc-r50i-v4';
 import { VIDEO_CONFIG as ANC_R50I_V4_VIDEO_CONFIG } from './reels/reel-anc-r50i-v4/timings';
+import { ReelAncR50iV5 } from './reels/reel-anc-r50i-v5';
+import { VIDEO_CONFIG as ANC_R50I_V5_VIDEO_CONFIG } from './reels/reel-anc-r50i-v5/timings';
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id={ANC_R50I_V5_VIDEO_CONFIG.id}
+        component={ReelAncR50iV5}
+        durationInFrames={ANC_R50I_V5_VIDEO_CONFIG.durationInFrames}
+        fps={ANC_R50I_V5_VIDEO_CONFIG.fps}
+        width={ANC_R50I_V5_VIDEO_CONFIG.width}
+        height={ANC_R50I_V5_VIDEO_CONFIG.height}
+      />
       <Composition
         id={ANC_R50I_V4_VIDEO_CONFIG.id}
         component={ReelAncR50iV4}

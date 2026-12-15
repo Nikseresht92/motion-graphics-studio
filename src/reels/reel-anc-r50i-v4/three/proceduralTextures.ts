@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 
 export interface AncTextureSuite {
-  matteBump: THREE.CanvasTexture;
+  glowSpriteMap: THREE.CanvasTexture;
+  realisticEarbudPlate: THREE.CanvasTexture;
   caseWordmark: THREE.CanvasTexture;
   dspCircuit: THREE.CanvasTexture;
   travertinePlinth: THREE.CanvasTexture;
+  baseplateFloor: THREE.CanvasTexture;
+  priceMonolith: THREE.CanvasTexture;
+  studioHalo: THREE.CanvasTexture;
   xrayGrid: THREE.CanvasTexture;
   cinemaScreen: THREE.CanvasTexture;
   soundcoreApp: THREE.CanvasTexture;
@@ -44,67 +48,74 @@ const configureTexture = (
 };
 
 /**
- * Deterministic pseudo-random generator (Mulberry32) so textures are 100% reproducible across frames/renders.
+ * Generates only the active, luxury industrial PBR & dynamic OLED CanvasTextures
+ * used across Scenes 1..6 (zero dead/unused GPU textures, zero Roblox artifacts).
  */
-const seededRand = (seed: number) => {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
-
 export const createAncTextureSuite = (renderer: THREE.WebGLRenderer): AncTextureSuite => {
-  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
 
-  // 1. Matte polycarbonate micro-grain bump texture
-  const [matteCanvas, matteCtx] = makeCanvas(256, 256);
-  const randMatte = seededRand(4207);
-  const imgData = matteCtx.createImageData(256, 256);
-  for (let i = 0; i < imgData.data.length; i += 4) {
-    const v = 112 + Math.floor(randMatte() * 34);
-    imgData.data[i] = v;
-    imgData.data[i + 1] = v;
-    imgData.data[i + 2] = v;
-    imgData.data[i + 3] = 255;
-  }
-  matteCtx.putImageData(imgData, 0, 0);
-  const matteBump = configureTexture(matteCanvas, false, anisotropy, 3, 3);
+  // 1. Soft Radial Additive Glow Sprite (for LEDs, photon trails, subtle backlight)
+  const [glowCanvas, glowCtx] = makeCanvas(128, 128);
+  const glowGrad = glowCtx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  glowGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  glowGrad.addColorStop(0.28, 'rgba(255, 255, 255, 0.55)');
+  glowGrad.addColorStop(0.65, 'rgba(255, 255, 255, 0.14)');
+  glowGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  glowCtx.fillStyle = glowGrad;
+  glowCtx.fillRect(0, 0, 128, 128);
+  const glowSpriteMap = configureTexture(glowCanvas, true, anisotropy);
 
-  // 2. Brushed Soundcore wordmark plate on obsidian pebble surface
+  // 2. Satin-Anodized Obsidian Earbud Stem Plate (subtle brushed finish + Soundcore mark)
+  const [rStemCanvas, rStemCtx] = makeCanvas(128, 256);
+  const stemGrad = rStemCtx.createLinearGradient(0, 0, 128, 0);
+  stemGrad.addColorStop(0, '#101622');
+  stemGrad.addColorStop(0.5, '#1B2536');
+  stemGrad.addColorStop(1, '#0D131E');
+  rStemCtx.fillStyle = stemGrad;
+  rStemCtx.fillRect(0, 0, 128, 256);
+  rStemCtx.fillStyle = 'rgba(226, 232, 240, 0.12)';
+  rStemCtx.fillRect(22, 0, 3, 256);
+  rStemCtx.fillStyle = 'rgba(241, 245, 249, 0.82)';
+  rStemCtx.font = '700 40px system-ui, -apple-system, sans-serif';
+  rStemCtx.textAlign = 'center';
+  rStemCtx.textBaseline = 'middle';
+  rStemCtx.fillText('d', 64, 124);
+  rStemCtx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+  rStemCtx.font = '600 12px monospace';
+  rStemCtx.fillText('R50i NC', 64, 174);
+  const realisticEarbudPlate = configureTexture(rStemCanvas, true, anisotropy);
+
+  // 3. Luxury Laser-Etched Satin Wordmark for Charging Case Lid (Zero Neon Border!)
   const [wordCanvas, wordCtx] = makeCanvas(512, 256);
-  wordCtx.fillStyle = '#141821';
-  wordCtx.fillRect(0, 0, 512, 256);
-  const gradWord = wordCtx.createLinearGradient(0, 0, 512, 256);
-  gradWord.addColorStop(0, 'rgba(255,255,255,0.06)');
-  gradWord.addColorStop(0.5, 'rgba(255,255,255,0.0)');
-  gradWord.addColorStop(1, 'rgba(255,255,255,0.04)');
-  wordCtx.fillStyle = gradWord;
+  const wordGrad = wordCtx.createLinearGradient(0, 0, 512, 256);
+  wordGrad.addColorStop(0, '#0F1624');
+  wordGrad.addColorStop(0.5, '#161F30');
+  wordGrad.addColorStop(1, '#0C121D');
+  wordCtx.fillStyle = wordGrad;
   wordCtx.fillRect(0, 0, 512, 256);
 
-  // Subtle recessed soundcore icon + wordmark
+  // Delicate satin anodized sheen
+  wordCtx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+  wordCtx.fillRect(0, 0, 512, 120);
+
   wordCtx.textAlign = 'center';
   wordCtx.textBaseline = 'middle';
-  wordCtx.fillStyle = '#B8C4D8';
-  wordCtx.font = '700 50px system-ui, -apple-system, sans-serif';
-  wordCtx.fillText('soundcore', 256, 118);
+  wordCtx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+  wordCtx.font = '600 50px system-ui, -apple-system, sans-serif';
+  wordCtx.fillText('soundcore', 256, 114);
 
-  wordCtx.fillStyle = '#6E7A90';
-  wordCtx.font = '600 22px system-ui, -apple-system, sans-serif';
-  wordCtx.fillText('BY ANKER  •  R50i NC', 256, 168);
+  wordCtx.fillStyle = 'rgba(148, 163, 184, 0.56)';
+  wordCtx.font = '600 18px system-ui, -apple-system, sans-serif';
+  wordCtx.fillText('BY ANKER  ·  R50i NC', 256, 166);
   const caseWordmark = configureTexture(wordCanvas, true, anisotropy);
 
-  // 3. Microscopic DSP Silicon PCB Circuit Texture (Gold & Emerald traces on Deep Silicon)
+  // 4. Precision Etched Silicon DSP Wafer Micro-Circuit Texture
   const [dspCanvas, dspCtx] = makeCanvas(512, 512);
-  dspCtx.fillStyle = '#070D14';
+  dspCtx.fillStyle = '#070B13';
   dspCtx.fillRect(0, 0, 512, 512);
-
-  // Subtle silicon wafer grid
-  dspCtx.strokeStyle = 'rgba(16, 232, 159, 0.08)';
+  dspCtx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
   dspCtx.lineWidth = 1;
-  for (let i = 0; i <= 512; i += 32) {
+  for (let i = 0; i <= 512; i += 24) {
     dspCtx.beginPath();
     dspCtx.moveTo(i, 0);
     dspCtx.lineTo(i, 512);
@@ -114,88 +125,150 @@ export const createAncTextureSuite = (renderer: THREE.WebGLRenderer): AncTexture
     dspCtx.lineTo(512, i);
     dspCtx.stroke();
   }
-
-  // Radiating copper/gold bus traces from center die
-  const randDsp = seededRand(9011);
-  for (let i = 0; i < 48; i++) {
-    const angle = (i / 48) * Math.PI * 2;
-    const isEmerald = i % 3 === 0;
-    dspCtx.strokeStyle = isEmerald ? 'rgba(16, 232, 159, 0.45)' : 'rgba(231, 185, 90, 0.42)';
-    dspCtx.lineWidth = isEmerald ? 2.5 : 1.8;
-    const r0 = 76;
-    const rMid = 132 + randDsp() * 54;
-    const rEnd = 248;
-    const x0 = 256 + Math.cos(angle) * r0;
-    const y0 = 256 + Math.sin(angle) * r0;
-    const x1 = 256 + Math.cos(angle) * rMid;
-    const y1 = 256 + Math.sin(angle) * rMid;
-    const bend = angle + (i % 2 === 0 ? 0.14 : -0.14);
-    const x2 = 256 + Math.cos(bend) * rEnd;
-    const y2 = 256 + Math.sin(bend) * rEnd;
-
+  const traces: [number, number, number, number, string][] = [
+    [20, 96, 176, 96, 'rgba(16, 217, 148, 0.55)'],
+    [176, 96, 224, 144, 'rgba(16, 217, 148, 0.55)'],
+    [20, 416, 168, 416, 'rgba(212, 175, 55, 0.52)'],
+    [168, 416, 216, 368, 'rgba(212, 175, 55, 0.52)'],
+    [492, 128, 336, 128, 'rgba(56, 189, 248, 0.48)'],
+    [336, 128, 288, 176, 'rgba(56, 189, 248, 0.48)'],
+    [492, 384, 336, 384, 'rgba(16, 217, 148, 0.55)'],
+    [336, 384, 288, 336, 'rgba(16, 217, 148, 0.55)'],
+    [16, 256, 184, 256, 'rgba(232, 66, 82, 0.68)'],
+    [328, 256, 496, 256, 'rgba(16, 217, 148, 0.72)'],
+  ];
+  for (const [x0, y0, x1, y1, col] of traces) {
+    dspCtx.strokeStyle = col;
+    dspCtx.lineWidth = 2.5;
+    dspCtx.lineCap = 'round';
     dspCtx.beginPath();
     dspCtx.moveTo(x0, y0);
     dspCtx.lineTo(x1, y1);
-    dspCtx.lineTo(x2, y2);
     dspCtx.stroke();
-
-    // Via pad
-    dspCtx.fillStyle = isEmerald ? '#10E89F' : '#E7B95A';
-    dspCtx.beginPath();
-    dspCtx.arc(x1, y1, 3.2, 0, Math.PI * 2);
-    dspCtx.fill();
   }
+  // Etched QFN Silicon Die Package Markings
+  dspCtx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
+  dspCtx.lineWidth = 2;
+  dspCtx.strokeRect(184, 184, 144, 144);
+  dspCtx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+  dspCtx.font = '700 20px monospace';
+  dspCtx.textAlign = 'center';
+  dspCtx.textBaseline = 'middle';
+  dspCtx.fillText('ANC DSP', 256, 244);
+  dspCtx.fillStyle = 'rgba(16, 217, 148, 0.75)';
+  dspCtx.font = '600 13px monospace';
+  dspCtx.fillText('180° PHASE', 256, 274);
   const dspCircuit = configureTexture(dspCanvas, true, anisotropy);
 
-  // 4. Warm architectural travertine studio plinth texture
+  // 5. Architectural Italian Travertine Limestone Plinth Texture
   const [travCanvas, travCtx] = makeCanvas(512, 512);
-  travCtx.fillStyle = '#E8E0D2';
+  const travGrad = travCtx.createLinearGradient(0, 0, 512, 512);
+  travGrad.addColorStop(0, '#F1EDE6');
+  travGrad.addColorStop(0.5, '#E8E2D7');
+  travGrad.addColorStop(1, '#DED7CA');
+  travCtx.fillStyle = travGrad;
   travCtx.fillRect(0, 0, 512, 512);
-  const randTrav = seededRand(1337);
-  for (let i = 0; i < 220; i++) {
-    const y = randTrav() * 512;
-    const h = 1.5 + randTrav() * 6;
-    const alpha = 0.03 + randTrav() * 0.06;
-    travCtx.fillStyle = i % 2 === 0 ? `rgba(145, 130, 110, ${alpha})` : `rgba(255, 252, 245, ${alpha})`;
-    travCtx.fillRect(0, y, 512, h);
-  }
-  for (let i = 0; i < 500; i++) {
-    const x = randTrav() * 512;
-    const y = randTrav() * 512;
-    const r = 0.6 + randTrav() * 2.2;
-    travCtx.fillStyle = 'rgba(120, 108, 92, 0.08)';
+  for (let i = 0; i < 42; i++) {
+    const y = (i / 42) * 512 + Math.sin(i * 2.1) * 8;
+    travCtx.strokeStyle = i % 3 === 0 ? 'rgba(168, 156, 138, 0.22)' : 'rgba(255, 252, 246, 0.34)';
+    travCtx.lineWidth = 1.5 + (i % 4) * 0.9;
     travCtx.beginPath();
-    travCtx.arc(x, y, r, 0, Math.PI * 2);
-    travCtx.fill();
+    travCtx.moveTo(0, y);
+    travCtx.bezierCurveTo(
+      160,
+      y + Math.sin(i) * 14,
+      340,
+      y - Math.cos(i) * 12,
+      512,
+      y + Math.sin(i * 1.4) * 6
+    );
+    travCtx.stroke();
   }
-  const travertinePlinth = configureTexture(travCanvas, true, anisotropy);
+  for (let i = 0; i < 550; i++) {
+    const px = (i * 73.13) % 512;
+    const py = (i * 191.7) % 512;
+    travCtx.fillStyle = i % 2 === 0 ? 'rgba(120, 110, 96, 0.07)' : 'rgba(255, 255, 255, 0.14)';
+    travCtx.fillRect(px, py, 2.5, 1.5);
+  }
+  const travertinePlinth = configureTexture(travCanvas, true, anisotropy, 1, 1);
 
-  // 5. Cobalt X-Ray Scanner Plane Grid Texture
+  // 6. Matte Warm Architectural Limestone Studio Floor Texture
+  const [baseCanvas, baseCtx] = makeCanvas(512, 512);
+  baseCtx.fillStyle = '#ECE7DF';
+  baseCtx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 360; i++) {
+    const px = (i * 97.3) % 512;
+    const py = (i * 151.7) % 512;
+    baseCtx.fillStyle = i % 2 === 0 ? 'rgba(148, 138, 124, 0.05)' : 'rgba(255, 255, 255, 0.12)';
+    baseCtx.fillRect(px, py, 3, 2);
+  }
+  const baseplateFloor = configureTexture(baseCanvas, true, anisotropy, 6, 6);
+
+  // 7. Luxury Dark-Graphite Obsidian Price Monolith Texture (+18M TOMAN)
+  const [monoCanvas, monoCtx] = makeCanvas(512, 512);
+  const monoBg = monoCtx.createLinearGradient(0, 0, 0, 512);
+  monoBg.addColorStop(0, '#121722');
+  monoBg.addColorStop(0.5, '#090D15');
+  monoBg.addColorStop(1, '#171018');
+  monoCtx.fillStyle = monoBg;
+  monoCtx.fillRect(0, 0, 512, 512);
+
+  monoCtx.strokeStyle = 'rgba(232, 66, 82, 0.36)';
+  monoCtx.lineWidth = 3;
+  monoCtx.strokeRect(22, 22, 468, 468);
+
+  monoCtx.textAlign = 'center';
+  monoCtx.textBaseline = 'middle';
+  monoCtx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+  monoCtx.font = '600 22px system-ui, sans-serif';
+  monoCtx.fillText('FLAGSHIP PRICING', 256, 114);
+
+  monoCtx.fillStyle = '#F8FAFC';
+  monoCtx.font = '900 112px system-ui, sans-serif';
+  monoCtx.fillText('+18M', 256, 248);
+
+  monoCtx.fillStyle = '#E84252';
+  monoCtx.font = '700 32px system-ui, sans-serif';
+  monoCtx.fillText('TOMAN', 256, 344);
+
+  monoCtx.strokeStyle = 'rgba(232, 66, 82, 0.22)';
+  monoCtx.lineWidth = 1.5;
+  monoCtx.beginPath();
+  monoCtx.moveTo(256, 22);
+  monoCtx.lineTo(256, 490);
+  monoCtx.moveTo(22, 178);
+  monoCtx.lineTo(490, 178);
+  monoCtx.moveTo(22, 336);
+  monoCtx.lineTo(490, 336);
+  monoCtx.stroke();
+  const priceMonolith = configureTexture(monoCanvas, true, anisotropy);
+
+  // 8. Soft Radial Studio Backlight Halo
+  const [haloCanvas, haloCtx] = makeCanvas(512, 512);
+  haloCtx.clearRect(0, 0, 512, 512);
+  const haloGrad = haloCtx.createRadialGradient(256, 256, 16, 256, 256, 250);
+  haloGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+  haloGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.34)');
+  haloGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.08)');
+  haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  haloCtx.fillStyle = haloGrad;
+  haloCtx.fillRect(0, 0, 512, 512);
+  const studioHalo = configureTexture(haloCanvas, true, anisotropy);
+
+  // 9. Precision Laser X-Ray Scan Sheet
   const [xrayCanvas, xrayCtx] = makeCanvas(256, 256);
   xrayCtx.clearRect(0, 0, 256, 256);
   const xrayGrad = xrayCtx.createLinearGradient(0, 0, 0, 256);
-  xrayGrad.addColorStop(0, 'rgba(46, 123, 255, 0.04)');
-  xrayGrad.addColorStop(0.5, 'rgba(96, 165, 250, 0.42)');
-  xrayGrad.addColorStop(1, 'rgba(46, 123, 255, 0.04)');
+  xrayGrad.addColorStop(0, 'rgba(16, 217, 148, 0.0)');
+  xrayGrad.addColorStop(0.46, 'rgba(56, 189, 248, 0.20)');
+  xrayGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.94)');
+  xrayGrad.addColorStop(0.54, 'rgba(56, 189, 248, 0.20)');
+  xrayGrad.addColorStop(1, 'rgba(16, 217, 148, 0.0)');
   xrayCtx.fillStyle = xrayGrad;
   xrayCtx.fillRect(0, 0, 256, 256);
-  xrayCtx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
-  xrayCtx.lineWidth = 1.5;
-  for (let y = 16; y < 256; y += 24) {
-    xrayCtx.beginPath();
-    xrayCtx.moveTo(0, y);
-    xrayCtx.lineTo(256, y);
-    xrayCtx.stroke();
-  }
-  xrayCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-  xrayCtx.lineWidth = 3;
-  xrayCtx.beginPath();
-  xrayCtx.moveTo(0, 128);
-  xrayCtx.lineTo(256, 128);
-  xrayCtx.stroke();
   const xrayGrid = configureTexture(xrayCanvas, true, anisotropy);
 
-  // 6. Dynamic Smartphone Cinema Screen Texture (Landscape Sunset Cinema Film for 5C)
+  // 10. Widescreen Atmospheric Cinema Film Frame for Built-In Phone Stand (5C)
   const [cinemaCanvas, cinemaCtx] = makeCanvas(512, 288);
   const cinemaScreen = configureTexture(cinemaCanvas, true, anisotropy);
   let lastCinemaFrame = -1;
@@ -205,55 +278,62 @@ export const createAncTextureSuite = (renderer: THREE.WebGLRenderer): AncTexture
     lastCinemaFrame = frame;
     const t = frame * 0.04;
 
-    // Cinematic twilight sky gradient
-    const sky = cinemaCtx.createLinearGradient(0, 0, 0, 288);
-    sky.addColorStop(0, '#141B38');
-    sky.addColorStop(0.45, '#7C2D52');
-    sky.addColorStop(0.75, '#EB6B44');
-    sky.addColorStop(1, '#191224');
+    const sky = cinemaCtx.createLinearGradient(0, 0, 0, 240);
+    sky.addColorStop(0, '#0B132B');
+    sky.addColorStop(0.48, '#2B2D5C');
+    sky.addColorStop(0.82, '#C86D51');
+    sky.addColorStop(1, '#F6BD60');
     cinemaCtx.fillStyle = sky;
     cinemaCtx.fillRect(0, 0, 512, 288);
 
-    // Setting cinema sun
-    const sunX = 256 + Math.sin(t * 0.5) * 32;
-    const sunY = 144 + Math.cos(t * 0.35) * 8;
-    const sunGlow = cinemaCtx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 90);
-    sunGlow.addColorStop(0, '#FFF4C8');
-    sunGlow.addColorStop(0.35, 'rgba(255, 174, 82, 0.72)');
-    sunGlow.addColorStop(1, 'rgba(235, 107, 68, 0)');
-    cinemaCtx.fillStyle = sunGlow;
-    cinemaCtx.beginPath();
-    cinemaCtx.arc(sunX, sunY, 90, 0, Math.PI * 2);
-    cinemaCtx.fill();
+    const sunX = 330 + Math.sin(t * 0.35) * 28;
+    const sunGrad = cinemaCtx.createRadialGradient(sunX, 148, 8, sunX, 148, 92);
+    sunGrad.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+    sunGrad.addColorStop(0.35, 'rgba(251, 191, 36, 0.45)');
+    sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    cinemaCtx.fillStyle = sunGrad;
+    cinemaCtx.fillRect(0, 0, 512, 240);
 
-    // Parallax mountain silhouettes
-    cinemaCtx.fillStyle = '#1B162C';
+    cinemaCtx.fillStyle = '#1B223C';
     cinemaCtx.beginPath();
-    cinemaCtx.moveTo(0, 288);
-    for (let x = 0; x <= 512; x += 32) {
-      const h = 188 + Math.sin(x * 0.018 + t * 0.3) * 24 + Math.cos(x * 0.04) * 10;
-      cinemaCtx.lineTo(x, h);
-    }
-    cinemaCtx.lineTo(512, 288);
+    cinemaCtx.moveTo(0, 220);
+    cinemaCtx.lineTo(95, 132);
+    cinemaCtx.lineTo(192, 172);
+    cinemaCtx.lineTo(306, 118);
+    cinemaCtx.lineTo(428, 166);
+    cinemaCtx.lineTo(512, 138);
+    cinemaCtx.lineTo(512, 250);
+    cinemaCtx.lineTo(0, 250);
     cinemaCtx.closePath();
     cinemaCtx.fill();
 
-    // Widescreen letterbox bars & subtle play progress bar
-    cinemaCtx.fillStyle = '#05070B';
-    cinemaCtx.fillRect(0, 0, 512, 24);
-    cinemaCtx.fillRect(0, 264, 512, 24);
+    cinemaCtx.fillStyle = '#0D1321';
+    cinemaCtx.beginPath();
+    cinemaCtx.moveTo(0, 236);
+    cinemaCtx.lineTo(140, 176);
+    cinemaCtx.lineTo(252, 206);
+    cinemaCtx.lineTo(392, 168);
+    cinemaCtx.lineTo(512, 202);
+    cinemaCtx.lineTo(512, 288);
+    cinemaCtx.lineTo(0, 288);
+    cinemaCtx.closePath();
+    cinemaCtx.fill();
 
-    cinemaCtx.fillStyle = 'rgba(255,255,255,0.22)';
-    cinemaCtx.fillRect(28, 273, 456, 4);
-    const prog = ((frame - 1170 + 90) % 90) / 90;
-    cinemaCtx.fillStyle = '#10E89F';
-    cinemaCtx.fillRect(28, 273, 456 * Math.max(0.15, Math.min(0.95, prog)), 4);
+    cinemaCtx.fillStyle = '#05070C';
+    cinemaCtx.fillRect(0, 0, 512, 20);
+    cinemaCtx.fillRect(0, 254, 512, 34);
+
+    cinemaCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    cinemaCtx.fillRect(28, 269, 456, 4);
+    const prog = Math.max(0.15, Math.min(0.95, ((frame - 1170 + 90) % 90) / 90));
+    cinemaCtx.fillStyle = '#10D994';
+    cinemaCtx.fillRect(28, 269, 456 * prog, 4);
 
     cinemaScreen.needsUpdate = true;
   };
   updateCinemaScreen(1200);
 
-  // 7. Dynamic Smartphone Soundcore App UI Texture (Portrait for 6A Authenticity Proof)
+  // 11. Sleek Minimalist OLED Soundcore Verification App Screen (6A)
   const [appCanvas, appCtx] = makeCanvas(384, 720);
   const soundcoreApp = configureTexture(appCanvas, true, anisotropy);
   let lastAppKey = '';
@@ -263,82 +343,87 @@ export const createAncTextureSuite = (renderer: THREE.WebGLRenderer): AncTexture
     if (key === lastAppKey) return;
     lastAppKey = key;
 
-    // Deep navy Soundcore app canvas
     const bg = appCtx.createLinearGradient(0, 0, 0, 720);
-    bg.addColorStop(0, '#0B1222');
-    bg.addColorStop(1, '#101B33');
+    bg.addColorStop(0, '#060A13');
+    bg.addColorStop(1, '#0C1422');
     appCtx.fillStyle = bg;
     appCtx.fillRect(0, 0, 384, 720);
 
-    // Header
-    appCtx.fillStyle = '#94A3B8';
-    appCtx.font = '600 18px system-ui, sans-serif';
+    const topGlow = appCtx.createRadialGradient(192, 110, 10, 192, 110, 200);
+    topGlow.addColorStop(
+      0,
+      verifiedProgress > 0.4 ? 'rgba(16, 217, 148, 0.20)' : 'rgba(56, 189, 248, 0.16)'
+    );
+    topGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    appCtx.fillStyle = topGlow;
+    appCtx.fillRect(0, 0, 384, 340);
+
     appCtx.textAlign = 'center';
-    appCtx.fillText('SOUNDCORE APP', 192, 54);
+    appCtx.fillStyle = '#94A3B8';
+    appCtx.font = '600 16px system-ui, sans-serif';
+    appCtx.fillText('SOUNDCORE', 192, 62);
 
     appCtx.fillStyle = '#F8FAFC';
     appCtx.font = '800 32px system-ui, sans-serif';
-    appCtx.fillText('R50i NC', 192, 98);
+    appCtx.fillText('R50i NC', 192, 102);
 
-    // Connection / Verified status pill
     const isVerified = verifiedProgress > 0.4;
-    appCtx.fillStyle = isVerified ? 'rgba(16, 232, 159, 0.16)' : 'rgba(46, 123, 255, 0.16)';
+    appCtx.fillStyle = isVerified ? 'rgba(16, 217, 148, 0.15)' : 'rgba(56, 189, 248, 0.14)';
     appCtx.beginPath();
-    appCtx.roundRect(62, 124, 260, 44, 22);
+    appCtx.roundRect(56, 132, 272, 46, 23);
     appCtx.fill();
-    appCtx.strokeStyle = isVerified ? '#10E89F' : '#60A5FA';
+    appCtx.strokeStyle = isVerified ? '#10D994' : '#38BDF8';
     appCtx.lineWidth = 2;
     appCtx.stroke();
 
-    appCtx.fillStyle = isVerified ? '#10E89F' : '#93C5FD';
-    appCtx.font = '700 19px system-ui, sans-serif';
-    appCtx.fillText(isVerified ? '✓ ORIGINAL CONNECTED' : 'PAIRING...', 192, 152);
+    appCtx.fillStyle = isVerified ? '#6EE7B7' : '#BAE6FD';
+    appCtx.font = '700 18px system-ui, sans-serif';
+    appCtx.fillText(isVerified ? '✓ ORIGINAL VERIFIED' : 'CONNECTING...', 192, 161);
 
-    // Central ANC −42dB dial ring
     const cx = 192;
-    const cy = 300;
-    appCtx.strokeStyle = 'rgba(255,255,255,0.1)';
-    appCtx.lineWidth = 14;
+    const cy = 328;
+    appCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    appCtx.lineWidth = 9;
     appCtx.beginPath();
-    appCtx.arc(cx, cy, 88, 0, Math.PI * 2);
+    appCtx.arc(cx, cy, 94, 0, Math.PI * 2);
     appCtx.stroke();
 
-    appCtx.strokeStyle = '#10E89F';
-    appCtx.lineWidth = 14;
+    appCtx.strokeStyle = '#10D994';
+    appCtx.lineWidth = 9;
     appCtx.lineCap = 'round';
     appCtx.beginPath();
-    appCtx.arc(cx, cy, 88, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (0.35 + 0.65 * verifiedProgress));
+    appCtx.arc(cx, cy, 94, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.72);
     appCtx.stroke();
 
-    appCtx.fillStyle = '#F8FAFC';
-    appCtx.font = '800 40px system-ui, sans-serif';
-    appCtx.fillText('−42 dB', cx, cy + 4);
-    appCtx.fillStyle = '#10E89F';
-    appCtx.font = '700 17px system-ui, sans-serif';
-    appCtx.fillText('ADAPTIVE ANC', cx, cy + 36);
+    appCtx.fillStyle = '#FFFFFF';
+    appCtx.font = '800 44px system-ui, sans-serif';
+    appCtx.fillText('−42 dB', cx, cy + 6);
+    appCtx.fillStyle = '#34D399';
+    appCtx.font = '700 15px system-ui, sans-serif';
+    appCtx.fillText('ADAPTIVE ANC', cx, cy + 40);
 
-    // Live EQ bars
-    const barCount = 9;
-    for (let i = 0; i < barCount; i++) {
-      const bx = 56 + i * 32;
-      const bh = 24 + Math.abs(Math.sin(frame * 0.14 + i * 0.7)) * 68;
-      appCtx.fillStyle = i % 2 === 0 ? '#2E7BFF' : '#10E89F';
+    for (let i = 0; i < 12; i++) {
+      const bx = 48 + i * 25;
+      const bh = 14 + Math.abs(Math.sin(frame * 0.14 + i * 0.65)) * 42;
+      appCtx.fillStyle = i % 2 === 0 ? 'rgba(16, 217, 148, 0.72)' : 'rgba(56, 189, 248, 0.58)';
       appCtx.beginPath();
-      appCtx.roundRect(bx, 540 - bh, 18, bh, 6);
+      appCtx.roundRect(bx, 536 - bh, 11, bh, 5.5);
       appCtx.fill();
     }
 
-    // Battery cards L / R / Case
     const labels = ['L 100%', 'CASE 100%', 'R 100%'];
     for (let i = 0; i < 3; i++) {
-      const x = 30 + i * 114;
-      appCtx.fillStyle = 'rgba(255,255,255,0.06)';
+      const x = 28 + i * 112;
+      appCtx.fillStyle = 'rgba(255, 255, 255, 0.05)';
       appCtx.beginPath();
-      appCtx.roundRect(x, 588, 100, 64, 14);
+      appCtx.roundRect(x, 594, 102, 54, 12);
       appCtx.fill();
+      appCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      appCtx.lineWidth = 1.5;
+      appCtx.stroke();
       appCtx.fillStyle = '#E2E8F0';
-      appCtx.font = '700 17px system-ui, sans-serif';
-      appCtx.fillText(labels[i], x + 50, 626);
+      appCtx.font = '700 15px system-ui, sans-serif';
+      appCtx.fillText(labels[i], x + 51, 626);
     }
 
     soundcoreApp.needsUpdate = true;
@@ -346,20 +431,28 @@ export const createAncTextureSuite = (renderer: THREE.WebGLRenderer): AncTexture
   updateSoundcoreApp(1350, 1);
 
   return {
-    matteBump,
+    glowSpriteMap,
+    realisticEarbudPlate,
     caseWordmark,
     dspCircuit,
     travertinePlinth,
+    baseplateFloor,
+    priceMonolith,
+    studioHalo,
     xrayGrid,
     cinemaScreen,
     soundcoreApp,
     updateCinemaScreen,
     updateSoundcoreApp,
     dispose: () => {
-      matteBump.dispose();
+      glowSpriteMap.dispose();
+      realisticEarbudPlate.dispose();
       caseWordmark.dispose();
       dspCircuit.dispose();
       travertinePlinth.dispose();
+      baseplateFloor.dispose();
+      priceMonolith.dispose();
+      studioHalo.dispose();
       xrayGrid.dispose();
       cinemaScreen.dispose();
       soundcoreApp.dispose();

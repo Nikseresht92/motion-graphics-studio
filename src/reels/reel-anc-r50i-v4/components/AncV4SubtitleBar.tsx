@@ -8,7 +8,7 @@ import {
   V4_PALETTE,
   V4_SAFE_ZONE,
 } from '../timings';
-import { isV4LightBackdrop } from './AncV4HudOverlay';
+import { isV4LightBackdrop } from '../layoutMath';
 
 /**
  * Unboxed High-Legibility Persian Kinetic Subtitle Bar for ReelAncR50iV4:
@@ -51,7 +51,9 @@ export const AncV4SubtitleBar: React.FC = () => {
 
   const accentColor =
     beat.accent === 'red'
-      ? V4_PALETTE.crimson
+      ? isLight
+        ? '#C83242'
+        : V4_PALETTE.crimsonGlow
       : beat.accent === 'yellow'
         ? isLight
           ? '#B45309'
@@ -62,8 +64,8 @@ export const AncV4SubtitleBar: React.FC = () => {
 
   const baseColor = isLight ? V4_PALETTE.inkDark : V4_PALETTE.inkLight;
   const textShadow = isLight
-    ? '0 2px 14px rgba(236, 230, 218, 0.95), 0 0 4px rgba(236, 230, 218, 0.85)'
-    : '0 4px 18px rgba(4, 7, 15, 0.96), 0 2px 6px rgba(4, 7, 15, 0.9)';
+    ? '0 2px 14px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(255, 255, 255, 0.78)'
+    : '0 2px 16px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)';
 
   const renderText = () => {
     if (!beat.highlight || !beat.text.includes(beat.highlight)) {
@@ -103,11 +105,11 @@ export const AncV4SubtitleBar: React.FC = () => {
         style={{
           fontFamily: ANC_THEME.fontFamily,
           fontSize: 40,
-          fontWeight: 800,
-          lineHeight: 1.38,
+          fontWeight: 900,
+          lineHeight: 1.36,
           color: baseColor,
           textShadow,
-          padding: '0 8px',
+          padding: '0 10px',
         }}
       >
         {renderText()}

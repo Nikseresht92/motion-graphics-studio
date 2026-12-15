@@ -55,29 +55,29 @@ export const V4_SAFE_ZONE = {
 } as const;
 
 /**
- * V4 Visual Identity: Apple Keynote x Zack D. Films Real 3D Studio Palette
- * Smoothly shifts between Obsidian Acoustic Studio, Microscopic Silicon Gold,
- * Golden Daylight Transparency, and Warm Travertine Product Studio.
+ * V4 Visual Identity: Cohesive Luxury Acoustic Studio Palette
+ * Transitions seamlessly between Obsidian Dark Glass, Jade-Mint Anti-Phase Light,
+ * Warm Champagne Daylight Transparency, and Architectural Travertine Studio.
  */
 export const V4_PALETTE = {
-  obsidian: '#060911',
-  obsidianSurface: '#0E1422',
-  studioLight: '#EDE7DC',
-  studioWarm: '#F5EFE4',
+  obsidian: '#05070C',
+  obsidianSurface: '#0D1320',
+  studioLight: '#F3EFE8',
+  studioWarm: '#EFE9DF',
   inkLight: '#F8FAFC',
-  inkDark: '#12161F',
-  inkMutedLight: '#9BA6BC',
-  inkMutedDark: '#525B6B',
+  inkDark: '#0F172A',
+  inkMutedLight: '#94A3B8',
+  inkMutedDark: '#475569',
 
-  crimson: '#FF3B4E',
-  crimsonGlow: '#FF6B79',
-  emerald: '#10E89F',
-  emeraldDeep: '#099666',
-  amber: '#FFB020',
-  amberWarm: '#F59E0B',
-  cobalt: '#2E7BFF',
-  cobaltLight: '#60A5FA',
-  gold: '#E7B95A',
+  crimson: '#E84252',
+  crimsonGlow: '#F46A78',
+  emerald: '#10D994',
+  emeraldDeep: '#058C60',
+  amber: '#EAB308',
+  amberWarm: '#D97706',
+  cobalt: '#38BDF8',
+  cobaltLight: '#7DD3FC',
+  gold: '#D4AF37',
 } as const;
 
 export const AUDIO_ASSETS = {

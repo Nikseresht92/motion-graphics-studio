@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { AudioMixer, CinemaEngine, EngineQuality, createTheme } from '../../engine';
 import { AncV4HudOverlay } from './components/AncV4HudOverlay';
 import { AncV4SubtitleBar } from './components/AncV4SubtitleBar';
+import { isV4LightBackdrop } from './layoutMath';
 import { Anc3DCanvas } from './three/Anc3DCanvas';
 import {
   ANC_THEME,
@@ -39,6 +40,9 @@ const ANC_V4_CINEMA_THEME = createTheme('cosmicIndigo', {
 });
 
 const AncR50iV4Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
+  const frame = useCurrentFrame();
+  const isLight = isV4LightBackdrop(frame);
+
   const voiceoverConfig = useMemo(
     () => ({
       src: AUDIO_ASSETS.voiceover,
@@ -78,10 +82,21 @@ const AncR50iV4Timeline: React.FC<{ muted: boolean }> = ({ muted }) => {
         muted={muted}
       />
 
-      {/* Real 3D WebGL One-Take Continuous Cinema Stage (Three.js PBR + Instanced Particles) */}
+      {/* Real 3D WebGL Continuous Cinema Stage (100% Procedural Three.js PBR) */}
       <Anc3DCanvas />
 
-      {/* Minimal Apple Keynote Semantic HUD Overlay (strictly inside V4_SAFE_ZONE, zero backdrop-filter) */}
+      {/* Subtle cinema edge vignette on dark obsidian scenes (zero backdrop-filter) */}
+      {!isLight && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: 'none',
+            background:
+              'radial-gradient(ellipse 84% 78% at 50% 45%, rgba(0, 0, 0, 0) 58%, rgba(3, 6, 14, 0.44) 100%)',
+          }}
+        />
+      )}
+
+      {/* Minimal Editorial HUD Overlay (strictly inside V4_SAFE_ZONE, zero backdrop-filter) */}
       <AncV4HudOverlay />
 
       {/* Unboxed Adaptive Persian Subtitles (honors right 152px rail, auto-hidden in Scene 6B CTA) */}
